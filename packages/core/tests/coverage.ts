@@ -49,3 +49,4 @@ console.log(lines.slice(0, 80).join("\n"));
 console.log(
   `\nCoverage: ${same}/${total} (${((same / total) * 100).toFixed(1)}%) in ${((performance.now() - started) / 1000).toFixed(0)} s`,
 );
+if (same !== total) process.exitCode = 1;

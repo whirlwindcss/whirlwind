@@ -38,6 +38,11 @@ export class Utilities {
     return this.functionals.has(root);
   }
 
+  /** Every static class name and functional root, for suggestions. */
+  names(): { statics: string[]; roots: string[] } {
+    return { statics: [...this.statics.keys()], roots: [...this.functionals.keys()] };
+  }
+
   build(candidate: Candidate): Output | null {
     if (candidate.kind === "static") return this.statics.get(candidate.root)?.() ?? null;
     if (candidate.kind === "arbitrary") return [decl(candidate.property, candidate.value)];

@@ -3,7 +3,9 @@ import { join } from "node:path";
 import { parseCandidate } from "./candidate";
 import { addColorFallbacks } from "./color-fallback";
 import { atRule, type Decl, decl, escapeClass, type Node, print, referencedVars, rule } from "./css";
+import { expandGroup } from "./group";
 import PROPERTY_ORDER from "./property-order";
+import { suggest } from "./suggest";
 import { extractTheme, type Theme } from "./theme";
 import { createUtilities, propertyRules, type Utilities } from "./utilities/index";
 import { applyVariants, createVariants, type Target, type Variants } from "./variants";
@@ -16,6 +18,8 @@ const ORDER = new Map(PROPERTY_ORDER.map((property, index) => [property, index])
 export type Compiler = {
   /** CSS for exactly these classes, plus whatever the stylesheet already held. */
   build(candidates: Iterable<string>): string;
+  /** Why a grouped class produced nothing, with a suggested fix. Empty when it is fine or not a group. */
+  check(raw: string): string[];
   theme: Theme;
   utilities: Utilities;
   variants: Variants;
@@ -49,11 +53,27 @@ export function compile(input: string): Compiler {
   const { theme, rest } = extractTheme(css);
   const utilities = createUtilities(theme);
   const variants = createVariants(theme);
-  const cache = new Map<string, Entry | null>();
+  const cache = new Map<string, Entry[]>();
 
-  function entry(raw: string): Entry | null {
-    if (cache.has(raw)) return cache.get(raw)!;
-    const result = generate(raw, theme, utilities, variants);
+  /** A class's rules. A group yields one entry per member, all under the group's selector. */
+  function entries(raw: string): Entry[] {
+    const hit = cache.get(raw);
+    if (hit) return hit;
+    const members = expandGroup(raw);
+    let result: Entry[] = [];
+    if (members === null) {
+      const single = generate(raw, raw, theme, utilities, variants);
+      if (single) result = [single];
+    } else {
+      for (const member of members) {
+        const generated = generate(member, raw, theme, utilities, variants);
+        if (!generated) {
+          result = [];
+          break;
+        }
+        result.push(generated);
+      }
+    }
     cache.set(raw, result);
     return result;
   }
@@ -62,13 +82,21 @@ export function compile(input: string): Compiler {
     theme,
     utilities,
     variants,
+    check(raw) {
+      const members = expandGroup(raw);
+      if (members === null || entries(raw).length > 0) return [];
+      if (members.length === 0) return [`${raw}: a group needs variants and members, like hover:(underline,text-white), with no spaces`];
+      const works = (candidate: string) => entries(candidate).length > 0;
+      return members
+        .filter((member) => !works(member))
+        .map((member) => {
+          const fix = suggest(member, utilities.names(), works);
+          return `${raw}: unknown class "${member}"${fix ? `, did you mean "${fix}"?` : ""}`;
+        });
+    },
     build(candidates) {
-      const entries: Entry[] = [];
-      for (const raw of new Set(candidates)) {
-        const hit = entry(raw);
-        if (hit) entries.push(hit);
-      }
-      const sorted = withVariantOrder(entries, variants);
+      const all = [...new Set(candidates)].flatMap(entries);
+      const sorted = withVariantOrder(all, variants);
       sorted.sort(compareEntries);
       const nodes = mergeAtRules(sorted.flatMap((e) => e.nodes));
       const generated = print(nodes);
@@ -120,7 +148,7 @@ function formatKeyframes(block: string): string {
 }
 
 /** One class, fully generated, with its sort keys. Null when it is not a class we know. */
-function generate(raw: string, theme: Theme, utilities: Utilities, variants: Variants): Entry | null {
+function generate(raw: string, className: string, theme: Theme, utilities: Utilities, variants: Variants): Entry | null {
   const candidate = parseCandidate(raw, utilities);
   if (!candidate) return null;
   let nodes = utilities.build(candidate);
@@ -130,7 +158,7 @@ function generate(raw: string, theme: Theme, utilities: Utilities, variants: Var
   const { order, count } = propertySort(nodes);
   nodes = addColorFallbacks(nodes, theme);
 
-  const targets = applyVariants({ selectors: [`.${escapeClass(raw)}`], wrap: [] }, candidate.variants, variants, theme);
+  const targets = applyVariants({ selectors: [`.${escapeClass(className)}`], wrap: [] }, candidate.variants, variants, theme);
   if (!targets) return null;
   const printable = withoutSortHints(nodes);
   const out = targets.flatMap((target) => place(printable, target));

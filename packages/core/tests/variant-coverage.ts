@@ -55,3 +55,4 @@ for (const name of names) {
 }
 console.log(misses.join("\n"));
 console.log(`\nVariants: ${same}/${same + misses.length}`);
+if (misses.length > 0) process.exitCode = 1;

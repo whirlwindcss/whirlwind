@@ -1,0 +1,11 @@
+{
+  "name": "@whirlwindcss/demo",
+  "private": true,
+  "scripts": {
+    "build": "whirlwind -i app.css -o dist/app.css --minify",
+    "dev": "whirlwind -i app.css -o dist/app.css --watch"
+  },
+  "dependencies": {
+    "@whirlwindcss/core": "workspace:*"
+  }
+}

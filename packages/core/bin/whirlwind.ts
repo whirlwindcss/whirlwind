@@ -48,9 +48,21 @@ async function readInput(): Promise<string> {
 let compiler = compile(await readInput());
 const { candidates, files } = scan(cwd, undefined, [outputPath ?? ""]);
 
+const warned = new Set<string>();
+
+/** Misspelt classes inside groups. Only warnings with a fix print: code like `fn:(a,b)` is not CSS. */
+function warn(): void {
+  for (const raw of candidates) {
+    if (!raw.includes(":(") || warned.has(raw)) continue;
+    warned.add(raw);
+    for (const message of compiler.check(raw)) if (message.includes("did you mean")) console.error(`whirlwind  warning  ${message}`);
+  }
+}
+
 async function write(): Promise<void> {
   const started = performance.now();
   let css = compiler.build(candidates);
+  warn();
   if (values.minify) css = minify(css);
   if (outputPath) {
     await mkdir(dirname(outputPath), { recursive: true });

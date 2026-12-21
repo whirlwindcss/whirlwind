@@ -499,7 +499,6 @@
   --default-mono-font-variation-settings: --theme(--font-mono--font-variation-settings, initial);
 }
 
-/* Deprecated */
 @theme default inline reference {
   --blur: 8px;
   --shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
