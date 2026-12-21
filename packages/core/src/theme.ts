@@ -1,0 +1,129 @@
+/**
+ * The design tokens: every `--name: value` inside `@theme { }` blocks, kept in
+ * the order they were declared so the emitted `:root` block is stable.
+ */
+export class Theme {
+  readonly values = new Map<string, string>();
+  readonly keyframes = new Map<string, string>();
+
+  set(name: string, value: string): void {
+    this.values.set(name, value);
+  }
+
+  get(name: string): string | undefined {
+    return this.values.get(name);
+  }
+
+  /**
+   * The first `--namespace-key` that exists, as a `var()` reference. Mirrors
+   * Tailwind: `bg-red-500` looks up `--color-red-500` and uses the variable,
+   * so a theme change re-themes without a rebuild.
+   */
+  resolve(key: string | null, namespaces: string[]): string | null {
+    for (const namespace of namespaces) {
+      const name = key === null ? namespace : `${namespace}-${escapeKey(key)}`;
+      if (this.values.has(name)) return `var(${name})`;
+    }
+    return null;
+  }
+
+  /** Like resolve, but returns the variable name rather than a var(). */
+  resolveName(key: string, namespaces: string[]): string | null {
+    for (const namespace of namespaces) {
+      const name = `${namespace}-${escapeKey(key)}`;
+      if (this.values.has(name)) return name;
+    }
+    return null;
+  }
+
+  /** A companion value such as `--text-lg--line-height`. */
+  companion(name: string, suffix: string): string | null {
+    const full = `${name}--${suffix}`;
+    return this.values.has(full) ? `var(${full})` : null;
+  }
+}
+
+/** Theme keys write `1.5` as `1\.5`. */
+function escapeKey(key: string): string {
+  return key.replaceAll(".", "\\.");
+}
+
+/**
+ * Reads `@theme` blocks out of a stylesheet into a Theme, and returns the
+ * stylesheet with those blocks removed. Small and forgiving on purpose: it
+ * only has to understand custom properties and @keyframes.
+ */
+export function extractTheme(css: string, theme: Theme = new Theme()): { theme: Theme; rest: string } {
+  let rest = "";
+  let index = 0;
+
+  while (index < css.length) {
+    const start = css.indexOf("@theme", index);
+    if (start === -1) {
+      rest += css.slice(index);
+      break;
+    }
+    rest += css.slice(index, start);
+    const open = css.indexOf("{", start);
+    const close = matchBrace(css, open);
+    readBlock(css.slice(open + 1, close), theme);
+    index = close + 1;
+  }
+  return { theme, rest };
+}
+
+function matchBrace(css: string, open: number): number {
+  let depth = 0;
+  for (let index = open; index < css.length; index++) {
+    const char = css[index];
+    if (char === "{") depth++;
+    else if (char === "}" && --depth === 0) return index;
+  }
+  throw new Error("Unclosed { in @theme block");
+}
+
+function stripComments(css: string): string {
+  return css.replace(/\/\*[\s\S]*?\*\//g, "");
+}
+
+function readBlock(body: string, theme: Theme): void {
+  const css = stripComments(body);
+  let index = 0;
+  while (index < css.length) {
+    const char = css[index];
+    if (char === "@" && css.startsWith("@keyframes", index)) {
+      const open = css.indexOf("{", index);
+      const close = matchBrace(css, open);
+      const name = css.slice(index + "@keyframes".length, open).trim();
+      theme.keyframes.set(name, css.slice(index, close + 1));
+      index = close + 1;
+      continue;
+    }
+    if (char === "-" && css[index + 1] === "-") {
+      const colon = css.indexOf(":", index);
+      const name = css.slice(index, colon).trim();
+      let depth = 0;
+      let end = colon + 1;
+      for (; end < css.length; end++) {
+        const c = css[end];
+        if (c === "(") depth++;
+        else if (c === ")") depth--;
+        else if ((c === ";" || c === "}") && depth === 0) break;
+      }
+      const value = css
+        .slice(colon + 1, end)
+        .trim()
+        .replace(/\s+/g, " ");
+      // `--color-*: initial` clears a namespace.
+      if (name.endsWith("-*") && value === "initial") {
+        const prefix = name.slice(0, -1);
+        for (const key of [...theme.values.keys()]) if (key.startsWith(prefix)) theme.values.delete(key);
+      } else {
+        theme.set(name, value);
+      }
+      index = end + 1;
+      continue;
+    }
+    index++;
+  }
+}

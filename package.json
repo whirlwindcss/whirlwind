@@ -1,0 +1,18 @@
+{
+  "name": "whirlwind",
+  "private": true,
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "test": "bun test",
+    "parity": "bun run --cwd packages/core parity",
+    "check": "bunx tsc --noEmit -p . && bunx biome check ."
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.11",
+    "@types/bun": "^1.5.0",
+    "typescript": "^7.1.2"
+  }
+}

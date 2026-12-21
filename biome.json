@@ -1,0 +1,11 @@
+{
+  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+  "files": { "includes": ["**", "!**/vendor", "!**/property-order.ts", "!**/*.css", "!**/.coverage.txt"] },
+  "formatter": { "indentStyle": "space", "lineWidth": 140 },
+  "linter": {
+    "rules": {
+      "style": { "noNonNullAssertion": "off", "noParameterAssign": "off" },
+      "suspicious": { "noAssignInExpressions": "off" }
+    }
+  }
+}

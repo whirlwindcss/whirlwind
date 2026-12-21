@@ -1,0 +1,23 @@
+{
+  "name": "@whirlwindcss/core",
+  "version": "0.0.1",
+  "description": "A Tailwind-compatible CSS engine built for Bun, with motion built in and made for AI agents.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "whirlwind": "./bin/whirlwind.ts"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./theme.css": "./src/theme.css",
+    "./preflight.css": "./src/preflight.css"
+  },
+  "scripts": {
+    "test": "bun test",
+    "parity": "bun test tests/parity.test.ts"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.5.0",
+    "tailwindcss": "4.3.5"
+  }
+}

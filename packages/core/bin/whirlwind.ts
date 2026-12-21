@@ -1,0 +1,103 @@
+#!/usr/bin/env bun
+import { watch } from "node:fs";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { dirname, join, resolve } from "node:path";
+import { parseArgs } from "node:util";
+import { compile } from "../src/compile";
+import { minify } from "../src/minify";
+import { extractCandidates, isScannable, scan } from "../src/scan";
+
+const HELP = `whirlwind: Tailwind-compatible CSS, built for Bun
+
+Usage
+  whirlwind -i app.css -o dist/app.css [--watch] [--minify]
+
+Options
+  -i, --input    Stylesheet to compile. Default: a file holding @import "@whirlwindcss/core";
+  -o, --output   Where to write the CSS. Default: print to stdout
+  -w, --watch    Rebuild when sources change
+  -m, --minify   Minify the output
+      --cwd      Folder to scan for class names. Default: current folder
+  -h, --help     Show this help
+`;
+
+const { values } = parseArgs({
+  options: {
+    input: { type: "string", short: "i" },
+    output: { type: "string", short: "o" },
+    watch: { type: "boolean", short: "w" },
+    minify: { type: "boolean", short: "m" },
+    cwd: { type: "string" },
+    help: { type: "boolean", short: "h" },
+  },
+});
+
+if (values.help) {
+  console.log(HELP);
+  process.exit(0);
+}
+
+const cwd = resolve(values.cwd ?? process.cwd());
+const inputPath = values.input ? resolve(values.input) : null;
+const outputPath = values.output ? resolve(values.output) : null;
+
+async function readInput(): Promise<string> {
+  return inputPath ? readFile(inputPath, "utf8") : '@import "@whirlwindcss/core";';
+}
+
+let compiler = compile(await readInput());
+const { candidates, files } = scan(cwd, undefined, [outputPath ?? ""]);
+
+async function write(): Promise<void> {
+  const started = performance.now();
+  let css = compiler.build(candidates);
+  if (values.minify) css = minify(css);
+  if (outputPath) {
+    await mkdir(dirname(outputPath), { recursive: true });
+    await writeFile(outputPath, css);
+    const ms = (performance.now() - started).toFixed(1);
+    console.error(`whirlwind  ${(css.length / 1024).toFixed(1)} kB  ${ms} ms`);
+  } else process.stdout.write(css);
+}
+
+await write();
+if (outputPath) console.error(`whirlwind  scanned ${files.length} files, ${candidates.size} tokens`);
+
+if (values.watch) {
+  console.error("whirlwind  watching for changes");
+  let pending = false;
+  const queue = new Set<string>();
+  watch(cwd, { recursive: true }, (_event, name) => {
+    if (!name) return;
+    const path = join(cwd, name);
+    if (path === outputPath) return;
+    if (path !== inputPath && !isScannable(name)) return;
+    queue.add(path);
+    if (!pending) {
+      pending = true;
+      setTimeout(flush, 15);
+    }
+  });
+
+  async function flush(): Promise<void> {
+    pending = false;
+    const changed = [...queue];
+    queue.clear();
+    let dirty = false;
+    for (const path of changed) {
+      if (path === inputPath) {
+        compiler = compile(await readInput());
+        dirty = true;
+        continue;
+      }
+      const before = candidates.size;
+      try {
+        extractCandidates(await readFile(path, "utf8"), candidates);
+      } catch {
+        continue; // deleted or unreadable mid-save
+      }
+      if (candidates.size !== before) dirty = true;
+    }
+    if (dirty) await write();
+  }
+}
