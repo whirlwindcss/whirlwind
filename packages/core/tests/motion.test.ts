@@ -104,6 +104,39 @@ describe("motion: morph", () => {
   });
 });
 
+describe("motion: cycle", () => {
+  test("each line gets the same turn, and only the first shows without animation", () => {
+    const out = css(["cycle-4000"]);
+    expect(out).toContain("--ww-cycle-turn: 4000ms;");
+    expect(css(["cycle"])).toContain("--ww-cycle-turn: 3000ms;");
+    expect(out).toMatch(/> :nth-child\(n \+ 2\) \{\s*opacity: 0;/);
+    expect(out).toContain(":nth-child(3):last-child) > *");
+    expect(out).toMatch(/animation-name: ww-cycle-3;\s*animation-duration: calc\(var\(--ww-cycle-turn\) \* 3\);/);
+    // The shorthand would reset the delays and the pause.
+    expect(out.split("@layer utilities")[1]).not.toMatch(/\sanimation: /);
+  });
+  test("one line leaves while the next arrives, whatever the count", () => {
+    const out = css(["cycle"]);
+    for (let count = 2; count <= 6; count++) {
+      const frames = out.slice(out.indexOf(`@keyframes ww-cycle-${count} {`));
+      const [shown, leaves, gone] = [...frames.matchAll(/([\d.]+)%/g)].slice(1, 4).map((match) => Number(match[1]));
+      expect(leaves).toBeCloseTo(100 / count, 2);
+      expect(gone - leaves).toBeCloseTo(shown, 2);
+    }
+  });
+  test("stops while someone is reading it, and only fades with reduced motion", () => {
+    const out = css(["cycle"]);
+    expect(out).toMatch(/:is\(:hover, :focus-within\) > \* \{\s*animation-play-state: paused;/);
+    const [before, inside] = out.split("@layer utilities")[1].split("@media (prefers-reduced-motion: no-preference)");
+    expect(before).not.toMatch(/--ww-cycle-(distance|blur):/);
+    expect(inside).toContain("--ww-cycle-distance: 0.5em;");
+  });
+  test("nothing is added when it is not used, and odd values are not classes", () => {
+    expect(css(["press"])).not.toContain("ww-cycle");
+    expect(css(["cycle-fast"])).not.toContain("ww-cycle");
+  });
+});
+
 describe("motion: press, stagger, springs", () => {
   test("press scales to 0.97 and is off with reduced motion", () => {
     const out = css(["press"]);
@@ -177,6 +210,49 @@ describe("motion: exits", () => {
   test("motion classes share one transition list", () => {
     const lists = new Set(["enter-fade", "exit-fade", "press"].map((name) => /transition-property: ([^;]+)/.exec(css([name]))?.[1]));
     expect(lists.size).toBe(1);
+  });
+});
+
+describe("motion: fold", () => {
+  test("goes between 0fr and 1fr, and is instant with reduced motion", () => {
+    const out = css(["fold"]);
+    expect(out).toMatch(
+      /@media \(prefers-reduced-motion: no-preference\) \{\s*transition-property: grid-template-rows, opacity, display, overlay;/,
+    );
+    expect(out).toContain('[data-state="closed"]');
+    expect(out).toContain("@keyframes ww-exit");
+    expect(out.match(/grid-template-rows: 0fr;/g)).toHaveLength(3);
+  });
+});
+
+describe("motion: scroll", () => {
+  test("reveal hides nothing where scroll timelines are missing, or in print", () => {
+    const out = css(["scroll-reveal"]);
+    expect(out).toMatch(/\.scroll-reveal \{\s*@supports \(animation-timeline: view\(\)\) \{\s*@media screen \{/);
+    expect(out).toContain("@keyframes ww-reveal");
+    expect(out).toContain("&:focus-within");
+  });
+  test("progress grows from the start of the line", () => {
+    const out = css(["scroll-progress"]);
+    expect(out).toContain("animation-timeline: scroll(root);");
+    expect(out).toContain(".scroll-progress:dir(rtl)");
+    expect(out).toContain("@keyframes ww-progress");
+  });
+  test("keyframes are written only when used", () => expect(css(["fold"])).not.toContain("ww-reveal"));
+});
+
+describe("motion: drawn icons", () => {
+  test("follow the button like morph does, and can be set by hand", () => {
+    for (const name of ["morph-menu", "morph-plus"]) {
+      const out = css([name, "morph-on"]);
+      expect(out).toContain('[aria-expanded="true"]');
+      expect(out.indexOf(".morph-on")).toBeGreaterThan(0);
+      expect(out).toMatch(/no-preference\) \{\s*transition-property: translate, rotate;/);
+    }
+  });
+  test("spin wins over the transition morph sets", () => {
+    const out = css(["morph", "morph-spin"]);
+    expect(out.indexOf("scale, filter, rotate")).toBeGreaterThan(out.indexOf("opacity, scale, filter;"));
   });
 });
 

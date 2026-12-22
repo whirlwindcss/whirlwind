@@ -2,13 +2,15 @@ import { cp, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { compile } from "../../packages/core/src/compile";
 import { minify } from "../../packages/core/src/minify";
-import { componentSource } from "./src/component-source";
 import { GUIDES } from "./src/config";
 import { classesOverview, docLayout, referenceContent } from "./src/docs";
+import { guideMarkdown } from "./src/guide-markdown";
 import { sectionOf } from "./src/header";
 import { homeBody } from "./src/home";
 import { docUrl, page } from "./src/html";
+import { llmsFiles } from "./src/llms";
 import { renderDoc } from "./src/markdown";
+import { playBody } from "./src/play";
 import { buildReference } from "./src/reference";
 import { widgets } from "./src/widgets";
 
@@ -43,17 +45,24 @@ async function renderPages(): Promise<{ pages: Map<string, string>; guides: Map<
     }),
   );
 
+  pages.set(
+    "play/index.html",
+    page({
+      title: "Playground · Whirlwind CSS",
+      description: "Try Whirlwind CSS in your browser. Write HTML, see it styled as you type, and share it with a link.",
+      body: playBody,
+      footer: false,
+      section: "play",
+      script: "/play.js",
+    }),
+  );
+  search.push({ t: "Playground", u: "/play/", k: "Page" });
+
   for (const { slug } of GUIDES.flatMap((group) => group.items)) {
     const source = await readFile(join(root, "content", `${slug}.md`), "utf8");
     const doc = renderDoc(source, widgets());
     const body = docLayout(slug, { ...doc, content: `<div class="prose">${doc.html}</div>`, markdown: true });
-    guides.set(
-      `docs/${slug}.md`,
-      source
-        .replace(/^```html demo$/gm, "```html")
-        .replace(/^\{\{source-([\w-]+)\}\}$/gm, (_, name) => `The classes behind it\n\n\`\`\`css\n${componentSource(name)}\n\`\`\``)
-        .replace(/^\{\{[\w-]+\}\}\r?\n\r?\n/gm, ""),
-    );
+    guides.set(`docs/${slug}.md`, guideMarkdown(source));
     pages.set(
       `docs/${slug}/index.html`,
       page({ title: `${doc.title} · Whirlwind CSS`, description: doc.description, body, section: sectionOf(slug) }),
@@ -151,21 +160,26 @@ async function copyFonts(): Promise<void> {
   for (const [name, source] of Object.entries(fonts)) await cp(join(root, "node_modules", source), join(out, "fonts", name));
 }
 
+async function bundle(file: string): Promise<string> {
+  const { success, logs, outputs } = await Bun.build({ entrypoints: [join(root, "src/client", file)], minify: true, target: "browser" });
+  if (!success) throw new AggregateError(logs, `${file} failed to build`);
+  return outputs[0].text();
+}
+
 async function build(): Promise<void> {
   const started = performance.now();
   const { pages, guides, search } = await renderPages();
   checkLinks(pages);
   const { css, home } = await buildCss(pages);
-  const script = await Bun.build({ entrypoints: [join(root, "src/client/site.ts")], minify: true, target: "browser" });
-  if (!script.success) throw new AggregateError(script.logs, "Client script failed to build");
+  const scripts = { "site.js": await bundle("site.ts"), "play.js": await bundle("play.ts") };
 
   await rm(out, { recursive: true, force: true });
-  for (const [path, text] of new Map([...pages, ...guides, ["index.html", home]])) {
+  for (const [path, text] of new Map([...pages, ...guides, ...llmsFiles(guides), ["index.html", home]])) {
     await mkdir(dirname(join(out, path)), { recursive: true });
     await writeFile(join(out, path), text);
   }
   await writeFile(join(out, "site.css"), css);
-  await writeFile(join(out, "site.js"), await script.outputs[0].text());
+  for (const [name, text] of Object.entries(scripts)) await writeFile(join(out, name), text);
   await writeFile(join(out, "search.json"), JSON.stringify(search));
   for (const file of await readdir(join(root, "public"))) await cp(join(root, "public", file), join(out, file));
   await copyFonts();

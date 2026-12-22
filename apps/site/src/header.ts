@@ -2,12 +2,13 @@ import { SITE } from "./config";
 import { themeMenu } from "./theme-menu";
 import { icon, logo, menuBars, repoLink } from "./ui";
 
-export type Section = "docs" | "classes" | "themes";
+export type Section = "docs" | "classes" | "themes" | "play";
 
 const LINKS: { section: Section; href: string; label: string }[] = [
   { section: "docs", href: "/docs/installation/", label: "Docs" },
   { section: "classes", href: "/docs/classes/", label: "Classes" },
   { section: "themes", href: "/docs/themes/", label: "Themes" },
+  { section: "play", href: "/play/", label: "Playground" },
 ];
 
 /** Which header link a docs page belongs to. */

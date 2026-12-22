@@ -3,10 +3,13 @@
  *   bun run build && node tests/vite-node.mjs
  */
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { spawn, spawnSync } from "node:child_process";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
+import { fileURLToPath } from "node:url";
 import { build, createServer } from "vite";
 import { compile } from "../dist/index.js";
 import whirlwind from "../dist/vite.js";
@@ -15,6 +18,7 @@ const root = realpathSync.native(mkdtempSync(join(tmpdir(), "whirlwind-node-")))
 const save = (name, text) => writeFileSync(join(root, name), text);
 const settings = { root, configFile: false, logLevel: "error", plugins: [whirlwind()] };
 let server;
+let watcher;
 try {
   assert.match(compile('@import "@whirlwindcss/core";').build(["flex"]), /\.flex \{/);
 
@@ -46,8 +50,40 @@ try {
       assert.ok((await read(copy)).includes(name), `${copy.join(" ")} is missing ${name}`);
     }
   }
+  // The command is JavaScript too, so it needs no Bun.
+  save("index.html", '<p class="p-1 fade-in">');
+  const cli = fileURLToPath(new URL("../dist/cli/index.js", import.meta.url));
+  const command = (...args) =>
+    spawnSync(process.execPath, [cli, ...args], {
+      cwd: root,
+      encoding: "utf8",
+    });
+  assert.match(command("-i", "src/app.css").stdout, /\.p-1 \{/);
+  const checked = command("check", "index.html");
+  assert.equal(checked.status, 1);
+  assert.match(checked.stdout, /fade-in is not a class\. Use enter-fade\./);
+  assert.match(command("agents").stdout, /Created AGENTS\.md/);
+  // Node watches folders its own way on Linux, so try an edit, a new folder and a new file.
+  watcher = spawn(process.execPath, [cli, "-i", "src/app.css", "-o", "dist/watched.css", "--watch"], { cwd: root });
+  const watched = async (name) => {
+    for (let tries = 0; tries < 100; tries++) {
+      await sleep(50);
+      const file = join(root, "dist/watched.css");
+      if (existsSync(file) && readFileSync(file, "utf8").includes(name)) return;
+    }
+    assert.fail(`--watch missed ${name}`);
+  };
+  await watched(".p-1 ");
+  await sleep(500);
+  save("index.html", '<p class="p-201">');
+  await watched(".p-201 ");
+  mkdirSync(join(root, "src/new"));
+  await sleep(200);
+  save("src/new/page.html", '<p class="p-202">');
+  await watched(".p-202 ");
   process.stdout.write(`Works in Node ${process.version}\n`);
 } finally {
+  watcher?.kill();
   await server?.close();
   rmSync(root, { recursive: true, force: true, maxRetries: 5 });
 }

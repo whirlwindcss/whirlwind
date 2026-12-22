@@ -67,7 +67,7 @@ export function createKit(theme: Theme, u: Utilities) {
       return null;
     }
     if (c.modifier) return null;
-    if (o.named && named in o.named) return negate(o.named[named], c.negative);
+    if (o.named && Object.hasOwn(o.named, named)) return negate(o.named[named], c.negative);
     if (o.themeKeys) {
       const hit = theme.resolve(named, o.themeKeys);
       if (hit) return negate(hit, c.negative);

@@ -2,3 +2,4 @@ node_modules
 .tmp
 .coverage*.txt
 dist
+packages/core/docs

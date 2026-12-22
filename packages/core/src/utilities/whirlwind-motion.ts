@@ -2,6 +2,9 @@ import type { Value } from "../candidate";
 import { atRule, decl, type Node, rule } from "../css";
 import { parseBounce, parseDuration, SPRINGS, type Spring, springEasing } from "../motion/spring";
 import type { Kit } from "./kit";
+import { whirlwindFold } from "./whirlwind-fold";
+import { whirlwindIcons } from "./whirlwind-icons";
+import { whirlwindScroll } from "./whirlwind-scroll";
 
 /**
  * Whirlwind's own motion utilities, beyond Tailwind. The rules they follow:
@@ -10,9 +13,9 @@ import type { Kit } from "./kit";
  * fades and drops everything that moves, scales or blurs.
  */
 
-const EASE_OUT = "cubic-bezier(0.23, 1, 0.32, 1)";
+export const EASE_OUT = "cubic-bezier(0.23, 1, 0.32, 1)";
 const REDUCED = "(prefers-reduced-motion: reduce)";
-const SAFE = "(prefers-reduced-motion: no-preference)";
+export const SAFE = "(prefers-reduced-motion: no-preference)";
 
 /** What each entrance starts from. Combine them: `enter-fade enter-rise`. */
 const ENTRANCES: Record<string, Array<[string, string]>> = {
@@ -49,7 +52,7 @@ const CLOSED_STATES = [
   // Headless UI sets data-closed on the first frame of an entrance too.
   "[data-closed]:not([data-enter])",
 ].join(", ");
-const CLOSED = `&:is(${CLOSED_STATES})`;
+export const CLOSED = `&:is(${CLOSED_STATES})`;
 
 /**
  * Radix keeps a closing element on the page only while an animation runs, and
@@ -58,7 +61,23 @@ const CLOSED = `&:is(${CLOSED_STATES})`;
  */
 const EXIT_KEYFRAMES = "@keyframes ww-exit {\n  to {\n    --ww-exit: 1;\n  }\n}";
 const EXIT_DURATION = "var(--ww-exit-duration, 120ms)";
-const holdOnPage = rule('&[data-state="closed"]', [decl("animation", `ww-exit var(--tw-duration, ${EXIT_DURATION})`)]);
+export const holdOnPage = (duration: string): Node =>
+  rule('&[data-state="closed"]', [decl("animation", `ww-exit var(--tw-duration, ${duration})`)]);
+
+/** The most lines `cycle` can take turns with. Each count needs its own keyframes. */
+const CYCLE_MAX = 6;
+/** How much of its turn a line spends arriving. The one before it leaves at the same time. */
+const CYCLE_FADE = 0.08;
+const cycleName = (count: number) => `ww-cycle-${count}`;
+
+/** One line's turn out of `count`: it arrives from below, stays, and leaves upward as the next arrives. */
+function cycleKeyframes(count: number): string {
+  const at = (turns: number) => `${Number(((turns / count) * 100).toFixed(3))}%`;
+  const away = (direction: string) =>
+    `opacity: 0;\n    translate: 0 calc(var(--ww-cycle-distance, 0px) * ${direction});\n    filter: blur(var(--ww-cycle-blur, 0px));`;
+  const shown = "opacity: 1;\n    translate: 0 0;\n    filter: blur(0px);";
+  return `@keyframes ${cycleName(count)} {\n  0% {\n    ${away("1")}\n  }\n  ${at(CYCLE_FADE)}, ${at(1)} {\n    ${shown}\n  }\n  ${at(1 + CYCLE_FADE)}, 100% {\n    ${away("-1")}\n  }\n}`;
+}
 
 /** Whatever marks a button as on, so a morph follows the attribute screen readers already need. */
 const ON_STATES = [
@@ -66,6 +85,16 @@ const ON_STATES = [
   ...["open", "checked", "on"].map((state) => `[data-state="${state}"]`),
   "details[open] > summary",
 ].join(", ");
+
+/**
+ * Sets --ww-morph from the button's state. No specificity, so morph-on and
+ * morph-off always win. Starting at 0 keeps an outer morph out of this one.
+ */
+export const followsButton = (): Node[] => [
+  rule(":where(&)", [decl("--ww-morph", "0")]),
+  rule(`:where(&):where(${ON_STATES})`, [decl("--ww-morph", "1")]),
+  rule(`:where(${ON_STATES}) > :where(&)`, [decl("--ww-morph", "1")]),
+];
 
 /**
  * Every Whirlwind motion class transitions the same properties, so combining
@@ -86,6 +115,7 @@ const enterTransition = () => transition("var(--ww-enter-duration, 180ms)");
 export function whirlwindMotion(kit: Kit): void {
   const { u } = kit;
   kit.theme.keyframes.set("ww-exit", EXIT_KEYFRAMES);
+  for (let count = 2; count <= CYCLE_MAX; count++) kit.theme.keyframes.set(cycleName(count), cycleKeyframes(count));
 
   for (const [name, from] of Object.entries(ENTRANCES)) {
     const start = from.map(([p, v]) => decl(p, v));
@@ -114,7 +144,7 @@ export function whirlwindMotion(kit: Kit): void {
           to.map(([p, v]) => decl(p, v)),
         ),
       ]),
-      ...unlessReduced(name, [holdOnPage]),
+      ...unlessReduced(name, [holdOnPage(EXIT_DURATION)]),
     ]);
   }
 
@@ -136,10 +166,7 @@ export function whirlwindMotion(kit: Kit): void {
     ]),
     rule("& > :first-child", [decl("opacity", "calc(1 - var(--ww-morph, 0))")]),
     rule("& > :nth-child(2)", [decl("opacity", "var(--ww-morph, 0)")]),
-    // No specificity, so morph-on and morph-off always win. Starting at 0 keeps an outer morph out of this one.
-    rule(":where(&)", [decl("--ww-morph", "0")]),
-    rule(`:where(&):where(${ON_STATES})`, [decl("--ww-morph", "1")]),
-    rule(`:where(${ON_STATES}) > :where(&)`, [decl("--ww-morph", "1")]),
+    ...followsButton(),
     atRule("media", SAFE, [
       rule("& > :first-child", [
         decl("scale", "calc(1 - var(--ww-morph, 0) * 0.5)"),
@@ -151,6 +178,9 @@ export function whirlwindMotion(kit: Kit): void {
       ]),
     ]),
   ]);
+  whirlwindIcons(kit);
+  whirlwindFold(kit);
+  whirlwindScroll(kit);
   u.static("morph-on", () => [decl("--ww-morph", "1")]);
   u.static("morph-off", () => [decl("--ww-morph", "0")]);
 
@@ -170,6 +200,41 @@ export function whirlwindMotion(kit: Kit): void {
         ]),
         rule(`& > :is(:hover, :active, :focus-within, ${CLOSED_STATES})`, [decl("transition-delay", "0s")]),
       ]),
+    ];
+  });
+
+  // Cycle: lines of text in one spot, taking turns. The number is how long each stays.
+  u.functional("cycle", (c) => {
+    const turn = c.value === null ? "3000ms" : kit.resolve(c, { bare: (v) => (kit.isInteger(v) ? `${v}ms` : null) });
+    if (turn === null) return null;
+    const counts: Node[] = [];
+    for (let count = 2; count <= CYCLE_MAX; count++) {
+      counts.push(
+        rule(`&:has(> :nth-child(${count}):last-child) > *`, [
+          // Not the shorthand, which would reset the delays and the pause below.
+          decl("animation-name", cycleName(count)),
+          decl("animation-duration", `calc(var(--ww-cycle-turn) * ${count})`),
+        ]),
+      );
+    }
+    // Every line starts early by one fade, so the first is already there when the page appears.
+    const delays: Node[] = [];
+    for (let i = 1; i <= CYCLE_MAX; i++) {
+      delays.push(rule(`& > :nth-child(${i})`, [decl("animation-delay", `calc(var(--ww-cycle-turn) * ${i - 1 - CYCLE_FADE})`)]));
+    }
+    return [
+      decl("--ww-cycle-turn", turn),
+      decl("display", "grid"),
+      rule("& > *", [
+        decl("grid-area", "1 / 1"),
+        decl("animation-timing-function", EASE_OUT),
+        decl("animation-iteration-count", "infinite"),
+      ]),
+      rule("& > :nth-child(n + 2)", [decl("opacity", "0")]),
+      ...counts,
+      ...delays,
+      rule("&:is(:hover, :focus-within) > *", [decl("animation-play-state", "paused")]),
+      atRule("media", SAFE, [decl("--ww-cycle-distance", "0.5em"), decl("--ww-cycle-blur", "2px")]),
     ];
   });
 

@@ -15,6 +15,9 @@ export function distance(a: string, b: string, limit = 3): number {
   return rows[a.length][b.length];
 }
 
+/** A short name two letters off is a different word, not a typo. */
+const allowed = (name: string) => (name.length <= 3 ? 1 : 2);
+
 /**
  * The closest real class to a misspelt one: `sclae-105` → `scale-105`.
  * Candidates keep the variants and value and swap only the utility name;
@@ -27,14 +30,14 @@ export function suggest(raw: string, names: { statics: string[]; roots: string[]
   const options: Array<[number, string]> = [];
   for (const name of names.statics) {
     const d = distance(base, name, 2);
-    if (d <= 2) options.push([d, name]);
+    if (d <= allowed(name)) options.push([d, name]);
   }
   for (let index = base.indexOf("-"); index > 0; index = base.indexOf("-", index + 1)) {
     const root = base.slice(0, index);
     const rest = base.slice(index);
     for (const known of names.roots) {
       const d = distance(root, known, 2);
-      if (d > 0 && d <= 2) options.push([d, known + rest]);
+      if (d > 0 && d <= allowed(known)) options.push([d, known + rest]);
     }
   }
   options.sort((a, z) => a[0] - z[0] || a[1].localeCompare(z[1]));
