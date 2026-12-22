@@ -2,9 +2,7 @@
 
 Animate elements as they appear and as they go away, without JavaScript timers.
 
-{{entrances}}
-
-{{toast}}
+{{motion}}
 
 ## Enter
 
