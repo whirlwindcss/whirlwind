@@ -22,5 +22,6 @@ export const themeMenu = `<div class="group/theme" data-needs-script>
         <fieldset class="max-h-[min(26rem,calc(100dvh-5rem))] overflow-y-auto overscroll-contain p-1.5"><legend class="float-left w-full px-2 pt-1.5 pb-2 text-xs font-medium text-muted">Theme</legend>
           ${row("", "System", systemSwatch)}${THEMES.map((name) => row(name, title(name), swatch(name))).join("")}
         </fieldset>
+        <div class="border-t border-line p-1.5"><a href="/themes/" class="flex min-h-11 items-center gap-3 rounded-[0.625rem] px-2 text-sm font-medium hover:bg-tint"><span class="grid h-7 w-10 shrink-0 place-items-center rounded-full border border-dashed border-line-strong text-muted">${icon("plus")}</span>Make your own</a></div>
       </div>
     </div>`;

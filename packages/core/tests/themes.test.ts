@@ -17,6 +17,22 @@ describe("color", () => {
       expect(color.c).toBeCloseTo(red.c, 2);
     }
     for (const bad of ["red-ish", "var(--x)", "#12", "oklch(1)"]) expect(parseColor(bad)).toBeNull();
+    // Each of these is refused by browsers, so accepting one would leave the page without that color.
+    const invalid = [
+      "oklch(0.5, 0.2, 30)",
+      "rgb(1, 2 3)",
+      "rgb(0/0/0)",
+      "rgb(10%, 2, 3)",
+      "hsl(0, 50, 50)",
+      "hsl(0,50',50)",
+      "hsl(0,1{}x{},1)",
+      "rgb(1.2.3 0 0)",
+    ];
+    for (const bad of invalid) expect([bad, parseColor(bad)]).toEqual([bad, null]);
+    for (const good of ["rgb(1, 2, 3, 0.5)", "rgb(1 2 3 / 50%)", "hsl(120deg 80% 40%)", "hsl(120, 80%, 40%)", "oklch(50% 0.1 30deg)"])
+      expect([good, parseColor(good) !== null]).toEqual([good, true]);
+    expect(parseColor("hsl(0 300% 25%)")).toEqual(parseColor("hsl(0 100% 25%)"));
+    expect(parseColor("rgb(300 -5 0)")).toEqual(parseColor("rgb(255 0 0)"));
   });
   test("contrast is the WCAG ratio", () => {
     expect(contrast(parseColor("#fff")!, parseColor("#000")!)).toBeCloseTo(21, 1);

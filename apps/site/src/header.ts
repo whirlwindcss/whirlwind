@@ -7,7 +7,7 @@ export type Section = "docs" | "classes" | "themes" | "play";
 const LINKS: { section: Section; href: string; label: string }[] = [
   { section: "docs", href: "/docs/installation/", label: "Docs" },
   { section: "classes", href: "/docs/classes/", label: "Classes" },
-  { section: "themes", href: "/docs/themes/", label: "Themes" },
+  { section: "themes", href: "/themes/", label: "Themes" },
   { section: "play", href: "/play/", label: "Playground" },
 ];
 

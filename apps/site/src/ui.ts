@@ -1,7 +1,7 @@
 import { SITE } from "./config";
+import { esc } from "./escape";
 
-export const esc = (text: string): string =>
-  text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
+export { esc };
 
 /** 24 by 24 outline icons, one stroke weight throughout. */
 const ICONS = {
@@ -17,6 +17,7 @@ const ICONS = {
   chevron: '<path d="m6 9 6 6 6-6"/>',
   boxes:
     '<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
   close: '<path d="M6 6l12 12M18 6 6 18"/>',
 } as const;
 
