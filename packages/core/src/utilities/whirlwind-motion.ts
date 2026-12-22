@@ -38,10 +38,18 @@ const EXITS: Record<string, Array<[string, string]>> = {
 
 /**
  * The closed states CSS can see. An element removed from the page by a
- * framework has no closed state, so its exit needs the optional JS package.
+ * framework has no closed state, so hide it first and remove it once the
+ * transition ends.
  */
 const CLOSED_STATES = '[popover]:not(:popover-open), dialog:not([open]), [hidden], [data-state="closed"]';
 const CLOSED = `&:is(${CLOSED_STATES})`;
+
+/** Whatever marks a button as on, so a morph follows the attribute screen readers already need. */
+const ON_STATES = [
+  ...["expanded", "pressed", "checked"].map((name) => `[aria-${name}="true"]`),
+  ...["open", "checked", "on"].map((state) => `[data-state="${state}"]`),
+  "details[open] > summary",
+].join(", ");
 
 /**
  * Every Whirlwind motion class transitions the same properties, so combining
@@ -101,6 +109,36 @@ export function whirlwindMotion(kit: Kit): void {
     ...transition("120ms"),
     atRule("media", SAFE, [rule("&:active", [decl("scale", "var(--ww-press-scale, 0.97)")])]),
   ]);
+
+  // Morph: two icons in one spot. --ww-morph runs from 0, the first icon, to 1, the second.
+  u.static("morph", () => [
+    decl("display", "inline-grid"),
+    decl("place-items", "center"),
+    rule("& > *", [
+      decl("grid-area", "1 / 1"),
+      decl("transition-property", "opacity, scale, filter"),
+      decl("transition-duration", "var(--ww-morph-duration, 150ms)"),
+      decl("transition-timing-function", EASE_OUT),
+    ]),
+    rule("& > :first-child", [decl("opacity", "calc(1 - var(--ww-morph, 0))")]),
+    rule("& > :nth-child(2)", [decl("opacity", "var(--ww-morph, 0)")]),
+    // No specificity, so morph-on and morph-off always win. Starting at 0 keeps an outer morph out of this one.
+    rule(":where(&)", [decl("--ww-morph", "0")]),
+    rule(`:where(&):where(${ON_STATES})`, [decl("--ww-morph", "1")]),
+    rule(`:where(${ON_STATES}) > :where(&)`, [decl("--ww-morph", "1")]),
+    atRule("media", SAFE, [
+      rule("& > :first-child", [
+        decl("scale", "calc(1 - var(--ww-morph, 0) * 0.5)"),
+        decl("filter", "blur(calc(var(--ww-morph, 0) * 4px))"),
+      ]),
+      rule("& > :nth-child(2)", [
+        decl("scale", "calc(0.5 + var(--ww-morph, 0) * 0.5)"),
+        decl("filter", "blur(calc((1 - var(--ww-morph, 0)) * 4px))"),
+      ]),
+    ]),
+  ]);
+  u.static("morph-on", () => [decl("--ww-morph", "1")]);
+  u.static("morph-off", () => [decl("--ww-morph", "0")]);
 
   // Stagger: children enter one after another. sibling-index() where the
   // browser has it, nth-child steps for the first ten otherwise. The last rule

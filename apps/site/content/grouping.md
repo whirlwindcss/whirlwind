@@ -33,7 +33,7 @@ Groups go inside groups.
 Commas inside square brackets or parentheses belong to the value, so this is two classes.
 
 ```html
-<div class="md:(grid-cols-[1fr,auto],gap-4)">
+<div class="md:(grid-cols-[minmax(0,1fr)_auto],gap-4)">
 ```
 
 ## Make a group important
@@ -46,7 +46,7 @@ A `!` at the end applies to every member.
 
 ## Typos
 
-One unknown class drops the whole group, so a mistake is easy to see. The command line says how to fix it.
+One unknown class drops the whole group, so a mistake is easy to see. When a class with a similar name exists, the command line suggests it.
 
 ```text
 hover:(bg-sky-600,sclae-105): unknown class "hover:sclae-105", did you mean "hover:scale-105"?

@@ -56,4 +56,4 @@ A new preset needs both lines.
 
 The curve is a CSS `linear()` easing worked out at build time. If a transition is interrupted halfway, the browser starts the curve again from where the element is, and does not carry its speed over. That is fine for hovers and toggles, and noticeable for things that follow a drag.
 
-With reduced motion turned on, springs jump straight to the end.
+With reduced motion turned on, springs jump straight to the end. An element closing with `exit-fade` still fades.

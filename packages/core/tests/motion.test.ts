@@ -49,6 +49,37 @@ describe("motion: entrances", () => {
   });
 });
 
+describe("motion: morph", () => {
+  test("stacks two icons and shows the second when its button is on", () => {
+    const out = css(["morph"]);
+    expect(out).toContain("grid-area: 1 / 1;");
+    for (const state of ['[aria-expanded="true"]', '[aria-pressed="true"]', '[data-state="open"]']) expect(out).toContain(state);
+    expect(out).toMatch(/:where\([^{]+\) > :where\(\.morph\) \{\s*--ww-morph: 1;/);
+  });
+  test("only fades with reduced motion", () => {
+    const out = css(["morph"]);
+    const moving = out.match(/@media \(prefers-reduced-motion: no-preference\) \{[\s\S]*?\n {4}\}/)?.[0] ?? "";
+    expect(moving).toContain("scale:");
+    expect(moving).toContain("filter:");
+    const always = out.replace(moving, "");
+    expect(always).toContain("opacity: var(--ww-morph, 0);");
+    expect(always).not.toMatch(/^\s*(scale|filter):/m);
+  });
+  test("starts off, and every state weighs nothing, so morph-off wins even beside md:morph", () => {
+    const out = css(["md:morph", "morph-off"]);
+    const setters = [...out.matchAll(/^\s*(.+) \{\s*--ww-morph: (\d);/gm)].map(([, selector, value]) => [selector, value]);
+    expect(setters).toContainEqual([":where(.md\\:morph)", "0"]);
+    expect(setters).toContainEqual([".morph-off", "0"]);
+    const states = setters.filter(([, value]) => value === "1").map(([selector]) => selector);
+    expect(states).toHaveLength(2);
+    for (const selector of states) expect(selector.replace(/:where\((?:[^()]|\([^()]*\))*\)/g, "").trim()).toMatch(/^>?$/);
+  });
+  test("morph-on under a variant comes after morph, so it wins", () => {
+    const out = css(["group-has-open:morph-on", "morph"]);
+    expect(out.indexOf("morph-on")).toBeGreaterThan(out.indexOf(".morph {"));
+  });
+});
+
 describe("motion: press, stagger, springs", () => {
   test("press scales to 0.97 and is off with reduced motion", () => {
     const out = css(["press"]);

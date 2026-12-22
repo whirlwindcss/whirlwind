@@ -21,7 +21,9 @@ Arbitrary values such as `w-[calc(100%-2rem)]`, modifiers such as `bg-sky-500/50
 | `@utility`, `@custom-variant`, `@variant` | Left in the output as written. The classes and variants they define do not exist.       |
 | `@source`                                 | Left in the output. Whirlwind scans the folder you run it in. Change that with `--cwd`. |
 | `@plugin`, `@config`                      | Left in the output. JavaScript plugins and config files are not loaded.                 |
-| `theme()`, `--spacing()`                  | Not evaluated. Use `var(--color-sky-500)` and `calc(var(--spacing) * 4)`.               |
+| `@import` of your own files               | Left in the output, so the browser loads them. A `@theme` inside them is not read.      |
+| `@reference`                              | Left in the output as written.                                                          |
+| `theme()`, `--spacing()`, `--alpha()`     | Not evaluated. Use `var(--color-sky-500)` and `calc(var(--spacing) * 4)`.               |
 | Options on `@theme`, such as `inline`     | Accepted, but treated as a plain `@theme`.                                              |
 | Options on the import, such as `prefix()` | Not recognized. Use the import exactly as shown.                                        |
 | Vite and PostCSS plugins                  | Not available. Use the [command line](/docs/cli/).                                      |

@@ -43,7 +43,7 @@
 }
 /* Controls that need site.js stay out of the way without it. */
 @media (scripting: none) {
-  :is([data-needs-script], [data-copy]:not(:has(code)), [data-copy-page], [data-search-open], [data-toggle], [data-replay], [data-play], [data-dismiss]) {
+  :is([data-needs-script], [data-copy]:not(:has(code)), [data-copy-page], [data-search-open], [data-toggle], [data-press], [data-replay], [data-play], [data-dismiss]) {
     display: none;
   }
 }

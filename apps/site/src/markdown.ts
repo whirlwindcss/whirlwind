@@ -24,7 +24,7 @@ const highlighter = await createHighlighter({
   langs: ["html", "css", "sh", "js"],
 });
 
-export function highlight(code: string, lang = "html"): string {
+function highlight(code: string, lang = "html"): string {
   return highlighter.codeToHtml(code.trim(), {
     lang: highlighter.getLoadedLanguages().includes(lang) ? lang : "text",
     theme: "whirlwind",

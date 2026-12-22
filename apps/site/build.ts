@@ -14,7 +14,7 @@ import { widgets } from "./src/widgets";
 const root = import.meta.dir;
 const out = join(root, "dist");
 /** Classes styled by hand in app.css or used only as hooks. */
-const OWN_CLASSES = new Set(["prose", "table-scroll", "shiki", "line", "group", "group/theme", "peer", "whirlwind"]);
+const OWN_CLASSES = new Set(["prose", "table-scroll", "shiki", "line", "group", "group/theme", "group/menu", "peer", "whirlwind"]);
 
 type SearchEntry = { t: string; u: string; k: string };
 

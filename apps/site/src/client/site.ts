@@ -68,6 +68,15 @@ function startReplays(): void {
   }
 }
 
+/** Buttons that are on or off. Their looks follow aria-pressed. */
+function startPressed(): void {
+  for (const button of document.querySelectorAll<HTMLButtonElement>("[data-press]")) {
+    button.addEventListener("click", () => {
+      button.setAttribute("aria-pressed", String(button.getAttribute("aria-pressed") !== "true"));
+    });
+  }
+}
+
 /** Shows the shortcut this keyboard has. */
 function startShortcutLabels(): void {
   if (!/mac|iphone|ipad/i.test(navigator.platform)) return;
@@ -77,6 +86,7 @@ function startShortcutLabels(): void {
 startCopyButtons();
 startToggles();
 startReplays();
+startPressed();
 startThemeMenu();
 startShortcutLabels();
 startTuners();

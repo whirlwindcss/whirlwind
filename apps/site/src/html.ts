@@ -62,6 +62,15 @@ const SAVED_THEME = `try{const t=localStorage.getItem("theme");if(${JSON.stringi
 
 export type Page = { title: string; description: string; body: string; footer?: boolean; section?: Section };
 
+/** The picture shown when a page is shared. */
+const previewImage = SITE.url
+  ? `<meta property="og:image" content="${esc(SITE.url)}/og.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="The Whirlwind CSS logo" />
+<meta name="twitter:card" content="summary_large_image" />`
+  : "";
+
 export function page({ title, description, body, footer: hasFooter = true, section }: Page): string {
   return `<!doctype html>
 <html lang="en">
@@ -72,6 +81,9 @@ export function page({ title, description, body, footer: hasFooter = true, secti
 <meta name="description" content="${esc(description)}" />
 <meta property="og:title" content="${esc(title)}" />
 <meta property="og:description" content="${esc(description)}" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Whirlwind CSS" />
+${previewImage}
 <script>${SAVED_THEME}</script>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 <link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin />

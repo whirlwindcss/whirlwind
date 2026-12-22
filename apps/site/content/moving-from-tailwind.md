@@ -7,10 +7,10 @@ If your project uses Tailwind v4 class names and a `@theme` block, the move is t
 Search your CSS for features Whirlwind does not support yet.
 
 ```sh
-grep -rnE "@(apply|utility|custom-variant|variant|source|plugin|config)|theme\(|--spacing\(" --include="*.css" src
+grep -rnE "@(apply|utility|custom-variant|variant|source|plugin|config|reference|import)|theme\(|--(spacing|alpha)\(" --include="*.css" --exclude-dir={node_modules,dist} .
 ```
 
-If that finds nothing, go ahead. If it finds something, read [Compatibility](/docs/compatibility/) before you switch.
+If it finds only `@import "tailwindcss"`, go ahead. If it finds anything else, read [Compatibility](/docs/compatibility/) before you switch.
 
 ## Change the import
 

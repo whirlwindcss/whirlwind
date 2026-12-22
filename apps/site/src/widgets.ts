@@ -1,12 +1,12 @@
 import { CURVE, curvePath } from "./curve";
 import { THEMES } from "./theme-menu";
-import { copyIcon, DOTS, demoBoard, icon, PRIMARY, SECONDARY } from "./ui";
+import { copyIcon, DOTS, demoBoard, type IconName, icon, menuBars, PRIMARY, SECONDARY } from "./ui";
 
 let count = 0;
 const nextId = (name: string) => `${name}-${++count}`;
 
 /** Sliders for bounce and duration. Works on the engine's own spring maths. */
-export function tuner(): string {
+function tuner(): string {
   const id = nextId("tuner");
   const slider = (name: string, label: string, range: string, shown: string) => `<div>
       <div class="flex justify-between text-sm"><label for="${id}-${name}" class="font-medium">${label}</label><span data-value="${id}-${name}" class="font-mono text-muted tabular-nums">${shown}</span></div>
@@ -35,7 +35,7 @@ const board = (demo: string, classes: string) =>
     `${demo}<p class="mt-6 font-mono text-xs/5 text-link">${classes.replace(/\S+/g, (name) => `<span class="inline-block">${name}</span>`)}</p>`,
   );
 
-export function toastDemo(): string {
+function toastDemo(): string {
   const id = nextId("toast");
   return board(
     `<div class="flex h-40 flex-col justify-between">
@@ -50,14 +50,14 @@ export function toastDemo(): string {
   );
 }
 
-export function pressDemo(): string {
+function pressDemo(): string {
   return board(
     `<div class="grid h-40 place-items-center"><div class="flex flex-wrap justify-center gap-3"><button type="button" class="${PRIMARY}">Press me</button><button type="button" class="${SECONDARY}">Me too</button></div></div>`,
     "press",
   );
 }
 
-export function staggerDemo(): string {
+function staggerDemo(): string {
   const id = nextId("list");
   const bar = (width: string) =>
     `<li class="flex items-center gap-3 enter-fade enter-rise"><span class="size-5 rounded-full bg-primary"></span><span class="h-2 rounded-full bg-tint ${width}"></span></li>`;
@@ -71,7 +71,7 @@ export function staggerDemo(): string {
 }
 
 /** Each entrance alone, so the differences can be compared. */
-export function entrancesDemo(): string {
+function entrancesDemo(): string {
   const id = nextId("entrances");
   const names = ["enter-fade", "enter-rise", "enter-fall", "enter-from-left", "enter-from-right", "enter-scale", "enter-blur"];
   return demoBoard(`  <div id="${id}" class="flex flex-wrap gap-3">${names
@@ -81,6 +81,16 @@ export function entrancesDemo(): string {
     })
     .join("")}</div>
   <button type="button" data-replay="${id}" class="${SECONDARY} mt-5">Play again</button>`);
+}
+
+/** Three toggles. Each only flips aria-pressed, and the icons follow. */
+function morphsDemo(): string {
+  const toggle = (label: string, content: string) =>
+    `<button type="button" data-press aria-pressed="false" aria-label="${label}" class="group grid size-14 place-items-center rounded-2xl bg-raised text-ink shadow-control press hover:bg-tint">${content}</button>`;
+  const pair = (off: IconName, on: IconName) => `<span class="morph">${icon(off, "size-6")}${icon(on, "size-6")}</span>`;
+  return demoBoard(
+    `<div class="flex h-24 items-center justify-center gap-4">${toggle("Play", pair("play", "pause"))}${toggle("Dark mode", pair("sun", "moon"))}${toggle("Menu", menuBars("group-aria-pressed"))}</div>`,
+  );
 }
 
 /** Every built-in theme at once. Each card only sets `data-theme`. */
@@ -94,6 +104,7 @@ const themesDemo = (): string =>
 export const widgets = (): Record<string, string> => ({
   tuner: tuner(),
   themes: themesDemo(),
+  morphs: morphsDemo(),
   entrances: entrancesDemo(),
   toast: toastDemo(),
   press: pressDemo(),

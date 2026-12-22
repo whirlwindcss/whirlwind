@@ -10,7 +10,10 @@ const ICONS = {
   check: '<path d="M20 6 9 17l-5-5"/>',
   search: '<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.3-4.3"/>',
   theme: '<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17a8.5 8.5 0 0 0 0-17z" fill="currentColor"/>',
-  menu: '<path d="M4 8h16M4 16h16"/>',
+  play: '<path d="M7 4.5v15l12-7.5z" fill="currentColor"/>',
+  pause: '<path d="M8 5v14M16 5v14" stroke-width="3.5"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 3v1.5M12 19.5V21M3 12h1.5M19.5 12H21M5.6 5.6l1.1 1.1M17.3 17.3l1.1 1.1M5.6 18.4l1.1-1.1M17.3 6.7l1.1-1.1"/>',
+  moon: '<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/>',
   chevron: '<path d="m6 9 6 6 6-6"/>',
   close: '<path d="M6 6l12 12M18 6 6 18"/>',
 } as const;
@@ -22,6 +25,12 @@ export const icon = (name: IconName, size = "size-4") =>
 
 /** An arrow that leans the way its link goes. The link needs `group`. */
 export const movingArrow = icon("arrow", "size-4 transition-[translate] duration-150 ease-out motion-safe:group-hover:translate-x-1");
+
+const BAR = "h-0.5 rounded-full bg-current transition-[translate,rotate] duration-200 ease-out motion-reduce:transition-none";
+
+/** Two lines that turn into an X. `on` is the variant that says when, such as `group-has-open`. */
+export const menuBars = (on: string) =>
+  `<span aria-hidden="true" class="grid size-5 content-center gap-1.5"><span class="${BAR} ${on}:(translate-y-1,rotate-45)"></span><span class="${BAR} ${on}:(-translate-y-1,-rotate-45)"></span></span>`;
 
 /** Buttons give under the finger and change background only. Only a `moving` arrow travels on hover. */
 const BUTTON =
