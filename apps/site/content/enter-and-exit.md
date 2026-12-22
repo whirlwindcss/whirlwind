@@ -47,9 +47,26 @@ Closing means one of these.
 - a `popover` that is no longer open
 - a `<dialog>` without `open`
 - any element with `hidden`
-- any element with `data-state="closed"`, as Radix sets it
+- any element Radix, Base UI or Headless UI is closing
 
-If a framework removes the element from the page, there is nothing left to animate. Hide it first and remove it when the transition ends.
+## With Radix, Base UI and Headless UI
+
+Put the same classes on the part that opens. These libraries wait for the exit to finish before they remove it, and so do the shadcn/ui components built on them. The exception is Radix Select, which removes its list at once.
+
+```html
+<Dialog.Overlay className="enter-fade exit-fade" />
+<Dialog.Content className="enter-fade enter-scale exit-fade exit-scale" />
+```
+
+In Headless UI, add its `transition` prop as well.
+
+```html
+<DialogPanel transition className="enter-fade enter-scale exit-fade exit-scale">
+```
+
+Leave `delay-*` off anything Radix closes, because Radix does not wait for the delay.
+
+If your own code removes an element, as `{open && <div />}` does in React, there is nothing left to animate. Hide it first and remove it when the transition ends.
 
 ## Grow from the trigger
 

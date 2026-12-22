@@ -75,7 +75,7 @@ export const FAMILIES: Family[] = [
     slug: "transitions",
     title: "Transitions and animation",
     intro: "Transition properties, duration, easing, delay and keyframe animations.",
-    samples: ["transition", "duration-200", "ease-out", "animate-spin"],
+    samples: ["transition", "duration-200", "ease-out-quint", "animate-spin"],
     register: motion,
   },
   {

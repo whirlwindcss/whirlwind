@@ -60,11 +60,11 @@ Two lines can turn into an X by moving, which looks better than a swap. The menu
   <button popovertarget="menu" aria-label="Menu">
     <span aria-hidden="true" class="grid size-5 content-center gap-1.5">
       <span class="h-0.5 rounded-full bg-current
-                   transition-[translate,rotate] duration-200 ease-out
+                   transition-[translate,rotate] duration-200 ease-in-out-cubic
                    motion-reduce:transition-none
                    group-has-open:(translate-y-1,rotate-45)"></span>
       <span class="h-0.5 rounded-full bg-current
-                   transition-[translate,rotate] duration-200 ease-out
+                   transition-[translate,rotate] duration-200 ease-in-out-cubic
                    motion-reduce:transition-none
                    group-has-open:(-translate-y-1,-rotate-45)"></span>
     </span>

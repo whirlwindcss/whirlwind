@@ -26,7 +26,7 @@ export const icon = (name: IconName, size = "size-4") =>
 /** An arrow that leans the way its link goes. The link needs `group`. */
 export const movingArrow = icon("arrow", "size-4 transition-[translate] duration-150 ease-out motion-safe:group-hover:translate-x-1");
 
-const BAR = "h-0.5 rounded-full bg-current transition-[translate,rotate] duration-200 ease-out motion-reduce:transition-none";
+const BAR = "h-0.5 rounded-full bg-current transition-[translate,rotate] duration-200 ease-in-out-cubic motion-reduce:transition-none";
 
 /** Two lines that turn into an X. `on` is the variant that says when, such as `group-has-open`. */
 export const menuBars = (on: string) =>

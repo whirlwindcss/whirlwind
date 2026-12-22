@@ -22,10 +22,16 @@ describe("motion: entrances", () => {
       ["exit-scale", "scale: "],
       ["exit-blur", "filter: "],
     ]) {
-      const [before, inside] = css([name]).split("@layer utilities")[1].split("@media (prefers-reduced-motion: no-preference)");
+      const [before, ...inside] = css([name]).split("@layer utilities")[1].split("@media (prefers-reduced-motion: no-preference)");
       expect(before).not.toContain(`  ${property}`);
-      expect(inside).toContain(property);
+      expect(inside.join("")).toContain(property);
     }
+  });
+  test("Headless UI turns transitions off as it opens, so its opening state holds the start too", () => {
+    expect(css(["enter-fade"])).toMatch(/\.enter-fade\[data-closed\]\[data-enter\] \{\s*opacity: 0;/);
+    const [before, ...inside] = css(["enter-rise"]).split("@media (prefers-reduced-motion: no-preference)");
+    expect(before).not.toContain("[data-enter]");
+    expect(inside.join("")).toContain("[data-closed][data-enter]");
   });
   test("a parent can hand entrances to its children", () => {
     const out = css(["*:(enter-fade,enter-rise)"]);
@@ -43,6 +49,24 @@ describe("motion: entrances", () => {
   });
   test("scale starts at 0.95, never 0", () => {
     expect(css(["enter-scale"])).toContain("scale: 0.95;");
+  });
+  test("exits run an animation too, because Radix removes an element that has none", () => {
+    const out = css(["exit-fade"]);
+    expect(out).toContain("animation: ww-exit var(--tw-duration, var(--ww-exit-duration, 120ms));");
+    // Never empty: minifiers drop empty keyframes.
+    expect(out).toMatch(/@keyframes ww-exit \{\s*to \{\s*--ww-exit: 1;/);
+    expect(css(["enter-fade"])).not.toContain("ww-exit");
+    // Only Radix needs it. Anywhere else it would replace an animate-* class for nothing.
+    expect(out).toMatch(/\.exit-fade\[data-state="closed"\] \{\s*animation:/);
+    expect(out.match(/animation: ww-exit/g)).toHaveLength(1);
+  });
+  test("with reduced motion only a fade keeps the element waiting", () => {
+    const [before] = css(["exit-rise"]).split("@layer utilities")[1].split("@media (prefers-reduced-motion: no-preference)");
+    expect(before).not.toContain("ww-exit var(");
+  });
+  test("exits know how Radix, Base UI and Headless UI mark a closing element", () => {
+    const out = css(["exit-fade"]);
+    for (const state of ['[data-state="closed"]', "[data-ending-style]", "[data-closed]:not([data-enter])"]) expect(out).toContain(state);
   });
   test("work under variants", () => {
     expect(css(["md:enter-fade"])).toContain("@media (width >= 48rem)");
@@ -144,12 +168,42 @@ describe("motion: press, stagger, springs", () => {
 describe("motion: exits", () => {
   test("exits target only states CSS can see, and are faster than entrances", () => {
     const out = css(["exit-fade"]);
-    expect(out).toContain(':is([popover]:not(:popover-open), dialog:not([open]), [hidden], [data-state="closed"])');
+    expect(out).toContain(
+      ':is([popover]:not(:popover-open), dialog:not([open]), [hidden], [data-state="closed"], [data-ending-style], [data-closed]:not([data-enter]))',
+    );
     expect(out).toContain("var(--ww-exit-duration, 120ms)");
     expect(out).toContain("transition-behavior: allow-discrete;");
   });
   test("motion classes share one transition list", () => {
     const lists = new Set(["enter-fade", "exit-fade", "press"].map((name) => /transition-property: ([^;]+)/.exec(css([name]))?.[1]));
     expect(lists.size).toBe(1);
+  });
+});
+
+describe("motion: easing curves", () => {
+  const CURVES: Record<string, string> = {
+    "ease-out-quad": "0.25, 0.46, 0.45, 0.94",
+    "ease-out-cubic": "0.215, 0.61, 0.355, 1",
+    "ease-out-quart": "0.165, 0.84, 0.44, 1",
+    "ease-out-quint": "0.23, 1, 0.32, 1",
+    "ease-out-expo": "0.19, 1, 0.22, 1",
+    "ease-out-circ": "0.075, 0.82, 0.165, 1",
+    "ease-in-out-quad": "0.455, 0.03, 0.515, 0.955",
+    "ease-in-out-cubic": "0.645, 0.045, 0.355, 1",
+    "ease-in-out-quart": "0.77, 0, 0.175, 1",
+    "ease-in-out-quint": "0.86, 0, 0.07, 1",
+    "ease-in-out-expo": "1, 0, 0, 1",
+    "ease-in-out-circ": "0.785, 0.135, 0.15, 0.86",
+    "ease-drawer": "0.32, 0.72, 0, 1",
+  };
+  test("each has a class", () => {
+    for (const [name, curve] of Object.entries(CURVES)) {
+      const out = css([name]);
+      expect(out).toContain(`--${name}: cubic-bezier(${curve});`);
+      expect(out).toContain(`transition-timing-function: var(--${name});`);
+    }
+  });
+  test("ease-out itself stays the one Tailwind has", () => {
+    expect(css(["ease-out"])).toContain("--ease-out: cubic-bezier(0, 0, 0.2, 1);");
   });
 });

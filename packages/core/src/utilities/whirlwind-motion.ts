@@ -37,12 +37,28 @@ const EXITS: Record<string, Array<[string, string]>> = {
 };
 
 /**
- * The closed states CSS can see. An element removed from the page by a
- * framework has no closed state, so hide it first and remove it once the
- * transition ends.
+ * The closed states CSS can see: the browser's own, then how Radix, Base UI and
+ * Headless UI mark an element they are about to remove.
  */
-const CLOSED_STATES = '[popover]:not(:popover-open), dialog:not([open]), [hidden], [data-state="closed"]';
+const CLOSED_STATES = [
+  "[popover]:not(:popover-open)",
+  "dialog:not([open])",
+  "[hidden]",
+  '[data-state="closed"]',
+  "[data-ending-style]",
+  // Headless UI sets data-closed on the first frame of an entrance too.
+  "[data-closed]:not([data-enter])",
+].join(", ");
 const CLOSED = `&:is(${CLOSED_STATES})`;
+
+/**
+ * Radix keeps a closing element on the page only while an animation runs, and
+ * takes no notice of transitions. This one changes nothing you can see and
+ * lasts as long as the exit. It is not empty because minifiers drop empty keyframes.
+ */
+const EXIT_KEYFRAMES = "@keyframes ww-exit {\n  to {\n    --ww-exit: 1;\n  }\n}";
+const EXIT_DURATION = "var(--ww-exit-duration, 120ms)";
+const holdOnPage = rule('&[data-state="closed"]', [decl("animation", `ww-exit var(--tw-duration, ${EXIT_DURATION})`)]);
 
 /** Whatever marks a button as on, so a morph follows the attribute screen readers already need. */
 const ON_STATES = [
@@ -69,17 +85,14 @@ const enterTransition = () => transition("var(--ww-enter-duration, 180ms)");
 
 export function whirlwindMotion(kit: Kit): void {
   const { u } = kit;
+  kit.theme.keyframes.set("ww-exit", EXIT_KEYFRAMES);
 
   for (const [name, from] of Object.entries(ENTRANCES)) {
+    const start = from.map(([p, v]) => decl(p, v));
     u.static(`enter-${name}`, () => [
       ...enterTransition(),
-      ...unlessReduced(name, [
-        atRule(
-          "starting-style",
-          "",
-          from.map(([p, v]) => decl(p, v)),
-        ),
-      ]),
+      // Headless UI opens with transitions off, which uses up @starting-style, then lets go of data-closed.
+      ...unlessReduced(name, [atRule("starting-style", "", start), rule("&[data-closed][data-enter]", start)]),
     ]);
   }
   for (const name of ["enter", "exit"]) {
@@ -95,12 +108,13 @@ export function whirlwindMotion(kit: Kit): void {
   for (const [name, to] of Object.entries(EXITS)) {
     u.static(`exit-${name}`, () => [
       rule(CLOSED, [
-        ...transition("var(--ww-exit-duration, 120ms)"),
+        ...transition(EXIT_DURATION),
         ...unlessReduced(
           name,
           to.map(([p, v]) => decl(p, v)),
         ),
       ]),
+      ...unlessReduced(name, [holdOnPage]),
     ]);
   }
 
