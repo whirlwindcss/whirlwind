@@ -26,6 +26,7 @@ export const GUIDES: NavGroup[] = [
     title: "What Whirlwind adds",
     items: [
       { slug: "grouping", title: "Variant grouping" },
+      { slug: "easing", title: "Easing" },
       { slug: "springs", title: "Springs" },
       { slug: "enter-and-exit", title: "Enter and exit" },
       { slug: "press-and-stagger", title: "Press and stagger" },
