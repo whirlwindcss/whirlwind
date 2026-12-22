@@ -60,7 +60,9 @@ These need the components import. They need no JavaScript, and any other class o
 
 - `btn` with `btn-primary`, `btn-danger`, `btn-ghost`, `btn-sm`, `btn-lg`
 - `badge` with `badge-primary`, `badge-success`, `badge-warning`, `badge-danger`
-- `card`, `input` (text fields, selects and text areas), `skeleton`
+- `card`, `input` (text fields and text areas), `select` on `<select>`, `switch` on `<input type="checkbox" role="switch">`, `progress` on `<progress>`, `skeleton`
+- `tabs` around pairs of `<label><input type="radio" name="x" />Name</label>` and the panel for it, or on a `role="tablist"`
+- `drawer` on `<dialog>`, with `drawer-start` or `drawer-bottom` for another side
 - `dialog` on `<dialog>`, `menu` on `<div popover>`, `toast` on `<div popover="manual">`, `accordion` on `<details>`, `tooltip` around a control and its `role="tooltip"` text
 
 ### Grouping

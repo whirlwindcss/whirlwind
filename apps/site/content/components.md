@@ -69,18 +69,70 @@ Add `btn-sm` or `btn-lg` for another size. `btn` works on links too.
 
 ## Input
 
-One class for text fields, selects and text areas. A field with `aria-invalid="true"` turns red, and so does one the browser finds wrong after someone fills it in.
+One class for text fields and text areas. A field with `aria-invalid="true"` turns red, and so does one the browser finds wrong after someone fills it in.
 
 ```html demo
 <div class="grid w-full max-w-sm gap-3">
   <input class="input" type="email" placeholder="you@example.com" aria-label="Email" />
   <input class="input" value="Taken" aria-invalid="true" aria-label="Username" />
-  <select class="input" aria-label="Plan"><option>Free</option><option>Pro</option></select>
   <textarea class="input" placeholder="Notes" aria-label="Notes"></textarea>
 </div>
 ```
 
 {{source-input}}
+
+## Select
+
+A real `<select>`, so phones, keyboards and screen readers know what it is. In Chrome, Edge and Safari 27 the list matches your theme and opens with motion. Other browsers show their own list.
+
+```html demo
+<select class="select max-w-xs" aria-label="Plan">
+  <option>Free</option>
+  <option>Pro</option>
+  <option>Team</option>
+  <option disabled>Enterprise</option>
+</select>
+```
+
+For a list that stays open, with `multiple` or `size`, use `input`.
+
+{{source-select}}
+
+## Switch
+
+A checkbox that looks like a switch. With `role="switch"`, screen readers say on and off.
+
+```html demo
+<label class="flex items-center gap-3">
+  <input type="checkbox" role="switch" class="switch" checked />
+  Email me about new comments
+</label>
+```
+
+Use a switch for a setting that takes effect at once. If people press Save afterwards, use a plain checkbox. To change the color, write `checked:bg-success`. For another size, use `scale-125`, since the knob always moves the same distance.
+
+{{source-switch}}
+
+## Tabs
+
+Each tab is a radio button in a label, followed by its panel. The arrow keys move between tabs. In Chrome and Edge the line slides to the one you pick, and in other browsers it moves there at once.
+
+```html demo
+<div class="tabs w-full">
+  <label><input type="radio" name="project" checked />Overview</label>
+  <p>Three people are working on this.</p>
+
+  <label><input type="radio" name="project" />Activity</label>
+  <p>Last change was an hour ago.</p>
+
+  <label><input type="radio" name="project" />Settings</label>
+  <p>Only owners can change these.</p>
+</div>
+```
+
+Screen readers announce these as a group of radio buttons. If you need real tabs, use a library such as Radix and put `tabs` on its list. The class styles anything with `role="tab"`. It works on a `<nav>` too, where the link with `aria-current="page"` gets the line.
+
+{{source-tabs}}
 
 ## Dialog
 
@@ -102,6 +154,31 @@ Put `dialog` on a real `<dialog>`. The browser keeps focus inside, closes it wit
 Browsers from before 2026 may not know `command`. For those, open the dialog with `showModal()`.
 
 {{source-dialog}}
+
+## Drawer
+
+A dialog that slides in from the side. Everything about `dialog` above holds here too.
+
+```html demo
+<button class="btn" command="show-modal" commandfor="cart">Open cart</button>
+<button class="btn" command="show-modal" commandfor="share">Share</button>
+
+<dialog id="cart" class="drawer" closedby="any" aria-labelledby="cart-title">
+  <h3 id="cart-title" class="font-semibold">Your cart</h3>
+  <p class="mt-2 text-sm text-muted">Nothing here yet.</p>
+  <form method="dialog" class="mt-6"><button class="btn">Close</button></form>
+</dialog>
+
+<dialog id="share" class="drawer drawer-bottom" closedby="any" aria-labelledby="share-title">
+  <h3 id="share-title" class="font-semibold">Share this page</h3>
+  <p class="mt-2 text-sm text-muted">Anyone with the link can read it.</p>
+  <form method="dialog" class="mt-6"><button class="btn w-full">Done</button></form>
+</dialog>
+```
+
+Add `drawer-start` to open it from the other side, or `drawer-bottom` for a sheet, which suits phones. `closedby="any"` closes it with a click outside, in browsers that know it.
+
+{{source-drawer}}
 
 ## Menu
 
@@ -170,6 +247,22 @@ It stays until you close it. To close it by itself, call `hidePopover()` after a
 
 {{source-toast}}
 
+## Progress
+
+A real `<progress>`. Leave out `value` when you don’t know how long it will take.
+
+```html demo
+<div class="grid w-full max-w-sm gap-4">
+  <progress class="progress" value="60" max="100" aria-label="Upload"></progress>
+  <progress class="progress text-success" value="100" max="100" aria-label="Backup"></progress>
+  <progress class="progress" aria-label="Loading"></progress>
+</div>
+```
+
+It takes the text color, so `text-success` turns it green.
+
+{{source-progress}}
+
 ## Skeleton
 
 Holds the place of content that is still loading. Size it like the content.
@@ -188,4 +281,4 @@ Holds the place of content that is still loading. Size it like the content.
 
 ## Reduced motion
 
-With reduced motion turned on, dialogs, menus and toasts only fade. The accordion opens at once, and the skeleton stays still.
+With reduced motion turned on, dialogs, drawers, menus and toasts only fade. The accordion opens at once, and switches and tabs change at once. The skeleton and the progress bar stay still.

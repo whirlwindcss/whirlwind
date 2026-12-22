@@ -2,9 +2,13 @@ import { describe, expect, test } from "bun:test";
 import { compile } from "../src/index";
 
 const START = '@import "@whirlwindcss/core";\n@import "@whirlwindcss/core/components";\n@themes light, dark;';
-const COMPONENTS = ["btn", "card", "input", "badge", "skeleton", "dialog", "menu", "tooltip", "accordion", "toast"];
+const COMPONENTS = [
+  ...["btn", "card", "input", "badge", "skeleton", "dialog", "menu", "tooltip", "accordion", "toast"],
+  ...["tabs", "switch", "drawer", "select", "progress"],
+];
 const VARIATIONS = {
   btn: ["btn-primary", "btn-danger", "btn-ghost", "btn-sm", "btn-lg"],
+  drawer: ["drawer-start", "drawer-bottom"],
   badge: ["badge-primary", "badge-success", "badge-warning", "badge-danger"],
 };
 const build = (classes: string[], css = START) => compile(css).build(classes);
@@ -33,12 +37,49 @@ describe("components", () => {
   });
 
   test("a closed popover or dialog is not kept on the page", () => {
-    for (const name of ["dialog", "menu", "toast"]) expect(build([name])).not.toMatch(new RegExp(`  \\.${name} \\{[^}]*\\bdisplay:`));
+    for (const name of ["dialog", "drawer", "menu", "toast"])
+      expect(build([name])).not.toMatch(new RegExp(`  \\.${name} \\{[^}]*\\bdisplay:`));
   });
 
   test("states add no weight, so a background class also wins on hover", () => {
     for (const name of ["btn", "btn-primary", "btn-danger", "btn-ghost"])
       expect(build([name])).not.toMatch(/(?<!:where\()&:(hover|active)|\.btn[\w-]*:(hover|active)/);
+  });
+
+  test("the parts that move stay still with reduced motion", () => {
+    const calm = (name: string) => build([name]).split("@media (prefers-reduced-motion: no-preference)")[0];
+    expect(calm("drawer")).not.toMatch(/\btranslate:/);
+    expect(calm("switch")).not.toMatch(/transition:[^;]*translate/);
+    expect(calm("tabs")).not.toMatch(/transition:[^;]*left/);
+    expect(calm("progress")).not.toMatch(/transition:|animation:/);
+  });
+
+  test("a browser without the new select keeps its own list", () => {
+    const css = build(["select"]);
+    expect(css.indexOf("appearance: base-select")).toBeGreaterThan(css.indexOf("@supports (appearance: base-select)"));
+    expect(css.indexOf("::picker")).toBeGreaterThan(css.indexOf("@supports (appearance: base-select)"));
+  });
+
+  test("the progress animation is only there when it is used", () => {
+    expect(build(["progress"])).toContain("@keyframes ww-progress-pass");
+    expect(build(["btn"])).not.toContain("@keyframes ww-progress-pass");
+  });
+
+  test("a panel with a layout class still hides, and the open one keeps its layout", () => {
+    const css = build(["tabs"]);
+    expect(css).toMatch(/\.tabs > label:has\([^{]*:not\(:checked\)\) \+ [^{]*\{\s*display: none;/);
+    expect(css.slice(css.indexOf(".tabs {"))).not.toContain("display: block");
+  });
+
+  test("a closed drawer with a layout class cannot be clicked", () => {
+    expect(build(["drawer"])).toMatch(/dialog:not\(\[open\]\)[^{]*\{\s*visibility: hidden;/);
+  });
+
+  test("no two animations share a name", () => {
+    const names = [...build([...COMPONENTS, "scroll-progress", "marquee", "cycle", "animate-pulse"]).matchAll(/@keyframes ([\w-]+)/g)].map(
+      ([, name]) => name,
+    );
+    expect(names).toEqual([...new Set(names)]);
   });
 
   test("variations come after the class they change", () => {

@@ -52,7 +52,13 @@ const HABITS: Habit[] = [
   [/^btn-(xl|large)$/, "btn-lg"],
   [/^modal(-box)?$/, "dialog"],
   [/^dropdown(-content|-menu)?$/, "menu"],
-  [/^(input-bordered|form-control|textarea|select)$/, "input"],
+  [/^(input-bordered|form-control|textarea)$/, "input"],
+  [/^(select-bordered|form-select)$/, "select"],
+  [/^(toggle|form-switch)$/, "switch"],
+  [/^(sheet|offcanvas|drawer-(?:end|right|side))$/, "drawer"],
+  [/^(offcanvas-start|drawer-left)$/, "drawer drawer-start"],
+  [/^(tablist|tab-list|nav-tabs)$/, "tabs"],
+  [/^progress-bar$/, "progress"],
 ];
 
 const OPACITY = /^(bg|text|border|ring|divide|placeholder)-opacity-(\d+)$/;
