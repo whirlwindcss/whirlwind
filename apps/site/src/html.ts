@@ -14,7 +14,7 @@ const ICON_LINK = "grid size-11 shrink-0 place-items-center rounded-full text-mu
 
 const header = `<header class="sticky top-0 z-20 bg-page">
   <div class="grid h-14 grid-cols-[1fr_auto_1fr] items-center px-4 sm:px-6">
-    <div class="flex items-center"><a href="/" class="flex h-11 items-center gap-2 text-lg font-semibold tracking-tight">${logo}<span>whirlwind<span class="text-muted">css</span></span></a><span class="ml-2.5 rounded-full bg-tint px-2 py-0.5 text-xs/4 font-medium text-muted tabular-nums max-sm:hidden">${SITE.version}</span></div>
+    <div class="flex items-center"><a href="/" class="flex h-11 items-center gap-2 text-lg font-semibold tracking-tight">${logo}whirlwindcss</a><span class="ml-2.5 rounded-full bg-tint px-2 py-0.5 text-xs/4 font-medium text-muted tabular-nums max-sm:hidden">${SITE.version}</span></div>
     <a href="/docs/installation/" class="flex h-11 items-center px-3 text-sm font-medium underline-offset-4 hover:underline">Docs</a>
     <div class="flex items-center justify-end">
       <button type="button" data-search-open aria-label="Search" class="group flex h-11 items-center gap-2 rounded-full px-3 text-sm text-muted press hover:(bg-tint,text-ink)">${icon("search", "size-4 transition-[scale] duration-150 ease-out motion-safe:group-hover:scale-115")}<kbd data-mod class="font-sans text-xs max-sm:hidden">Ctrl K</kbd></button>
