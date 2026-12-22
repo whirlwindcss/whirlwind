@@ -19,7 +19,18 @@ import { widgets } from "./src/widgets";
 const root = import.meta.dir;
 const out = join(root, "dist");
 /** Classes styled by hand in app.css or used only as hooks. */
-const OWN_CLASSES = new Set(["prose", "table-scroll", "shiki", "line", "group", "group/theme", "group/menu", "peer", "whirlwind"]);
+const OWN_CLASSES = new Set([
+  "group/compare",
+  "prose",
+  "table-scroll",
+  "shiki",
+  "line",
+  "group",
+  "group/theme",
+  "group/menu",
+  "peer",
+  "whirlwind",
+]);
 
 type SearchEntry = { t: string; u: string; k: string };
 
@@ -43,7 +54,6 @@ async function renderPages(): Promise<{ pages: Map<string, string>; guides: Map<
       title: "Whirlwind CSS · The CSS framework with motion built in",
       description: "Entrances, exits, springs and themes as classes, beside every Tailwind v4 class you already know.",
       body: homeBody,
-      footer: false,
     }),
   );
 

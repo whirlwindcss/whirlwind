@@ -9,6 +9,8 @@
   --font-mono: "IBM Plex Mono", ui-monospace, "Cascadia Code", Menlo, monospace;
 
   --color-tint: color-mix(in oklab, var(--color-ink) 8%, transparent);
+  /* Solid, for buttons with a border. Fading to a see-through color would change how the border looks on the way. */
+  --color-hover: color-mix(in oklab, var(--color-ink) 7%, var(--color-raised));
   --color-line-strong: color-mix(in oklab, var(--color-ink) 17%, transparent);
 
   --shadow-hairline: 0 0 0 1px var(--color-line);
@@ -108,6 +110,149 @@ summary {
   transition: none !important;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  /* A soft wave runs through the word "motion" once it has arrived, and it lifts a little under the pointer. */
+  [data-wave] > span {
+    display: inline-block;
+    will-change: translate;
+    transition: translate 300ms var(--ease-out-quint) calc(var(--i) * 15ms);
+    animation: wave 600ms cubic-bezier(0.37, 0, 0.63, 1) calc(650ms + var(--i) * 35ms);
+  }
+  @media (hover: hover) {
+    /* The word holds still and only its letters move, so the edge never flickers. */
+    [data-wave]:hover > span {
+      translate: 0 -0.05em;
+    }
+  }
+  /* The two lines part as the page moves on. */
+  @supports (animation-timeline: view()) {
+    [data-hero] {
+      overflow-x: clip;
+      view-timeline: --hero block;
+    }
+    [data-side] {
+      --part: -14vw;
+      animation: part linear both;
+      animation-timeline: --hero;
+      animation-range: exit 0% exit 90%;
+    }
+    [data-side="end"] {
+      --part: 14vw;
+    }
+  }
+}
+@keyframes wave {
+  /* Up a little quicker than down, so it settles. */
+  42% {
+    translate: 0 -0.09em;
+  }
+}
+/* On transform, because the entrance uses translate. */
+@keyframes part {
+  to {
+    transform: translateX(var(--part));
+  }
+}
+
+/* Long class lists wrap here, so all of them can be seen. */
+[data-wrap] pre.shiki code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+/* How both menus on the homepage look. Their motion comes from the classes shown there. */
+[data-compare-menu] {
+  /* The same times in every theme, to match the Tailwind side. */
+  --ww-enter-duration: 180ms;
+  --ww-exit-duration: 120ms;
+  width: 12rem;
+  border-radius: 0.75rem;
+  background: var(--color-raised);
+  padding: 0.25rem;
+  color: var(--color-ink);
+  box-shadow: var(--shadow-float);
+  & > button {
+    display: block;
+    width: 100%;
+    min-height: 2.75rem;
+    border-radius: 0.5rem;
+    padding-inline: 0.75rem;
+    text-align: start;
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+  & > button:hover {
+    background: var(--color-tint);
+  }
+  @supports (position-area: bottom) {
+    inset: auto;
+    margin: 0.5rem 0 0;
+    position-area: bottom;
+    position-try-fallbacks: flip-block;
+  }
+}
+
+/* Both sides are the same box in the same place, so swapping them shows nothing. Only the lines that differ fade in. */
+[data-wrap],
+[data-wrap] > [data-code] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+[data-wrap] > [data-code] {
+  grid-template-rows: auto 1fr;
+}
+[data-compare-section]:has([data-compare]:checked) [data-side-of="menu-tailwind"] .line:nth-child(n + 3),
+[data-compare-section]:not(:has([data-compare]:checked)) [data-side-of="menu-whirlwind"] .line:nth-child(n + 3) {
+  opacity: 0;
+  transition: none;
+}
+[data-side-of] .line:nth-child(n + 3) {
+  transition: opacity 200ms var(--ease-out-quint);
+}
+
+/* The screen stays put while you scroll, and each theme sweeps over the last. Elsewhere you swipe. */
+[data-layer] {
+  min-height: min(80svh, 44rem);
+  padding-block: 3rem;
+}
+[data-layers]:has([data-layer]:first-child a:focus-visible) > :first-child {
+  z-index: 1;
+}
+@media screen and (min-height: 34rem) and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    [data-theme-scroll] {
+      height: 460svh;
+      view-timeline: --themes block;
+    }
+    [data-layers] {
+      position: sticky;
+      top: 3.5rem;
+      display: grid;
+      height: calc(100svh - 3.5rem);
+      overflow: clip;
+      padding: 0;
+    }
+    [data-layer] {
+      grid-area: 1 / 1;
+      width: 100%;
+      height: 100%;
+      border-radius: 0;
+      animation: sweep linear both;
+      animation-timeline: --themes;
+      animation-range: contain calc(var(--i) * 18% - 14%) contain calc(var(--i) * 18%);
+    }
+    [data-layer]:first-child {
+      animation: none;
+    }
+  }
+}
+@keyframes sweep {
+  from {
+    clip-path: polygon(125% 0, 125% 0, 125% 100%, 100% 100%);
+  }
+  to {
+    clip-path: polygon(0 0, 125% 0, 125% 100%, -25% 100%);
+  }
+}
 /* Two labels in one grid cell trade places without the button changing size. */
 [data-swap] {
   display: grid;

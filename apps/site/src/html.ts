@@ -39,7 +39,7 @@ const footer = `<footer class="border-t border-line">
         `<div><p class="text-sm font-semibold">${title}</p><ul class="mt-2">${links
           .map(
             ([href, text]) =>
-              `<li><a href="${href}" class="flex min-h-11 items-center text-sm text-muted hover:text-ink lg:min-h-8">${text}</a></li>`,
+              `<li><a href="${href}" class="flex min-h-11 w-fit items-center text-sm text-muted hover:text-ink lg:min-h-8">${text}</a></li>`,
           )
           .join("")}</ul></div>`,
     ).join("")}</nav>

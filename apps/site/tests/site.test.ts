@@ -1,8 +1,15 @@
 import { describe, expect, test } from "bun:test";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { describePlan } from "../../../packages/core/src/cli/migrate";
 import { compile } from "../../../packages/core/src/compile";
+import { planMigration } from "../../../packages/core/src/migrate/plan";
 import { rank } from "../src/client/search";
+import { componentNames } from "../src/component-source";
 import { curvePath } from "../src/curve";
 import { homeBody } from "../src/home";
+import { MIGRATE_OUTPUT, TAILWIND_ONLY, WITH_WHIRLWIND } from "../src/home-sections";
 import { page } from "../src/html";
 import { renderDoc } from "../src/markdown";
 import { MOTION_NOTES } from "../src/motion-notes";
@@ -25,10 +32,37 @@ describe("search ranking", () => {
   });
 });
 
-test("the homepage is one screen with one heading and both ways in", () => {
-  expect(homeBody.match(/<h1/g)).toHaveLength(1);
-  expect(homeBody).not.toContain("<h2");
-  for (const href of ["/docs/installation/", "/docs/classes/"]) expect(homeBody).toContain(`href="${href}"`);
+describe("the homepage", () => {
+  test("has one heading at the top and both ways in", () => {
+    expect(homeBody.match(/<h1/g)).toHaveLength(1);
+    for (const href of ["/docs/installation/", "/docs/classes/", "/themes/", "/play/"]) expect(homeBody).toContain(`href="${href}"`);
+  });
+  test("counts the components there are", () => {
+    expect(homeBody).toContain(`${componentNames().length} components`);
+    const css = readFileSync(join(import.meta.dir, "../../../packages/core/src/components.css"), "utf8");
+    const all = [...css.matchAll(/^@utility ([a-z]+) \{/gm)].map(([, name]) => name);
+    expect(componentNames().toSorted()).toEqual(all.toSorted());
+  });
+  test("shows what migrate really prints", () => {
+    const project = mkdtempSync(join(tmpdir(), "whirlwind-home-"));
+    try {
+      mkdirSync(join(project, "src"));
+      writeFileSync(join(project, "package.json"), '{"devDependencies":{"tailwindcss":"^4.1.0","@tailwindcss/vite":"^4.1.0"}}');
+      writeFileSync(join(project, "src/app.css"), '@import "tailwindcss";\n');
+      writeFileSync(
+        join(project, "vite.config.ts"),
+        'import tailwindcss from "@tailwindcss/vite";\n\nexport default { plugins: [tailwindcss()] };\n',
+      );
+      expect(describePlan(planMigration(project), false).trim()).toStartWith(MIGRATE_OUTPUT);
+    } finally {
+      rmSync(project, { recursive: true, force: true });
+    }
+  });
+  test("compares classes that all exist, and Tailwind's side uses none of ours", () => {
+    const { utilities, build } = compile('@import "@whirlwindcss/core";\n@themes light;');
+    for (const name of `${TAILWIND_ONLY} ${WITH_WHIRLWIND}`.split(" ")) expect([name, build([name]) !== build([])]).toEqual([name, true]);
+    for (const name of TAILWIND_ONLY.split(" ")) expect(utilities.additions.has(name.split(":").at(-1) ?? "")).toBe(false);
+  });
 });
 
 describe("the theme menu", () => {
