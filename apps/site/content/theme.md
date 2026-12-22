@@ -52,6 +52,61 @@ CSS outside a layer beats every class. Put it in `@layer base` or `@layer compon
 }
 ```
 
+## Use classes in your CSS
+
+`@apply` puts classes inside a rule. It helps with HTML you cannot add classes to, such as rendered Markdown.
+
+```css
+.article a {
+  @apply font-medium underline hover:text-sky-600;
+}
+```
+
+A class Whirlwind does not know stops the build and tells you which one it was.
+
+## Make your own classes
+
+`@utility` turns a set of styles into one class. It is written only when you use it, and it works with `md:`, `hover:` and the rest.
+
+```css
+@utility card {
+  @apply rounded-xl bg-white p-6 shadow-lg;
+}
+```
+
+Other classes still win over it, so `card p-2` has the smaller padding.
+
+## Make your own variants
+
+`@custom-variant` names a selector or a media query. Write `&` where the element goes.
+
+```css
+@custom-variant pinned (&:where([data-pinned], [data-pinned] *));
+@custom-variant tall (@media (height >= 60rem));
+```
+
+Now `pinned:shadow-lg` and `tall:py-12` work. Use a block with `@slot` when you need more than one condition.
+
+```css
+@custom-variant pointed-at {
+  @media (hover: hover) {
+    &:hover {
+      @slot;
+    }
+  }
+}
+```
+
+Inside your own CSS, `@variant` uses any variant by name.
+
+```css
+.card {
+  @variant dark {
+    border-color: var(--color-slate-700);
+  }
+}
+```
+
 ## Dark colors
 
 Turn on [themes](/docs/themes/) to get light and dark colors that switch by themselves. For a one-off change, use `dark:`.

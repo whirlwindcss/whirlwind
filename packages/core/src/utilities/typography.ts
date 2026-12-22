@@ -32,7 +32,7 @@ export function typography(kit: Kit): void {
     }
     const name = theme.resolveName(c.value.value, ["--text"]);
     if (!name) return null;
-    const nodes = [decl("font-size", `var(${name})`)];
+    const nodes = [decl("font-size", theme.reference(name))];
     if (c.modifier) return leading(c.modifier, nodes);
     const lineHeight = theme.companion(name, "line-height");
     if (lineHeight) nodes.push(decl("line-height", `var(--tw-leading, ${lineHeight})`));

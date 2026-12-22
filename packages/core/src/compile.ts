@@ -1,8 +1,9 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { parseCandidate } from "./candidate";
+import { parseCandidate, segment } from "./candidate";
 import { addColorFallbacks } from "./color-fallback";
 import { atRule, type Decl, decl, escapeClass, type Node, print, referencedVars, rule } from "./css";
+import { type Definitions, type Expander, expandDirectives, extractDefinitions, utilityNodes } from "./directives";
 import { expandGroup } from "./group";
 import { mask, replaceRule } from "./mask";
 import PROPERTY_ORDER from "./property-order";
@@ -76,10 +77,22 @@ export function compile(input: string): Compiler {
     borrowed.add(name);
   }
   for (const [name, frames] of themes.keyframes) theme.keyframes.set(name, frames);
-  const own = splitUserCss(rest);
-  const ownRules = mask(rest, { keepStrings: true });
   const utilities = createUtilities(theme);
   const variants = createVariants(theme, themes.darkVariant());
+  const definitions = extractDefinitions(rest);
+  defineVariants(definitions.variants, variants, theme);
+  const applied: Node[] = [];
+  const expander = createExpander(theme, utilities, variants, definitions.utilities);
+  const userCss = expandDirectives(definitions.rest, {
+    ...expander,
+    apply(classes) {
+      const nodes = expander.apply(classes);
+      applied.push(...nodes);
+      return nodes;
+    },
+  });
+  const own = splitUserCss(userCss);
+  const ownRules = mask(userCss, { keepStrings: true });
   const cache = new Map<string, Entry[]>();
 
   /** A class's rules. A group yields one entry per member, all under the group's selector. */
@@ -89,11 +102,11 @@ export function compile(input: string): Compiler {
     const members = expandGroup(raw);
     let result: Entry[] = [];
     if (members === null) {
-      const single = generate(raw, raw, theme, utilities, variants);
+      const single = generate(raw, `.${escapeClass(raw)}`, theme, utilities, variants);
       if (single) result = [single];
     } else {
       for (const member of members) {
-        const generated = generate(member, raw, theme, utilities, variants);
+        const generated = generate(member, `.${escapeClass(raw)}`, theme, utilities, variants);
         if (!generated) {
           result = [];
           break;
@@ -129,14 +142,17 @@ export function compile(input: string): Compiler {
       const nodes = mergeAtRules(sorted.flatMap((e) => e.nodes));
       const generated = print(nodes);
 
-      const used = usedVariables(nodes, theme, themes, preflight + ownRules);
-      const rootVars = [...theme.values].filter(([name]) => used.has(name) && !borrowed.has(name));
+      const everything = [...nodes, ...applied];
+      const used = usedVariables(everything, theme, themes, preflight + ownRules);
+      // `--font-sans: var(--font-sans)` hands over to a variable set elsewhere. Written on :root it would cancel itself.
+      const rootVars = [...theme.values].filter(([name, value]) => used.has(name) && !borrowed.has(name) && value !== `var(${name})`);
       const keyframes = [...theme.keyframes]
         .filter(
-          ([name]) => !definesKeyframes(ownRules, name) && (usesAnimation(nodes, name, theme) || cssUsesAnimation(ownRules, name, theme)),
+          ([name]) =>
+            !definesKeyframes(ownRules, name) && (usesAnimation(everything, name, theme) || cssUsesAnimation(ownRules, name, theme)),
         )
         .map(([, block]) => block);
-      const properties = propertyRules(usedProperties(nodes), utilities);
+      const properties = propertyRules(usedProperties(everything), utilities);
 
       const scheme = themes.defaultScheme;
       const rootLines = [...(scheme ? [`  color-scheme: ${scheme};`] : []), ...rootVars.map(([n, v]) => `  ${n}: ${v};`)];
@@ -160,10 +176,87 @@ export function compile(input: string): Compiler {
           .filter(Boolean)
           .join("\n");
       }
-      const body = UTILITIES_MARKER.test(ownRules) ? replaceRule(rest, UTILITIES_MARKER, generated) : rest + generated;
+      const body = UTILITIES_MARKER.test(ownRules) ? replaceRule(userCss, UTILITIES_MARKER, generated) : userCss + generated;
       return `${`${themeCss}${body.trim()}\n${after}`.trim()}\n`;
     },
   };
+}
+
+/** Where a variant such as `dark:hover` puts the element. */
+const placeSelf = (raw: string, variants: Variants, theme: Theme) =>
+  applyVariants({ selectors: ["&"], wrap: [] }, segment(raw, ":"), variants, theme);
+
+/** Registers `@custom-variant` rules. One may use another through `@variant`, whichever comes first. */
+function defineVariants(defined: Definitions["variants"], variants: Variants, theme: Theme): void {
+  const waiting = new Map(defined);
+  const reading: string[] = [];
+  const define = (name: string): void => {
+    const read = waiting.get(name);
+    if (!read) return;
+    waiting.delete(name);
+    reading.push(name);
+    const variant = read({
+      variant(raw) {
+        for (const part of segment(raw, ":")) {
+          const inner = part.replace(/^(?:(?:group|peer|not|has|in)-)+/, "");
+          // `@custom-variant dark` may build on the dark it replaces, but two may not lean on each other.
+          if (reading.includes(inner) && reading.at(-1) !== inner)
+            throw new Error(`@custom-variant ${inner}: uses itself, through ${[...reading, inner].join(", ")}`);
+          define(inner);
+        }
+        return placeSelf(raw, variants, theme);
+      },
+    });
+    reading.pop();
+    variants.custom(name, variant);
+  };
+  for (const [name] of defined) define(name);
+}
+
+/**
+ * Registers the stylesheet's `@utility` classes and answers its `@apply` and
+ * `@variant` rules. Utilities may use each other in any order, so each body is
+ * read when first needed, and all of them once here so mistakes show early.
+ */
+function createExpander(theme: Theme, utilities: Utilities, variants: Variants, defined: Array<[string, string]>): Expander {
+  const reading: string[] = [];
+  const expander: Expander = {
+    apply(classes) {
+      const entries = classes.flatMap((raw) => (expandGroup(raw) ?? [raw]).map((member) => applyOne(member)));
+      const sorted = withVariantOrder(entries, variants).sort(compareEntries);
+      return mergeAtRules(sorted.flatMap((entry) => unwrapSelf(entry.nodes)));
+    },
+    variant: (raw) => placeSelf(raw, variants, theme),
+  };
+  function applyOne(raw: string): Entry {
+    const entry = generate(raw, "&", theme, utilities, variants);
+    if (entry) return entry;
+    const fix = suggest(raw, utilities.names(), (option) => generate(option, "&", theme, utilities, variants) !== null);
+    throw new Error(`@apply: unknown class "${raw}"${fix ? `, did you mean "${fix}"?` : ""}`);
+  }
+  for (const [name, body] of defined) {
+    const builtIn = parseCandidate(name, utilities);
+    if (builtIn?.kind === "functional") utilities.extend(name, () => utilities.build(builtIn) ?? []);
+    let nodes: Node[] | null = null;
+    utilities.extend(name, () => {
+      if (nodes) return nodes;
+      if (reading.includes(name)) throw new Error(`@apply: ${name} uses itself, through ${[...reading, name].join(", ")}`);
+      reading.push(name);
+      nodes = utilityNodes(expandDirectives(`&{${body}}`, expander).slice(2, -1));
+      reading.pop();
+      return nodes;
+    });
+  }
+  for (const [name] of defined) generate(name, "&", theme, utilities, variants);
+  return expander;
+}
+
+/** Inside a rule for the element, `& { … }` is just its declarations. */
+function unwrapSelf(nodes: Node[]): Node[] {
+  return nodes.flatMap((node): Node[] => {
+    if (node.kind === "rule" && node.selector === "&") return node.nodes;
+    return node.kind === "at" ? [{ ...node, nodes: unwrapSelf(node.nodes) }] : [node];
+  });
 }
 
 /** Cuts every match of `pattern` out of `css`, leaving comments alone. */
@@ -212,7 +305,7 @@ function formatKeyframes(block: string): string {
 }
 
 /** One class, fully generated, with its sort keys. Null when it is not a class we know. */
-function generate(raw: string, className: string, theme: Theme, utilities: Utilities, variants: Variants): Entry | null {
+function generate(raw: string, selector: string, theme: Theme, utilities: Utilities, variants: Variants): Entry | null {
   const candidate = parseCandidate(raw, utilities);
   if (!candidate) return null;
   let nodes = utilities.build(candidate);
@@ -222,7 +315,7 @@ function generate(raw: string, className: string, theme: Theme, utilities: Utili
   const { order, count } = propertySort(nodes);
   nodes = addColorFallbacks(nodes, theme);
 
-  const targets = applyVariants({ selectors: [`.${escapeClass(className)}`], wrap: [] }, candidate.variants, variants, theme);
+  const targets = applyVariants({ selectors: [selector], wrap: [] }, candidate.variants, variants, theme);
   if (!targets) return null;
   const printable = withoutSortHints(nodes);
   const out = targets.flatMap((target) => place(printable, target));
@@ -231,22 +324,35 @@ function generate(raw: string, className: string, theme: Theme, utilities: Utili
 
 /** Puts a utility's nodes under one variant target: its selectors, then its at-rule wrappers. */
 function place(nodes: Node[], target: Target): Node[] {
-  let own = nodes.filter((node) => node.kind !== "rule");
-  const nested = nodes.filter((node): node is Extract<Node, { kind: "rule" }> => node.kind === "rule");
+  const own = nodes.filter((node) => node.kind !== "rule");
   // ::before and ::after render nothing without `content`.
   if (target.content && !own.some((node) => node.kind === "decl" && node.property === "content" && node.value === "var(--tw-content)")) {
-    own = [decl("content", "var(--tw-content)"), ...own];
+    nodes = [decl("content", "var(--tw-content)"), ...nodes];
   }
   let out: Node[] = [];
   for (const selector of target.selectors) {
-    if (own.length) out.push(...(target.wrap.length ? splitAround(selector, own) : [rule(selector, own)]));
-    for (const child of nested) out.push(rule(child.selector.replaceAll("&", selector), child.nodes));
+    for (const run of runs(nodes)) {
+      if (run[0].kind === "rule")
+        out.push(...run.map((node) => (node.kind === "rule" ? rule(node.selector.replaceAll("&", selector), node.nodes) : node)));
+      else out.push(...(target.wrap.length ? splitAround(selector, run) : [rule(selector, run)]));
+    }
   }
   for (const wrapper of [...target.wrap].reverse()) {
     const space = wrapper.indexOf(" ");
     const name = space === -1 ? wrapper : wrapper.slice(0, space);
     const params = space === -1 ? "" : wrapper.slice(space + 1);
     out = [atRule(name, params, out)];
+  }
+  return out;
+}
+
+/** Nested rules and the rest, in turns. Their order can decide which one wins, so it is kept. */
+function runs(nodes: Node[]): Node[][] {
+  const out: Node[][] = [];
+  for (const node of nodes) {
+    const last = out.at(-1);
+    if (last && (last[0].kind === "rule") === (node.kind === "rule")) out[out.length - 1] = [...last, node];
+    else out.push([node]);
   }
   return out;
 }

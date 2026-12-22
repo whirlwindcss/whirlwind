@@ -49,7 +49,7 @@ bunx whirlwind -i app.css -o dist/app.css --watch
 
 All 23,286 classes in Tailwind CSS 4.3.5's class list, and all 359 variants, compile to the same rules as Tailwind.
 
-`@apply`, `@utility`, `@custom-variant`, `@variant`, `@source`, `@plugin`, `@config`, `theme()` and `--spacing()` are not supported yet, and there is no Vite or PostCSS plugin. See [compatibility](https://whirlwindcss.com/docs/compatibility/) for the full list.
+`@source`, `@plugin`, `@config`, `theme()` and `--spacing()` are not supported yet, and there is no Vite or PostCSS plugin. See [compatibility](https://whirlwindcss.com/docs/compatibility/) for the full list.
 
 ## Docs
 
