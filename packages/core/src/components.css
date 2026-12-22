@@ -3,6 +3,7 @@
  * States sit inside :where(), so any other class on the element wins, hovered or not.
  */
 @utility btn {
+  touch-action: manipulation;
   @apply inline-flex h-10 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-lg border border-line bg-raised px-4 text-sm font-semibold whitespace-nowrap text-ink select-none;
   transition:
     scale 120ms var(--ease-out-quint),
@@ -12,8 +13,10 @@
     background-clip: padding-box;
   }
   @media (prefers-reduced-motion: no-preference) {
-    /* Its own layer from the start, so the text does not jump as the press starts and ends. */
-    will-change: scale;
+    /* Its own layer from the start, so the text does not jump as the press starts and ends. Phones are sharp enough without, and pay for each layer. */
+    @media (pointer: fine) {
+      will-change: scale;
+    }
     &:where(:active) {
       scale: var(--ww-press-scale, 0.97);
     }
@@ -177,8 +180,19 @@
       @apply min-h-11;
     }
   }
-  & > :where(a, button):where(:hover, :focus-visible) {
+  & > :where(a, button):where(:focus-visible) {
     @apply bg-ink/8;
+  }
+  /* A finger leaves hover behind on what it tapped, so there it shows while pressed. */
+  @media (hover: hover) {
+    & > :where(a, button):where(:hover) {
+      @apply bg-ink/8;
+    }
+  }
+  @media (hover: none) {
+    & > :where(a, button):where(:active) {
+      @apply bg-ink/8;
+    }
   }
   & > :where(a, button):where(:focus-visible) {
     @apply outline-2 -outline-offset-2 outline-link;
@@ -222,14 +236,27 @@
     content: "";
     @apply absolute -inset-y-2.5 inset-x-0 -z-1;
   }
-  &:where(:hover, :has(:focus-visible)) > :where([role="tooltip"]) {
+  &:where(:has(:focus-visible)) > :where([role="tooltip"]) {
     @apply visible block opacity-100;
     scale: 1;
-    transition-delay: 200ms;
     @starting-style {
       opacity: 0;
       @media (prefers-reduced-motion: no-preference) {
         scale: 0.95;
+      }
+    }
+  }
+  /* Not on a phone. There the first tap would only open this, and the button would need a second. */
+  @media (hover: hover) {
+    &:where(:hover) > :where([role="tooltip"]) {
+      @apply visible block opacity-100;
+      scale: 1;
+      transition-delay: 200ms;
+      @starting-style {
+        opacity: 0;
+        @media (prefers-reduced-motion: no-preference) {
+          scale: 0.95;
+        }
       }
     }
   }
@@ -286,6 +313,8 @@
 /* <div popover="manual" role="status" class="toast"> */
 @utility toast {
   @apply inset-auto end-4 bottom-4 m-0 w-max max-w-[calc(100%-2rem)] items-center gap-3 rounded-xl border border-line bg-raised px-4 py-3 text-sm text-ink shadow-lg enter-fade enter-rise exit-fade exit-fall;
+  /* Clear of the bar at the bottom of a phone. */
+  bottom: max(calc(var(--spacing) * 4), env(safe-area-inset-bottom));
   /* Set only while open, or a closed one would stay in the way. */
   &:where(:popover-open, :not([popover])) {
     @apply flex;

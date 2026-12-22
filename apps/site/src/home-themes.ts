@@ -6,7 +6,7 @@ const THEMES = [null, "ostro", "meltemi", "sirocco", "williwaw", "typhoon"];
 /** One whole screen in one theme. Only the first is read out and reached with the Tab key. */
 function screen(theme: string | null, index: number): string {
   const tag = theme ? "p" : "h2";
-  return `<div data-layer style="--i:${index}"${theme ? ` data-theme="${theme}" aria-hidden="true"` : ""} class="grid w-[88%] shrink-0 snap-center place-items-center rounded-3xl bg-page px-4 text-ink">
+  return `<div data-layer style="--i:${index}"${theme ? ` data-theme="${theme}" aria-hidden="true"` : ""} class="grid w-[88%] shrink-0 snap-center place-items-center rounded-3xl border border-line bg-page px-4 text-ink">
       <div class="flex max-w-3xl flex-col items-center">
         <${tag} class="text-4xl tracking-tight text-balance sm:text-6xl lg:text-7xl"><span class="block font-bold">Pick a color</span> <span class="block font-light">get a whole theme</span></${tag}>
         <p class="mt-6 max-w-md text-lg/7 text-balance text-muted">Whirlwind works out the rest, light and dark, and keeps the text readable.</p>

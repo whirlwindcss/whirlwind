@@ -147,7 +147,9 @@ describe("motion: press, stagger, springs", () => {
   test("press and btn keep their own layer, so the text does not jump as the press starts and ends", () => {
     const button = compile('@import "@whirlwindcss/core";\n@import "@whirlwindcss/core/components";\n@themes light;').build(["btn"]);
     for (const out of [css(["press"]), button]) {
-      expect(out.split("@media (prefers-reduced-motion: no-preference)")[1]).toMatch(/^ \{\s*will-change: scale;/);
+      expect(out.split("@media (prefers-reduced-motion: no-preference)")[1]).toMatch(
+        /^ \{\s*@media \(pointer: fine\) \{\s*will-change: scale;/,
+      );
     }
   });
   test("press and btn keep a hit area of the full size, so a press on the edge still clicks", () => {
@@ -271,7 +273,12 @@ describe("motion: scroll", () => {
     expect(css(["scroll-drift-8"])).toContain("--ww-drift: calc(var(--spacing) * 8);");
     expect(css(["-scroll-drift-8"])).toContain("--ww-drift: calc(var(--spacing) * -8);");
     expect(css(["scroll-drift-[10vh]"])).toContain("--ww-drift: 10vh;");
-    expect(css(["scroll-drift-8"])).toMatch(/@media screen \{\s*@media \(prefers-reduced-motion: no-preference\) \{\s*--ww-drift/);
+    expect(css(["scroll-drift-8"])).toMatch(
+      /@media screen \{\s*@media \(prefers-reduced-motion: no-preference\) and \(pointer: fine\) \{\s*--ww-drift/,
+    );
+    // Moving with the scroll shakes on a phone, so there these only fade.
+    for (const name of ["reveal", "away"])
+      expect(css([`scroll-${name}`])).toMatch(new RegExp(`no-preference\\) and \\(pointer: fine\\) \\{\\s*--ww-${name}-distance`));
     expect(css(["scroll-drift-8"])).toContain("@keyframes ww-drift");
     for (const bad of ["scroll-drift", "scroll-drift-x"]) expect(css([bad])).not.toContain("ww-drift");
   });

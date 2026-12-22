@@ -29,7 +29,7 @@ export const icon = (name: IconName, size = "size-4") =>
 /** An arrow that leans the way its link goes. The link needs `group`. */
 export const movingArrow = icon(
   "arrow",
-  "size-4 will-change-[translate] transition-[translate] duration-150 ease-out motion-safe:group-hover:translate-x-1",
+  "size-4 pointer-fine:will-change-[translate] transition-[translate] duration-150 ease-out motion-safe:group-hover:translate-x-1",
 );
 
 const BAR = "h-0.5 rounded-full bg-current transition-[translate,rotate] duration-200 ease-in-out-cubic motion-reduce:transition-none";
@@ -42,7 +42,8 @@ export const menuBars = (on: string) =>
 const BUTTON =
   "inline-flex h-11 items-center justify-center gap-2 rounded-full px-4.5 text-sm font-semibold whitespace-nowrap select-none press";
 export const PRIMARY = `${BUTTON} bg-primary text-on-primary hover:bg-primary/88`;
-export const SECONDARY = `${BUTTON} bg-raised text-ink shadow-control hover:bg-hover`;
+/** A real border and not a shadow. `press` gives a button its own layer, and a phone may trim what is drawn outside it. */
+export const SECONDARY = `${BUTTON} border border-line-strong bg-raised bg-clip-padding text-ink hover:bg-hover`;
 
 /** The dotted board demos sit on. */
 export const DOTS =

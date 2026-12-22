@@ -14,7 +14,7 @@ A small response for buttons, and a delay between items in a list.
 <button class="press">Save</button>
 ```
 
-It also sets `will-change`, so the text does not jump as the press starts and ends. If you shrink text with other classes and see that jump, add `will-change-transform` to the element that shrinks. Leave it off anything that grows, because it makes larger text blurry.
+With a mouse it also sets `will-change`, so the text does not jump as the press starts and ends. If you shrink text with other classes and see that jump, add `will-change-transform` to the element that shrinks. Leave it off anything that grows, because it makes larger text blurry.
 
 The button looks smaller but its hit area does not shrink, so a press on the very edge still counts. That uses the element’s `::after` while it is held. Elements with `after:`, `overflow-` or `truncate` classes are left as they are, so there the outer pixels do not count.
 
@@ -40,7 +40,7 @@ Keep the step between 30 and 80 milliseconds. Anything longer soon feels slow.
 
 ### Good to know
 
-- `will-change` puts a pressable element on its own layer. Give a sticky header a `z-*` class so buttons scroll under it, and add `will-change-auto` to a pressable card that holds a tooltip or a dropdown, or that also grows on hover.
+- With a mouse, `will-change` puts a pressable element on its own layer. Give a sticky header a `z-*` class so buttons scroll under it, and add `will-change-auto` to a pressable card that holds a tooltip or a dropdown, or that also grows on hover.
 - Put hover effects on an element inside each child. On the child itself, the delay also applies when the pointer leaves.
 - Older browsers stagger the first ten children and show the rest without a delay.
 

@@ -155,11 +155,12 @@ export function whirlwindMotion(kit: Kit): void {
   }
 
   // Press: a small, quick give under the finger. It keeps its own layer, because
-  // moving to one and back redraws the text up to a pixel away.
+  // moving to one and back redraws the text up to a pixel away. Not on a phone,
+  // which is too sharp for that to show and pays for every layer.
   u.static("press", () => [
     ...transition("120ms"),
     atRule("media", SAFE, [
-      decl("will-change", "scale"),
+      atRule("media", "(pointer: fine)", [decl("will-change", "scale")]),
       rule("&:active", [decl("scale", "var(--ww-press-scale, 0.97)")]),
       // The pointer's target stays full size. Otherwise a press on the edge ends up outside, and never clicks.
       rule(`${PRESSED}::after`, [

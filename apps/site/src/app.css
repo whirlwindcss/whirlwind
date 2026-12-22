@@ -114,7 +114,6 @@ summary {
   /* A soft wave runs through the word "motion" once it has arrived, and it lifts a little under the pointer. */
   [data-wave] > span {
     display: inline-block;
-    will-change: translate;
     transition: translate 300ms var(--ease-out-quint) calc(var(--i) * 15ms);
     animation: wave 600ms cubic-bezier(0.37, 0, 0.63, 1) calc(650ms + var(--i) * 35ms);
   }
@@ -124,8 +123,9 @@ summary {
       translate: 0 -0.05em;
     }
   }
-  /* The two lines part as the page moves on. */
+  /* The two lines part as the page moves on. Not on a phone, where moving with the scroll shakes. */
   @supports (animation-timeline: view()) {
+    @media (pointer: fine) {
     [data-hero] {
       overflow-x: clip;
       view-timeline: --hero block;
@@ -138,6 +138,7 @@ summary {
     }
     [data-side="end"] {
       --part: 14vw;
+    }
     }
   }
 }
@@ -209,7 +210,7 @@ summary {
   transition: opacity 200ms var(--ease-out-quint);
 }
 
-/* The screen stays put while you scroll, and each theme sweeps over the last. Elsewhere you swipe. */
+/* The screen stays put while you scroll, and each theme sweeps over the last. On a phone you swipe, which it draws far more smoothly. */
 [data-layer] {
   min-height: min(80svh, 44rem);
   padding-block: 3rem;
@@ -217,7 +218,7 @@ summary {
 [data-layers]:has([data-layer]:first-child a:focus-visible) > :first-child {
   z-index: 1;
 }
-@media screen and (min-height: 34rem) and (prefers-reduced-motion: no-preference) {
+@media screen and (min-height: 34rem) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
     [data-theme-scroll] {
       height: 460svh;
@@ -235,6 +236,7 @@ summary {
       grid-area: 1 / 1;
       width: 100%;
       height: 100%;
+      border: 0;
       border-radius: 0;
       animation: sweep linear both;
       animation-timeline: --themes;

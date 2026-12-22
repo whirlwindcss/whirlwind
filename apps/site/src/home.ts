@@ -20,7 +20,7 @@ const facts = FACTS.map(
 
 /** The install command, copied with a click. */
 const install = (label: string) =>
-  `<button type="button" data-copy="${INSTALL}" aria-label="${label}" class="group flex h-11 max-w-full min-w-0 items-center gap-3 rounded-full bg-surface pr-5 pl-4 shadow-hairline press hover:bg-hover"><span data-swap class="shrink-0 text-muted group-hover:text-ink">${COPY_ICONS}</span><code class="truncate font-mono text-xs font-medium sm:text-sm">${INSTALL}</code></button>`;
+  `<button type="button" data-copy="${INSTALL}" aria-label="${label}" class="group flex h-11 max-w-full min-w-0 items-center gap-3 rounded-full border border-line bg-surface bg-clip-padding pr-5 pl-4 press hover:bg-hover"><span data-swap class="shrink-0 text-muted group-hover:text-ink">${COPY_ICONS}</span><code class="truncate font-mono text-xs font-medium sm:text-sm">${INSTALL}</code></button>`;
 
 /** Each letter moves on its own, so the word does what it says. Screen readers get it in one piece. */
 const moving = (word: string) =>
@@ -30,7 +30,7 @@ const words = (line: string, side: "start" | "end") =>
     .split(" ")
     .map((word) => {
       const text = word === "motion" ? moving(word) : word;
-      return `<span data-side="${side}" class="inline-block duration-500 enter-distance-6 enter-fade enter-rise enter-blur ${side === "start" ? "font-bold" : "font-light"}">${text}</span>`;
+      return `<span data-side="${side}" class="inline-block duration-500 enter-distance-6 enter-fade enter-rise pointer-fine:enter-blur ${side === "start" ? "font-bold" : "font-light"}">${text}</span>`;
     })
     .join(" ");
 /** The words arrive one after another, out of a blur. */

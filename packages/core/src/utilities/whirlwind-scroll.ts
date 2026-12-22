@@ -28,6 +28,8 @@ const whereSupported = (nodes: Node[]): Node => atRule("supports", "(animation-t
 /** Motion that follows the scroll position, in CSS. A browser without scroll timelines shows the finished state. */
 export function whirlwindScroll(kit: Kit): void {
   const { u } = kit;
+  // Phones only fade. They scroll first and move things afterwards, so anything that moves with the page shakes under the finger.
+  const moves = `${SAFE} and (pointer: fine)`;
   kit.theme.keyframes.set("ww-reveal", REVEAL);
   kit.theme.keyframes.set("ww-progress", PROGRESS);
   kit.theme.keyframes.set("ww-drift", DRIFT);
@@ -39,7 +41,7 @@ export function whirlwindScroll(kit: Kit): void {
     whereSupported([
       ...onView("ww-reveal", "entry 0% entry min(100%, 8rem)"),
       shownWithFocus,
-      atRule("media", SAFE, [decl("--ww-reveal-distance", "1rem")]),
+      atRule("media", moves, [decl("--ww-reveal-distance", "1rem")]),
     ]),
   ]);
 
@@ -48,14 +50,18 @@ export function whirlwindScroll(kit: Kit): void {
 
   // Away: sinks and fades as it leaves at the top, so what follows can pass over it.
   u.static("scroll-away", () => [
-    whereSupported([...onView("ww-away", "exit 0% exit 90%"), shownWithFocus, atRule("media", SAFE, [decl("--ww-away-distance", "6rem")])]),
+    whereSupported([
+      ...onView("ww-away", "exit 0% exit 90%"),
+      shownWithFocus,
+      atRule("media", moves, [decl("--ww-away-distance", "6rem")]),
+    ]),
   ]);
 
   // Drift: a little ahead of the page or behind it. In place when it is in the middle of the screen.
   u.functional("scroll-drift", (c) => {
     const distance = kit.resolve(c, { themeKeys: ["--spacing"], spacing: true, negative: true });
     if (distance === null) return null;
-    return [whereSupported([atRule("media", SAFE, [decl("--ww-drift", distance), ...onView("ww-drift", "cover 0% cover 100%")])])];
+    return [whereSupported([atRule("media", moves, [decl("--ww-drift", distance), ...onView("ww-drift", "cover 0% cover 100%")])])];
   });
 
   // Progress: a bar as wide as the part of the page that has been read.
