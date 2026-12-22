@@ -2,9 +2,10 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import type { Plugin, ResolvedConfig, ViteDevServer } from "vite";
 import { compile, FRAMEWORK_IMPORT, THEME_IMPORT } from "./compile";
+import { extractCandidates } from "./extract";
 import { inlineImports } from "./imports";
 import { mask } from "./mask";
-import { extractCandidates, isInside, isScanned, scan } from "./scan";
+import { isInside, isScanned, scan } from "./scan";
 
 /** `?raw`, `?url` and workers want the file as it is. */
 const AS_IS = /[?&](?:raw|url|worker|sharedworker)\b/;

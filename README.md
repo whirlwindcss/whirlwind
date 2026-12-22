@@ -47,7 +47,7 @@ For production, swap `--watch` for `--minify`. The [installation guide](https://
 
 ### Motion
 
-Entrances, exits, press feedback, icon morphs, stagger and springs are all classes.
+Entrances, exits, press feedback, icon morphs, folding, scroll reveals, stagger and springs are all classes.
 
 ```html
 <!-- Fades and scales in when it opens, and out when it closes -->
@@ -67,6 +67,12 @@ Entrances, exits, press feedback, icon morphs, stagger and springs are all class
   <li class="enter-fade enter-rise">One</li>
   <li class="enter-fade enter-rise">Two</li>
 </ul>
+
+<!-- Opens and closes to the height of its content -->
+<div class="fold" hidden><div>…</div></div>
+
+<!-- Fades up into place as it scrolls into view -->
+<section class="scroll-reveal">…</section>
 
 <!-- A spring sets the curve and the duration -->
 <div class="transition-transform spring-bouncy hover:scale-110">Hover me</div>

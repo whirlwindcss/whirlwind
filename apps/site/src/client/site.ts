@@ -60,6 +60,18 @@ function startPressed(): void {
   }
 }
 
+/** Buttons that show and hide the element they name. */
+function startFolds(): void {
+  for (const button of document.querySelectorAll<HTMLButtonElement>("[data-fold]")) {
+    const target = document.getElementById(button.getAttribute("aria-controls") ?? "");
+    if (!target) continue;
+    button.addEventListener("click", () => {
+      target.hidden = !target.hidden;
+      button.setAttribute("aria-expanded", String(!target.hidden));
+    });
+  }
+}
+
 /** Shows the shortcut this keyboard has. */
 function startShortcutLabels(): void {
   if (!/mac|iphone|ipad/i.test(navigator.platform)) return;
@@ -70,6 +82,7 @@ startCopyButtons();
 startReplays();
 startMotionPickers();
 startPressed();
+startFolds();
 startThemeMenu();
 startShortcutLabels();
 startTuners();
