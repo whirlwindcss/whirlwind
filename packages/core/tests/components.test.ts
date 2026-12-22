@@ -33,6 +33,12 @@ describe("components", () => {
     for (const name of ["btn-primary", "btn-danger", "btn-ghost"]) expect(build([name])).toContain("background-clip: border-box;");
   });
 
+  test("a finger leaves no hover behind, and never opens a tooltip in place of a tap", () => {
+    for (const name of ["menu", "tooltip"]) expect(build([name])).toMatch(/@media \(hover: hover\) \{\s*[^{}]*:hover/);
+    expect(build(["btn"])).toMatch(/@media \(pointer: fine\) \{\s*will-change: scale;/);
+    expect(build(["toast"])).toContain("env(safe-area-inset-bottom)");
+  });
+
   test("any other class comes after them, so it wins", () => {
     const others = ["sr-only", "size-20", "container", "rounded-full", "p-1", "bg-red-500", "m-2", "inset-0", "scale-100", "my-own"];
     const css = build([...others, ...COMPONENTS, ...Object.values(VARIATIONS).flat()], `${START}\n@utility my-own { position: static; }`);

@@ -94,6 +94,10 @@ Each of these is an animation, so use one per element. A class for something it 
 
 These need scroll-driven animations. Where a browser lacks them, everything is shown from the start and the progress bar stays hidden.
 
+## On phones
+
+Phones scroll first and move things a moment later, so anything that moves with the page would shake. There `scroll-reveal` and `scroll-away` only fade, and `scroll-drift-*` stays still.
+
 ## Reduced motion
 
 With reduced motion turned on, `scroll-reveal`, `scroll-highlight` and `scroll-away` only fade, and `scroll-drift-*` stays still. The progress bar still grows, because it follows your own scrolling.

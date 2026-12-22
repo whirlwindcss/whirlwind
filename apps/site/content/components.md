@@ -201,7 +201,7 @@ A `popover` that opens beside its button and closes when you click away.
 
 ## Tooltip
 
-Shows on hover after a short wait, and at once on keyboard focus. Point `aria-describedby` at the text so screen readers say it too. Escape does not hide it, which takes a line of JavaScript.
+Shows on hover after a short wait, and at once on keyboard focus. Phones have no hover, so it stays closed there and a tap goes straight to the button. Never put anything in it that people need. Point `aria-describedby` at the text so screen readers say it too. Escape does not hide it, which takes a line of JavaScript.
 
 ```html demo
 <span class="tooltip">

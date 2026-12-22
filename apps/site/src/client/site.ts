@@ -1,3 +1,4 @@
+import { startCommands } from "./commands";
 import { startMotionPickers } from "./motion-picker";
 import { replay } from "./replay";
 import { startSearch } from "./search";
@@ -90,6 +91,7 @@ function startShortcutLabels(): void {
   for (const key of document.querySelectorAll("[data-mod]")) key.textContent = "⌘K";
 }
 
+startCommands();
 startCopyButtons();
 startReplays();
 startMotionPickers();
