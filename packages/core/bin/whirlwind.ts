@@ -1,11 +1,11 @@
 #!/usr/bin/env bun
 import { watch } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
-import { dirname, join, resolve } from "node:path";
+import { dirname, resolve } from "node:path";
 import { parseArgs } from "node:util";
-import { compile } from "../src/compile";
+import { type Compiler, compile } from "../src/compile";
 import { minify } from "../src/minify";
-import { extractCandidates, isScannable, scan } from "../src/scan";
+import { scan } from "../src/scan";
 
 const HELP = `whirlwind: Tailwind-compatible CSS, built for Bun
 
@@ -37,6 +37,9 @@ if (values.help) {
   process.exit(0);
 }
 
+/** How long to wait after a save, so files saved together are read together. */
+const SETTLE_MS = 30;
+
 const cwd = resolve(values.cwd ?? process.cwd());
 const inputPath = values.input ? resolve(values.input) : null;
 const outputPath = values.output ? resolve(values.output) : null;
@@ -45,8 +48,32 @@ async function readInput(): Promise<string> {
   return inputPath ? readFile(inputPath, "utf8") : '@import "@whirlwindcss/core";';
 }
 
-let compiler = compile(await readInput());
-const { candidates, files } = scan(cwd, undefined, [outputPath ?? ""]);
+/** Compiles the stylesheet, or says what is wrong with it. */
+function load(source: string): Compiler | null {
+  try {
+    return compile(source);
+  } catch (error) {
+    console.error(`whirlwind  error  ${error instanceof Error ? error.message : error}`);
+    return null;
+  }
+}
+
+const scanSources = () => scan(cwd, undefined, [outputPath ?? ""]);
+
+let source: string;
+try {
+  source = await readInput();
+} catch (error) {
+  console.error(`whirlwind  error  ${error instanceof Error ? error.message : error}`);
+  process.exit(1);
+}
+const first = load(source);
+if (!first) process.exit(1);
+let compiler: Compiler = first;
+const { files, ...scanned } = scanSources();
+let candidates = scanned.candidates;
+/** True while the input has a mistake that `load` has already reported. */
+let broken = false;
 
 const warned = new Set<string>();
 
@@ -77,39 +104,38 @@ if (outputPath) console.error(`whirlwind  scanned ${files.length} files, ${candi
 
 if (values.watch) {
   console.error("whirlwind  watching for changes");
-  let pending = false;
-  const queue = new Set<string>();
-  watch(cwd, { recursive: true }, (_event, name) => {
-    if (!name) return;
-    const path = join(cwd, name);
-    if (path === outputPath) return;
-    if (path !== inputPath && !isScannable(name)) return;
-    queue.add(path);
-    if (!pending) {
-      pending = true;
-      setTimeout(flush, 15);
-    }
+  let timer: Timer | undefined;
+  let running = Promise.resolve();
+  watch(cwd, { recursive: true }, () => {
+    if (timer) return;
+    timer = setTimeout(() => {
+      timer = undefined;
+      running = running.then(refresh);
+    }, SETTLE_MS);
   });
+}
 
-  async function flush(): Promise<void> {
-    pending = false;
-    const changed = [...queue];
-    queue.clear();
-    let dirty = false;
-    for (const path of changed) {
-      if (path === inputPath) {
-        compiler = compile(await readInput());
-        dirty = true;
-        continue;
-      }
-      const before = candidates.size;
-      try {
-        extractCandidates(await readFile(path, "utf8"), candidates);
-      } catch {
-        continue; // deleted or unreadable mid-save
-      }
-      if (candidates.size !== before) dirty = true;
+/**
+ * Reads everything again after a change. The system can report only one of
+ * several files saved together, so the file it names is not enough. Nothing is
+ * written when nothing changed, so writing the output cannot start a loop.
+ */
+async function refresh(): Promise<void> {
+  try {
+    const nextSource = await readInput();
+    const next = scanSources().candidates;
+    const edited = nextSource !== source;
+    if (!edited && next.size === candidates.size && [...next].every((name) => candidates.has(name))) return;
+    source = nextSource;
+    candidates = next;
+    // Keep the last good stylesheet until a mistake is fixed.
+    if (edited) {
+      const loaded = load(source);
+      broken = !loaded;
+      if (loaded) compiler = loaded;
     }
-    if (dirty) await write();
+    if (!broken) await write();
+  } catch (error) {
+    console.error(`whirlwind  error  ${error instanceof Error ? error.message : error}`);
   }
 }

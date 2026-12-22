@@ -7,7 +7,7 @@ import { rulesOnly } from "./parity";
 /**
  * Real-world parity and speed: scan a project, compile every candidate with
  * both engines, then compare class by class.
- *   bun tests/realworld.ts ../../../easeui
+ *   bun tests/realworld.ts path/to/project
  */
 const dir = process.argv[2];
 if (!dir) throw new Error("Pass a project folder");

@@ -1,0 +1,255 @@
+@import "@whirlwindcss/core";
+
+@themes all;
+
+/* Shades between the theme colors. They follow the theme because they are mixed from it. */
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "Cascadia Code", Menlo, monospace;
+
+  --color-tint: color-mix(in oklab, var(--color-ink) 8%, transparent);
+  --color-line-strong: color-mix(in oklab, var(--color-ink) 17%, transparent);
+
+  --shadow-hairline: 0 0 0 1px var(--color-line);
+  --shadow-control: 0 0 0 1px var(--color-line-strong);
+  --shadow-float:
+    0 0 0 1px var(--color-line-strong), 0 2px 4px -2px rgb(0 0 0 / 0.12), 0 12px 24px -12px rgb(0 0 0 / 0.25),
+    0 28px 48px -28px rgb(0 0 0 / 0.3);
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+@font-face {
+  font-family: "Inter";
+  src: url("/fonts/inter.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("/fonts/plex-mono.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("/fonts/plex-mono-medium.woff2") format("woff2");
+  font-weight: 500 600;
+  font-display: swap;
+}
+
+:root {
+  background: var(--color-page);
+}
+/* Controls that need site.js stay out of the way without it. */
+@media (scripting: none) {
+  :is([data-needs-script], [data-copy]:not(:has(code)), [data-copy-page], [data-search-open], [data-toggle], [data-press], [data-replay], [data-play], [data-dismiss]) {
+    display: none;
+  }
+}
+
+/* The logo is one stroke, so hovering it draws it again. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  a:hover > [data-logo] path {
+    animation: draw 500ms var(--ease-out);
+  }
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+[id] {
+  scroll-margin-top: 6rem;
+}
+button,
+a,
+input,
+summary {
+  touch-action: manipulation;
+}
+button,
+summary {
+  cursor: pointer;
+}
+:focus-visible {
+  outline: 2px solid color-mix(in oklch, var(--color-ink) 65%, transparent);
+  outline-offset: 2px;
+}
+/* The caret already shows focus, and the dialog would clip a ring. */
+[data-search] input:focus-visible {
+  outline: none;
+}
+/* The dialog has its own close button beside the field. */
+[data-search] input::-webkit-search-cancel-button {
+  display: none;
+}
+::selection {
+  background: color-mix(in oklch, var(--color-primary) 28%, transparent);
+}
+
+/* Opened from the keyboard, search is simply there. */
+[data-search][data-instant],
+[data-search][data-instant]::backdrop {
+  transition: none;
+}
+
+/* Two labels in one grid cell trade places without the button changing size. */
+[data-swap] {
+  display: grid;
+}
+[data-swap] > * {
+  grid-area: 1 / 1;
+  transition:
+    opacity 150ms var(--ease-out),
+    filter 150ms var(--ease-out);
+}
+[data-swap]:not([data-on]) > :not(:nth-child(1)),
+[data-swap][data-on="copied"] > :not(:nth-child(2)),
+[data-swap][data-on="failed"] > :not(:nth-child(3)) {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-swap]:not([data-on]) > :not(:nth-child(1)),
+  [data-swap][data-on="copied"] > :not(:nth-child(2)),
+  [data-swap][data-on="failed"] > :not(:nth-child(3)) {
+    filter: blur(2px);
+  }
+}
+
+[data-ball][data-on] {
+  translate: calc(78cqw - 100%) 0;
+}
+
+input[type="range"] {
+  appearance: none;
+  height: 44px;
+  background: transparent;
+  cursor: pointer;
+}
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 99px;
+  background: var(--color-tint);
+}
+input[type="range"]::-moz-range-track {
+  height: 6px;
+  border-radius: 99px;
+  background: var(--color-tint);
+}
+input[type="range"]::-webkit-slider-thumb {
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  margin-top: -8px;
+  border-radius: 99px;
+  background: white;
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 0.12),
+    0 2px 5px rgb(0 0 0 / 0.2);
+}
+input[type="range"]::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border: 0;
+  border-radius: 99px;
+  background: white;
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 0.12),
+    0 2px 5px rgb(0 0 0 / 0.2);
+}
+
+/* Class names and CSS should read exactly as typed. */
+:is(code, pre, kbd) {
+  font-variant-ligatures: none;
+}
+pre.shiki {
+  background: transparent !important;
+  overflow-x: auto;
+  padding: 1rem 1.25rem;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  line-height: 1.5rem;
+  tab-size: 2;
+}
+
+/* Rendered Markdown. */
+.prose {
+  line-height: 1.75;
+}
+.prose > * + * {
+  margin-top: 1.15rem;
+}
+.prose h2 {
+  margin-top: 3rem;
+  font-size: 1.25rem;
+  line-height: 1.4;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+.prose h3 {
+  margin-top: 2rem;
+  font-weight: 600;
+}
+.prose :is(h2, h3) + * {
+  margin-top: 0.75rem;
+}
+.prose :is(h2, h3) a {
+  text-decoration: none;
+}
+.prose :is(h2, h3) a:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+.prose :is(p, li, td) {
+  text-wrap: pretty;
+}
+/* Text of the guide itself. Demos inside it color their own. */
+:is(.prose > p, .prose > :is(ul, ol) li, .prose td) {
+  color: var(--color-muted);
+}
+.prose :is(p, li, td) :is(a, code, strong) {
+  color: var(--color-ink);
+}
+.prose :is(p, li, td) a {
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: var(--color-link);
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1px;
+}
+.prose td:first-child code {
+  color: var(--color-link);
+}
+/* Direct children only, so demos inside a guide keep their own look. */
+.prose > :is(ul, ol) {
+  padding-left: 1.25rem;
+  list-style: disc;
+}
+.prose > :is(ul, ol) li + li {
+  margin-top: 0.4rem;
+}
+:is(.prose > p, .prose > :is(ul, ol), .prose td) code {
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.prose .table-scroll {
+  overflow-x: auto;
+}
+.prose table {
+  width: 100%;
+  font-size: 0.9375rem;
+}
+.prose :is(th, td) {
+  border-bottom: 1px solid var(--color-line);
+  padding: 0.65rem 1rem 0.65rem 0;
+  text-align: left;
+  vertical-align: top;
+}
+.prose th {
+  font-weight: 600;
+}

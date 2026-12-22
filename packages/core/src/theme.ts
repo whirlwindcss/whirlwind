@@ -1,3 +1,5 @@
+import { mask } from "./mask";
+
 /**
  * The design tokens: every `--name: value` inside `@theme { }` blocks, kept in
  * the order they were declared so the emitted `:root` block is stable.
@@ -54,25 +56,34 @@ function escapeKey(key: string): string {
  * only has to understand custom properties and @keyframes.
  */
 export function extractTheme(css: string, theme: Theme = new Theme()): { theme: Theme; rest: string } {
+  // Comments and strings may mention @theme or hold stray braces.
+  const rules = mask(css);
   let rest = "";
   let index = 0;
 
   while (index < css.length) {
-    const start = css.indexOf("@theme", index);
+    const start = nextTheme(rules, index);
     if (start === -1) {
       rest += css.slice(index);
       break;
     }
     rest += css.slice(index, start);
-    const open = css.indexOf("{", start);
-    const close = matchBrace(css, open);
+    const open = rules.indexOf("{", start);
+    if (open === -1) throw new Error("@theme needs a { } block");
+    const close = matchBrace(rules, open);
     readBlock(css.slice(open + 1, close), theme);
     index = close + 1;
   }
   return { theme, rest };
 }
 
-function matchBrace(css: string, open: number): number {
+/** Where the next `@theme` starts, or -1. `@themes` is another rule. */
+function nextTheme(css: string, from: number): number {
+  const offset = css.slice(from).search(/@theme(?![\w-])/);
+  return offset === -1 ? -1 : from + offset;
+}
+
+export function matchBrace(css: string, open: number): number {
   let depth = 0;
   for (let index = open; index < css.length; index++) {
     const char = css[index];
@@ -82,11 +93,11 @@ function matchBrace(css: string, open: number): number {
   throw new Error("Unclosed { in @theme block");
 }
 
-function stripComments(css: string): string {
+export function stripComments(css: string): string {
   return css.replace(/\/\*[\s\S]*?\*\//g, "");
 }
 
-function readBlock(body: string, theme: Theme): void {
+export function readBlock(body: string, theme: Theme): void {
   const css = stripComments(body);
   let index = 0;
   while (index < css.length) {

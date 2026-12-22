@@ -4,9 +4,9 @@ import type { Theme } from "../theme";
 import type { Functional, Output, Utilities } from "./registry";
 
 /** Shared helpers every utility family is written with. */
-export const isNumber = (value: string) => /^\d*\.?\d+$/.test(value);
-export const isInteger = (value: string) => /^\d+$/.test(value);
-export const isSpacingMultiple = (value: string) => isNumber(value) && Number(value) % 0.25 === 0;
+const isNumber = (value: string) => /^\d*\.?\d+$/.test(value);
+const isInteger = (value: string) => /^\d+$/.test(value);
+const isSpacingMultiple = (value: string) => isNumber(value) && Number(value) % 0.25 === 0;
 
 /** Arbitrary values may say what they are; `[color:...]`, `[length:...]`. */
 export function looksLike(value: string, type: "color" | "length" | "number" | "image" | "percentage"): boolean {

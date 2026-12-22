@@ -1,4 +1,4 @@
-import { createColorTools, functionalUtility, isValidOpacity } from "./effects-color";
+import { createColorTools, functionalUtility, isQuarterMultiple } from "./effects-color";
 import { filters } from "./effects-filters";
 import { rings, shadows } from "./effects-shadows";
 import type { Kit } from "./kit";
@@ -33,7 +33,7 @@ export function effects(kit: Kit): void {
   /** opacity: theme values, multiples of 0.25 as percentages, or arbitrary. */
   functionalUtility(kit, "opacity", {
     themeKeys: ["--opacity"],
-    bare: (value) => (isValidOpacity(value) ? `${value}%` : null),
+    bare: (value) => (isQuarterMultiple(value) ? `${value}%` : null),
     handle: (value) => one("opacity", value),
   });
 

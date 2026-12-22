@@ -45,16 +45,13 @@ export function isQuarterMultiple(value: string): boolean {
   return num >= 0 && num % 0.25 === 0 && String(num) === value;
 }
 
-/** Tailwind's isValidOpacityValue. */
-export const isValidOpacity = isQuarterMultiple;
-
 export const isPositiveInteger = (value: string) => /^\d+$/.test(value) && String(Number(value)) === value;
 
 /** The opacity a shadow modifier asks for: `/20` is `20%`, `/[0.2]` stays as written. */
 export function shadowAlpha(modifier: Modifier | null): string | undefined {
   if (!modifier) return undefined;
   if (modifier.kind === "arbitrary") return modifier.value;
-  return isValidOpacity(modifier.value) ? `${modifier.value}%` : undefined;
+  return isQuarterMultiple(modifier.value) ? `${modifier.value}%` : undefined;
 }
 
 /** `oklab(from <color> l a b / <alpha>)`: replaces a colour's own alpha. */
@@ -72,7 +69,7 @@ export function createColorTools(kit: Kit) {
     if (modifier.kind === "arbitrary") return withAlpha(value, modifier.value);
     const themed = theme.resolve(modifier.value, ["--opacity"]);
     if (themed) return withAlpha(value, themed);
-    return isValidOpacity(modifier.value) ? withAlpha(value, `${modifier.value}%`) : null;
+    return isQuarterMultiple(modifier.value) ? withAlpha(value, `${modifier.value}%`) : null;
   }
 
   /** Tailwind's resolveThemeColor for a named value. */

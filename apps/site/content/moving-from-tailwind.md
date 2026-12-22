@@ -1,0 +1,39 @@
+# Moving from Tailwind
+
+If your project uses Tailwind v4 class names and a `@theme` block, the move is two edits.
+
+## Check first
+
+Search your CSS for features Whirlwind does not support yet.
+
+```sh
+grep -rnE "@(apply|utility|custom-variant|variant|source|plugin|config|reference|import)|theme\(|--(spacing|alpha)\(" --include="*.css" --exclude-dir={node_modules,dist} .
+```
+
+If it finds only `@import "tailwindcss"`, go ahead. If it finds anything else, read [Compatibility](/docs/compatibility/) before you switch.
+
+## Change the import
+
+```css
+/* before */
+@import "tailwindcss";
+
+/* after */
+@import "@whirlwindcss/core";
+```
+
+Your `@theme` block and the rest of your CSS stay as they are.
+
+## Change the build command
+
+Replace the Tailwind command or plugin with the Whirlwind CLI.
+
+```sh
+bunx whirlwind -i app.css -o dist/app.css --minify
+```
+
+There is no Vite, PostCSS or bundler plugin yet. Run the command next to your dev server with `--watch`, and link the file it writes.
+
+## Leave your classes alone
+
+Every class keeps its name. Take up [grouping](/docs/grouping/) and [motion](/docs/springs/) where they help. Old and new can sit on the same element.

@@ -17,6 +17,10 @@ export type VariantResult = {
   relative?: boolean;
   /** Separate rules, each with its own selector and wrappers (`not-hover`). */
   branches?: VariantResult[];
+  /** Goes ahead of a pseudo-element, which nothing but a state like `:hover` may follow. */
+  ahead?: boolean;
+  /** What `not-` gives, when negating the selector would not do. */
+  not?: VariantResult;
 };
 type Static = VariantResult;
 type Functional = (value: string, modifier: string | null, theme: Theme) => VariantResult | null;
@@ -160,6 +164,7 @@ export class Variants {
       if (name && (kind === "not" || kind === "has" || kind === "in")) return null;
       const inner = this.resolve(rest, theme);
       if (!inner || inner.content) return null;
+      if (kind === "not" && inner.not) return inner.not;
       if (!inner.selector) {
         if (kind === "not" && inner.wrap?.length === 1) return { wrap: [negateQuery(inner.wrap[0])] };
         return null;
@@ -227,11 +232,19 @@ export function applyVariants(target: Target, raws: string[], variants: Variants
   return targets.map((t) => ({ ...t, selectors: t.selectors.map(tidySelector) }));
 }
 
+/** A pseudo-element ending a selector, with any states after it. */
+const PSEUDO_ELEMENT = /::[\w-]+(?:\([^()]*\))?(?::[\w-]+(?:\([^()]*\))?)*$/;
+
 function applyOne(target: Target, result: VariantResult): Target {
   let { selectors, wrap, content } = target;
   if (result.selector) {
     const templates = Array.isArray(result.selector) ? result.selector : [result.selector];
-    selectors = templates.flatMap((template) => selectors.map((selector) => template.replaceAll("&", selector)));
+    selectors = templates.flatMap((template) =>
+      selectors.map((selector) => {
+        const tail = result.ahead ? (PSEUDO_ELEMENT.exec(selector)?.[0] ?? "") : "";
+        return template.replaceAll("&", selector.slice(0, selector.length - tail.length)) + tail;
+      }),
+    );
   }
   if (result.wrap) wrap = [...wrap, ...result.wrap];
   if (result.content) content = true;
@@ -258,7 +271,7 @@ function tidySelector(selector: string): string {
 }
 
 /** Spaces around combinators, as a selector would be written by hand: `&>svg` reads `& > svg`. */
-export function formatSelector(selector: string): string {
+function formatSelector(selector: string): string {
   let out = "";
   let bracket = 0;
   for (let index = 0; index < selector.length; index++) {
@@ -275,7 +288,8 @@ export function formatSelector(selector: string): string {
   return out.trim();
 }
 
-export function createVariants(theme: Theme): Variants {
+/** `dark` replaces the default dark variant, which only knows the system setting. */
+export function createVariants(theme: Theme, dark: VariantResult | null = null): Variants {
   const v = new Variants();
   const sel = (selector: string | string[]): Static => ({ selector });
 
@@ -398,7 +412,7 @@ export function createVariants(theme: Theme): Variants {
   v.static("landscape", { wrap: ["media (orientation: landscape)"] });
   v.static("ltr", sel('&:where(:dir(ltr), [dir="ltr"], [dir="ltr"] *)'));
   v.static("rtl", sel('&:where(:dir(rtl), [dir="rtl"], [dir="rtl"] *)'));
-  v.static("dark", { wrap: ["media (prefers-color-scheme: dark)"] });
+  v.static("dark", dark ?? { wrap: ["media (prefers-color-scheme: dark)"] });
   v.static("starting", { wrap: ["starting-style"] });
   v.static("print", { wrap: ["media print"] });
   v.static("forced-colors", { wrap: ["media (forced-colors: active)"] });

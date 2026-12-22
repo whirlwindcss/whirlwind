@@ -20,6 +20,13 @@ describe('@import "@whirlwindcss/core"', () => {
     expect(out).toContain("background-color: var(--color-brand);");
   });
 
+  test("base styles use the theme's fonts, with nothing left for the browser to reject", () => {
+    const out = css([], '@import "@whirlwindcss/core";\n@theme { --font-sans: "Geist"; }');
+    expect(out).not.toContain("--theme(");
+    expect(out).toMatch(/font-family: var\(\s*--default-font-family/);
+    expect(out).toContain('--font-sans: "Geist";');
+  });
+
   test("unknown classes produce nothing", () => {
     expect(css(["not-a-class", "bg-nope-500", "p-[]"])).not.toContain("@layer utilities {\n  .");
   });

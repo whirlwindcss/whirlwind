@@ -18,7 +18,7 @@ export function spacingValue(kit: Kit, c: Functional, themeKeys: string[], optio
 }
 
 /** Sorts breakpoints like Tailwind: grouped by unit (or function name), then by number. */
-export function compareBreakpoints(a: string, z: string): number {
+function compareBreakpoints(a: string, z: string): number {
   if (a === z) return 0;
   const bucket = (value: string) => (value.includes("(") ? value.slice(0, value.indexOf("(")) : value.replace(/[\d.]+/g, ""));
   const [aBucket, zBucket] = [bucket(a), bucket(z)];

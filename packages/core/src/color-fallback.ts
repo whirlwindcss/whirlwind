@@ -27,7 +27,7 @@ export function addColorFallbacks(nodes: Node[], theme: Theme): Node[] {
 }
 
 /** The fallback for a whole value, or null when no color-mix in it needs one. */
-export function fallbackValue(value: string, theme: Theme): string | null {
+function fallbackValue(value: string, theme: Theme): string | null {
   let needed = false;
   const result = mapColorMixes(value, (inner) => {
     const fallback = fallbackMix(inner, theme);

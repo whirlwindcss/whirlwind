@@ -8,7 +8,7 @@ import { rulesOnly } from "./parity";
  * Whole-stylesheet parity: every class from a project compiled at once, so
  * ordering and merging are checked, not just each rule alone. Only classes
  * Whirlwind already matches one by one are included, so this isolates order.
- *   bun tests/whole.ts ../../../easeui
+ *   bun tests/whole.ts path/to/project
  */
 const input = `${readFileSync(Bun.resolveSync("tailwindcss/theme.css", import.meta.dir), "utf8")}\n@tailwind utilities;`;
 const { candidates } = scan(process.argv[2] ?? ".");

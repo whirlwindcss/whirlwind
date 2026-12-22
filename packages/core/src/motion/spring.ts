@@ -8,16 +8,16 @@
 
 export type Spring = { bounce: number; duration: number };
 
-/** Presets kept within the house rules: UI motion under ~400 ms, overshoot at most ~5%. */
+/** Presets kept within the house rules: UI motion at or under 300 ms, overshoot at most ~5%. */
 export const SPRINGS: Record<string, Spring> = {
-  DEFAULT: { bounce: 0, duration: 300 },
-  snappy: { bounce: 0.15, duration: 220 },
-  soft: { bounce: 0, duration: 400 },
-  bouncy: { bounce: 0.3, duration: 350 },
+  DEFAULT: { bounce: 0, duration: 250 },
+  snappy: { bounce: 0.15, duration: 180 },
+  soft: { bounce: 0, duration: 300 },
+  bouncy: { bounce: 0.3, duration: 300 },
 };
 
 /** Bounce past this point oscillates for longer than any UI transition should last. */
-export const MAX_BOUNCE = 0.9;
+const MAX_BOUNCE = 0.9;
 
 /** Position of a unit spring released from 0 towards 1 at time t (natural frequency 1). */
 function position(damping: number, t: number): number {
