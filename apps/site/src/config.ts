@@ -18,6 +18,7 @@ export const GUIDES: NavGroup[] = [
     title: "Start",
     items: [
       { slug: "installation", title: "Installation" },
+      { slug: "vite", title: "Vite" },
       { slug: "moving-from-tailwind", title: "Moving from Tailwind" },
       { slug: "compatibility", title: "Compatibility" },
     ],

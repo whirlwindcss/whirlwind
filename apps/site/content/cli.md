@@ -23,6 +23,10 @@ Files ending in `html`, `js`, `jsx`, `ts`, `tsx`, `vue`, `svelte`, `astro`, `md`
 
 Whirlwind skips `node_modules`, `dist`, `build`, `out`, `coverage` and any folder whose name starts with a dot.
 
+## More than one stylesheet
+
+`@import "./buttons.css";` brings in another file from your project, and `@apply` and `@theme` work inside it. The file has to exist, or the build stops with an error.
+
 ## Write whole class names
 
 Whirlwind reads your files as text and does not run them, so a class put together from pieces is never seen.
@@ -37,7 +41,7 @@ const tone = color === "red" ? "bg-red-500" : "bg-sky-500";
 
 ## From JavaScript
 
-The compiler is a function, for use in your own Bun scripts.
+The compiler is a function, for use in your own Bun or Node scripts.
 
 ```js
 import { compile } from "@whirlwindcss/core";

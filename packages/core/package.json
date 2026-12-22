@@ -1,7 +1,7 @@
 {
   "name": "@whirlwindcss/core",
   "version": "0.0.2",
-  "description": "A Tailwind-compatible CSS framework for Bun with motion and themes built in.",
+  "description": "A Tailwind-compatible CSS framework for Bun and Vite with motion and themes built in.",
   "license": "MIT",
   "homepage": "https://whirlwindcss.com",
   "type": "module",
@@ -18,13 +18,16 @@
     "animation",
     "motion",
     "themes",
-    "bun"
+    "bun",
+    "vite-plugin"
   ],
   "engines": {
-    "bun": ">=1.3.0"
+    "bun": ">=1.3.0",
+    "node": ">=20.19.0"
   },
   "files": [
     "bin",
+    "dist",
     "src",
     "THIRD_PARTY_TAILWIND_LICENSE"
   ],
@@ -35,16 +38,35 @@
     "whirlwind": "bin/whirlwind.ts"
   },
   "exports": {
-    ".": "./src/index.ts",
+    ".": {
+      "types": "./dist/index.d.ts",
+      "bun": "./src/index.ts",
+      "default": "./dist/index.js"
+    },
+    "./vite": {
+      "types": "./dist/vite.d.ts",
+      "default": "./dist/vite.js"
+    },
     "./theme.css": "./src/theme.css",
     "./preflight.css": "./src/preflight.css"
   },
   "scripts": {
+    "build": "bun scripts/build.ts",
+    "prepack": "bun run build",
     "test": "bun test",
     "parity": "bun test tests/parity.test.ts"
   },
   "devDependencies": {
     "@types/bun": "^1.5.0",
-    "tailwindcss": "4.3.5"
+    "tailwindcss": "4.3.5",
+    "vite": "^8.4.5"
+  },
+  "peerDependencies": {
+    "vite": "^5.2.0 || ^6 || ^7 || ^8"
+  },
+  "peerDependenciesMeta": {
+    "vite": {
+      "optional": true
+    }
   }
 }

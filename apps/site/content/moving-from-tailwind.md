@@ -26,13 +26,15 @@ Your `@theme` block and the rest of your CSS stay as they are.
 
 ## Change the build command
 
-Replace the Tailwind command or plugin with the Whirlwind CLI.
+On Vite, swap the Tailwind plugin for the [Whirlwind one](/docs/vite/).
+
+Anywhere else, replace the Tailwind command or plugin with the Whirlwind CLI.
 
 ```sh
 bunx whirlwind -i app.css -o dist/app.css --minify
 ```
 
-There is no Vite, PostCSS or bundler plugin yet. Run the command next to your dev server with `--watch`, and link the file it writes.
+There is no PostCSS plugin or plugin for other bundlers yet. With those, run the command next to your dev server with `--watch`, and link the file it writes.
 
 ## Leave your classes alone
 

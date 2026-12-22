@@ -4,6 +4,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { type Compiler, compile } from "../src/compile";
+import { inlineImports } from "../src/imports";
 import { minify } from "../src/minify";
 import { scan } from "../src/scan";
 
@@ -45,7 +46,7 @@ const inputPath = values.input ? resolve(values.input) : null;
 const outputPath = values.output ? resolve(values.output) : null;
 
 async function readInput(): Promise<string> {
-  return inputPath ? readFile(inputPath, "utf8") : '@import "@whirlwindcss/core";';
+  return inputPath ? inlineImports(await readFile(inputPath, "utf8"), inputPath) : '@import "@whirlwindcss/core";';
 }
 
 /** Compiles the stylesheet, or says what is wrong with it. */
@@ -58,7 +59,7 @@ function load(source: string): Compiler | null {
   }
 }
 
-const scanSources = () => scan(cwd, undefined, [outputPath ?? ""]);
+const scanSources = () => scan(cwd, [outputPath ?? ""]);
 
 let source: string;
 try {

@@ -10,7 +10,7 @@ Whirlwind is early. This is version 0.0.2, so expect gaps and changes.
 
 ## Install
 
-You need [Bun](https://bun.com/docs/installation) 1.3 or later.
+You need [Bun](https://bun.com/docs/installation) 1.3 or later. Using Vite? Follow the [Vite guide](https://whirlwindcss.com/docs/vite/), which works without Bun.
 
 ```sh
 bun add -d @whirlwindcss/core
@@ -49,7 +49,7 @@ bunx whirlwind -i app.css -o dist/app.css --watch
 
 All 23,286 classes in Tailwind CSS 4.3.5's class list, and all 359 variants, compile to the same rules as Tailwind.
 
-`@source`, `@plugin`, `@config`, `theme()` and `--spacing()` are not supported yet, and there is no Vite or PostCSS plugin. See [compatibility](https://whirlwindcss.com/docs/compatibility/) for the full list.
+`@source`, `@plugin`, `@config`, `theme()` and `--spacing()` are not supported yet, and there is no PostCSS plugin. See [compatibility](https://whirlwindcss.com/docs/compatibility/) for the full list.
 
 ## Docs
 
