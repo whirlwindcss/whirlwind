@@ -51,6 +51,7 @@ function show(styles: string, isFresh: boolean): void {
     sheet = page.createElement("style");
     page.head.append(sheet);
     page.addEventListener("click", stayHere);
+    page.addEventListener("click", closeDialog);
   }
   sheet.textContent = styles;
   page.documentElement.lang = "en";
@@ -60,6 +61,16 @@ function show(styles: string, isFresh: boolean): void {
     page.body.innerHTML = html.read();
     page.body.dataset.source = html.read();
   }
+}
+
+/** The sandbox blocks every form, even one that only closes its dialog, so that one is done here. */
+function closeDialog(event: Event): void {
+  const button = (event.target as Element | null)?.closest?.<HTMLButtonElement | HTMLInputElement>("button, input");
+  const form = button?.form;
+  if (!button || !form || !["submit", "image"].includes(button.type)) return;
+  if ((button.getAttribute("formmethod") ?? form.getAttribute("method"))?.toLowerCase() !== "dialog") return;
+  event.preventDefault();
+  if (button.formNoValidate || form.noValidate || form.reportValidity()) form.closest("dialog")?.close(button.value);
 }
 
 /** A link would take the preview away from the code beside it. */

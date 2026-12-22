@@ -54,12 +54,12 @@ export const KICKER = "font-mono text-xs/6 font-medium tracking-widest uppercase
 export const COPY_ICONS = icon("copy") + icon("check") + icon("close");
 
 /** Copies `text`, or the nearest code block when empty. The icon becomes a tick in place. */
-export const copyIcon = (text = "") =>
-  `<button type="button" data-copy="${esc(text)}" aria-label="Copy" class="relative grid size-8 shrink-0 place-items-center rounded-lg text-muted press after:(absolute,-inset-1.5) hover:(bg-tint,text-ink)"><span data-swap>${COPY_ICONS}</span></button>`;
+export const copyIcon = (text = "", label = "Copy") =>
+  `<button type="button" data-copy="${esc(text)}" aria-label="${esc(label)}" class="relative grid size-8 shrink-0 place-items-center rounded-lg text-muted press after:(absolute,-inset-1.5) hover:(bg-tint,text-ink)"><span data-swap>${COPY_ICONS}</span></button>`;
 
 /** A code window, dark in every theme, with a title bar and a copy button. */
-export const codePanel = (highlighted: string, label = "") =>
-  `<div data-code data-theme="typhoon" class="min-w-0 rounded-xl bg-page p-1 text-ink shadow-hairline"><div class="flex h-9 items-center justify-between pr-0.5 pl-3 text-xs text-muted">${label}${copyIcon()}</div><div class="rounded-lg bg-raised shadow-hairline">${highlighted}</div></div>`;
+export const codePanel = (highlighted: string, label = "", copyLabel = "Copy") =>
+  `<div data-code data-theme="typhoon" class="min-w-0 rounded-xl bg-page p-1 text-ink shadow-hairline"><div class="flex h-9 items-center justify-between pr-0.5 pl-3 text-xs text-muted">${label}${copyIcon("", copyLabel)}</div><div class="rounded-lg bg-raised shadow-hairline">${highlighted}</div></div>`;
 
 /** The one stroke of the logo. */
 export const CURL =

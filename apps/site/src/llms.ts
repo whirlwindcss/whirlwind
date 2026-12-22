@@ -20,7 +20,10 @@ export function llmsFiles(guides: ReadonlyMap<string, string>): Map<string, stri
   const intro = `# Whirlwind CSS\n\n> ${SUMMARY}\n\nInstall it with \`npm install -D ${core.name}\`. The version described here is ${core.version}.`;
   const everything = GUIDES.flatMap(({ items }) => items.map((item) => text(item.slug)));
   return new Map([
-    ["llms.txt", `${intro}\n\nAll of the guides in one file: ${core.homepage}/llms-full.txt\n\n${groups.join("\n\n")}\n`],
+    [
+      "llms.txt",
+      `${intro}\n\nAll of the guides in one file: ${core.homepage}/llms-full.txt\n\nPieces of a page to copy: ${core.homepage}/examples.md\n\n${groups.join("\n\n")}\n`,
+    ],
     ["llms-full.txt", `${intro}\n\n${guide.replaceAll("\r\n", "\n").trim()}\n\n${everything.join("\n\n---\n\n")}\n`],
   ]);
 }

@@ -7,5 +7,6 @@
       "style": { "noNonNullAssertion": "off", "noParameterAssign": "off" },
       "suspicious": { "noAssignInExpressions": "off" }
     }
-  }
+  },
+  "overrides": [{ "includes": ["apps/site/examples/**"], "linter": { "enabled": false }, "formatter": { "enabled": false } }]
 }
