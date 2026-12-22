@@ -21,6 +21,7 @@ export type Made = { light: ThemeValues; dark: ThemeValues; css: string };
 
 export const DEFAULTS: Options = { color: "#4f46e5", accent: null, tint: "some", corners: "soft", pace: "steady", name: "brand" };
 
+export const LONGEST_NAME = 30;
 const LIGHT_PAGE = { some: { l: 0.985, c: 0.008 }, more: { l: 0.96, c: 0.028 } };
 const DARK_PAGE = { none: { l: 0.25, c: 0 }, some: { l: 0.25, c: 0.018 }, more: { l: 0.26, c: 0.045 } };
 /** Light enough to stand out from a dark page. */
@@ -112,16 +113,18 @@ export function leastContrast({ light, dark }: Made): number {
   return Math.min(...all);
 }
 
+const shorten = (name: string) => name.slice(0, LONGEST_NAME).replace(/-+$/, "");
+
 /** Small letters, digits and dashes. A name we use already would change our theme instead of making one. */
 export function toName(written: string): string {
   const name = written
     .toLowerCase()
     .replace(/[^a-z\d]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 30);
+    .replace(/^-+|-+$/g, "");
   if (!name) return DEFAULTS.name;
-  if (/^\d/.test(name)) return `theme-${name}`;
-  return name === "all" || Object.hasOwn(BUILT_IN, name) ? `my-${name}` : name;
+  if (/^\d/.test(name)) return shorten(`theme-${name}`);
+  const short = shorten(name);
+  return short === "all" || Object.hasOwn(BUILT_IN, short) ? `my-${short}` : short;
 }
 
 export const toHash = ({ accent, ...rest }: Options): string => `#${new URLSearchParams({ ...rest, ...(accent ? { accent } : {}) })}`;

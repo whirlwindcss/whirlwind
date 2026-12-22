@@ -13,6 +13,7 @@ import {
 import { pack } from "./play-link";
 
 const COPIED_MS = 1500;
+const SAVE_MS = 150;
 /** Shown in the playground, where the theme can be tried on anything. */
 const SAMPLE = `<article class="card mx-auto max-w-sm enter-fade enter-rise">
   <h1 class="text-lg font-semibold">Your theme</h1>
@@ -36,6 +37,7 @@ const playLink = need<HTMLAnchorElement>("[data-play-link]");
 const copyLink = need<HTMLButtonElement>("[data-link]");
 
 let current = fromHash(location.hash);
+let saving: ReturnType<typeof setTimeout> | undefined;
 
 /** Any color as the browser shows it, in the form a color picker takes. */
 function toHex(color: string): string {
@@ -55,8 +57,14 @@ function show(): void {
   }
   need("[data-css]").innerHTML = colorCode(made.css);
   need("[data-contrast]").textContent = contrastNote(leastContrast(made));
+  clearTimeout(saving);
+  saving = setTimeout(() => save(made.css), SAVE_MS);
+}
+
+/** Safari allows only so many address changes in a row, so dragging a color waits for a pause. */
+function save(css: string): void {
   history.replaceState(null, "", toHash(current));
-  linkToPlayground(made.css);
+  linkToPlayground(css);
 }
 
 let latest = 0;
@@ -64,7 +72,7 @@ async function linkToPlayground(css: string): Promise<void> {
   const turn = ++latest;
   // The playground has the import and every theme already.
   const own = css.slice(css.indexOf("@theme "));
-  const theme = document.documentElement.dataset.theme === "dark" ? `${current.name}-dark` : current.name;
+  const theme = getComputedStyle(document.documentElement).colorScheme === "dark" ? `${current.name}-dark` : current.name;
   const hash = await pack({ html: SAMPLE, css: `${own}\n`, theme });
   if (turn === latest) playLink.href = `/play/#${hash}`;
 }
@@ -94,7 +102,9 @@ function read(): void {
   const accent = hasAccent.checked ? readColor(text.accent.value) : null;
   const isBad = { color: color === null, accent: hasAccent.checked && accent === null };
   for (const key of ["color", "accent"] as const) text[key].setAttribute("aria-invalid", String(isBad[key]));
-  need("[data-color-note]").textContent = isBad.color || isBad.accent ? "Use a solid color, like #4f46e5, rgb(), hsl() or oklch()." : "";
+  const bad = isBad.color ? "the main color" : isBad.accent ? "the second color" : "";
+  need("[data-color-note]").textContent =
+    bad && `Can’t read ${bad}. Use a solid one, like #4f46e5, rgb(79 70 229) or oklch(0.51 0.23 277).`;
   const picked = new FormData(form);
   const choice = fromHash(new URLSearchParams([...picked].map(([key, value]) => [key, String(value)])).toString());
   current = {
@@ -120,7 +130,13 @@ form.addEventListener("submit", (event) => event.preventDefault());
 name.addEventListener("change", () => {
   name.value = current.name;
 });
-window.addEventListener("hashchange", () => fill(fromHash(location.hash)));
+// Other links on the page, such as "Skip to content", change the hash too.
+window.addEventListener("hashchange", () => {
+  if (location.hash.includes("color=")) fill(fromHash(location.hash));
+});
+// The playground opens in the light or dark theme that matches the site.
+new MutationObserver(show).observe(document.documentElement, { attributeFilter: ["data-theme"] });
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", show);
 
 need("[data-random]").addEventListener("click", () => {
   const hue = Math.random() * 360;
@@ -133,7 +149,7 @@ let timer: ReturnType<typeof setTimeout> | undefined;
 copyLink.addEventListener("click", async () => {
   clearTimeout(timer);
   try {
-    await navigator.clipboard.writeText(location.href);
+    await navigator.clipboard.writeText(new URL(toHash(current), location.href).href);
     copyLink.textContent = "Copied";
   } catch {
     copyLink.textContent = "Copy failed";

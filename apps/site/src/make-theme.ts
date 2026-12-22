@@ -1,4 +1,15 @@
-import { CORNERS, colorCode, contrastNote, DEFAULTS, leastContrast, makeTheme, PACES, previewValues, TINTS } from "./theme-maker";
+import {
+  CORNERS,
+  colorCode,
+  contrastNote,
+  DEFAULTS,
+  LONGEST_NAME,
+  leastContrast,
+  makeTheme,
+  PACES,
+  previewValues,
+  TINTS,
+} from "./theme-maker";
 import { codePanel, esc, SECONDARY } from "./ui";
 
 const FIELD = "h-11 w-full min-w-0 rounded-xl bg-raised px-3.5 font-mono text-base text-ink shadow-control sm:text-sm";
@@ -46,11 +57,11 @@ export const themesBody = `<main id="main" data-theme-maker class="mx-auto max-w
   <h1 class="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">Make a theme</h1>
   <p class="mt-3 max-w-xl text-muted text-pretty">Pick a color. You get a light and a dark theme that go together, with text that is easy to read. To see the ready-made ones, read <a href="/docs/themes/" class="font-medium text-ink underline decoration-link underline-offset-4">Themes</a>.</p>
   <noscript><p class="mt-6">Making a theme needs JavaScript. This is an example.</p></noscript>
-  <div class="mt-8 grid items-start gap-8 lg:grid-cols-[19rem_minmax(0,1fr)] lg:gap-10">
+  <div class="mt-8 grid noscript:block items-start gap-8 lg:grid-cols-[19rem_minmax(0,1fr)] lg:gap-10">
     <form data-needs-script class="grid gap-6">
       <div><p class="mb-2 text-sm font-medium">Main color</p>
       ${color("color", "main color", DEFAULTS.color)}
-      <p id="color-note" data-color-note role="status" class="mt-2 text-sm text-danger empty:hidden"></p></div>
+      <p id="color-note" data-color-note role="status" class="mt-2 text-sm text-danger empty:mt-0"></p></div>
       <div>
         <label class="flex min-h-11 items-center justify-between gap-3 text-sm font-medium">Second color for highlights<input type="checkbox" role="switch" data-has-accent autocomplete="off" class="switch" /></label>
         <div data-accent-row hidden class="fold"><div class="p-px pt-2">${color("accent", "second color", "#f59e0b")}</div></div>
@@ -58,7 +69,7 @@ export const themesBody = `<main id="main" data-theme-maker class="mx-auto max-w
       ${choices("tint", "Color in the background", TINTS, DEFAULTS.tint)}
       ${choices("corners", "Corners", CORNERS, DEFAULTS.corners)}
       ${choices("pace", "Motion", PACES, DEFAULTS.pace)}
-      <div><label for="theme-name" class="text-sm font-medium">Name</label><input type="text" id="theme-name" data-name value="${DEFAULTS.name}" maxlength="30" autocomplete="off" autocapitalize="off" spellcheck="false" class="${FIELD} mt-2" /></div>
+      <div><label for="theme-name" class="text-sm font-medium">Name</label><input type="text" id="theme-name" data-name value="${DEFAULTS.name}" maxlength="${LONGEST_NAME}" autocomplete="off" autocapitalize="off" spellcheck="false" class="${FIELD} mt-2" /></div>
       <button type="button" data-random class="${SECONDARY}">Surprise me</button>
     </form>
     <div class="grid min-w-0 grid-cols-1 gap-6">

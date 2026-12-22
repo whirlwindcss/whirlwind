@@ -33,6 +33,7 @@ const example = need<HTMLSelectElement>("[data-example]");
 const share = need<HTMLButtonElement>("[data-share]");
 
 let compiler: Compiler | null = null;
+let wanted = "";
 let compiledFrom: string | null = null;
 
 /** Only the rules for the classes used, without the theme and the reset. */
@@ -96,14 +97,14 @@ function update(isFresh = false): void {
   );
 }
 
-/** Themes written in the CSS tab join ours in the list. */
+/** Themes written in the CSS tab join ours in the list. One that is gone for a moment is picked again when it returns. */
 function offerThemes(names: string[]): void {
-  const listed = [...theme.options].map(({ value }) => value);
-  if (names.length === listed.length && names.every((name) => listed.includes(name))) return;
-  const chosen = theme.value;
-  theme.replaceChildren(...names.map((name) => new Option(`Theme: ${name}`, name)));
-  theme.value = names.includes(chosen) ? chosen : names[0];
+  if (names.join() !== [...theme.options].map(({ value }) => value).join())
+    theme.replaceChildren(...names.map((name) => new Option(`Theme: ${name}`, name)));
+  theme.value = [wanted, siteTheme()].find((name) => names.includes(name)) ?? names[0];
 }
+
+const siteTheme = () => document.documentElement.dataset.theme ?? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
 
 /** What `whirlwind check` would say about the HTML. */
 function advice(current: Compiler): Problem[] {
@@ -121,11 +122,8 @@ function load(work: Work): void {
   html.write(work.html.trimEnd());
   css.write(work.css);
   clearTimeout(timer);
+  if (work.theme) wanted = work.theme;
   update(true);
-  // Only now are the themes in its CSS known.
-  if (theme.value === work.theme || ![...theme.options].some((option) => option.value === work.theme)) return;
-  theme.value = work.theme;
-  update();
 }
 
 function startTabs(): void {
@@ -175,14 +173,16 @@ function startShare(): void {
 }
 
 async function start(): Promise<void> {
-  const saved = document.documentElement.dataset.theme;
-  theme.value = saved ?? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
-  const first = { ...EXAMPLES[0], theme: theme.value };
+  wanted = siteTheme();
+  const first = { ...EXAMPLES[0], theme: wanted };
   const shared = location.hash.length > 1 ? await unpack(location.hash) : null;
   load(shared ?? first);
   if (location.hash.length > 1 && !shared) notes.textContent = "That link is damaged, so here is an example.";
 
-  theme.addEventListener("change", () => update());
+  theme.addEventListener("change", () => {
+    wanted = theme.value;
+    update();
+  });
   example.addEventListener("change", () => load({ ...EXAMPLES[Number(example.value)], theme: theme.value }));
   need("[data-rerun]").addEventListener("click", () => update(true));
   window.addEventListener("hashchange", async () => {

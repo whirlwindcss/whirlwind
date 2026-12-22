@@ -37,7 +37,8 @@ describe("the theme generator", () => {
   test("reads the ways people write a color, and nothing else", () => {
     expect(readColor(" ff5a1f ")).toBe("#ff5a1f");
     expect(readColor("rgb(1 2 3)")).toBe("rgb(1 2 3)");
-    for (const bad of ["", "red;}", "#12", "url(x)", "oklch(0.5 0.1 20 / 0.5)"]) expect(readColor(bad)).toBeNull();
+    for (const bad of ["", "red;}", "#12", "url(x)", "oklch(0.5 0.1 20 / 0.5)", "oklch(0.5, 0.2, 30)", "hsl(0,50',50)", "rgb(0/0/0)"])
+      expect(readColor(bad)).toBeNull();
   });
   test("a name is safe to put in CSS, and is not one of ours", () => {
     expect(toName("My Shop!")).toBe("my-shop");
@@ -45,6 +46,11 @@ describe("the theme generator", () => {
     expect(toName("dark")).toBe("my-dark");
     expect(toName("all")).toBe("my-all");
     expect(toName("  ")).toBe("brand");
+    for (const long of ["2024 company rebrand palette v", "a company with a long long name and more"]) {
+      const name = toName(long);
+      expect(toName(name)).toBe(name);
+      expect(name).not.toEndWith("-");
+    }
   });
   test("a link keeps every choice, and a damaged one falls back", () => {
     const options = { color: "#ff5a1f", accent: "#00aaaa", tint: "more", corners: "square", pace: "gentle", name: "shop" } as const;
