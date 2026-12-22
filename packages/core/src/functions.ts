@@ -70,7 +70,7 @@ function call(name: string, inside: string, written: string, theme: Theme, isQue
   }
   const args = callFunctions(inside, theme, isQuery).trim();
   if (name === "--spacing") {
-    if (args === "") throw new FunctionError(`${written}: needs a number, like --spacing(4)`);
+    if (args === "" || segment(args, ",").length > 1) throw new FunctionError(`${written}: needs one number, like --spacing(4)`);
     if (theme.get("--spacing") === undefined) throw new FunctionError(`${written}: needs --spacing in your theme`);
     return `calc(var(--spacing) * ${args})`;
   }
@@ -79,7 +79,11 @@ function call(name: string, inside: string, written: string, theme: Theme, isQue
   return withAlpha(color, alpha);
 }
 
-const withAlpha = (color: string, alpha: string) => `color-mix(in oklab, ${color} ${alpha}, transparent)`;
+/** `color-mix()` takes percentages only, so 0.5 becomes 50%. */
+function withAlpha(color: string, alpha: string): string {
+  const share = /^(?:\d+\.?\d*|\.\d+)$/.test(alpha) ? `${Number((Number(alpha) * 100).toFixed(6))}%` : alpha;
+  return share === "100%" ? color : `color-mix(in oklab, ${color} ${share}, transparent)`;
+}
 
 function themeValue(
   argument: string,
@@ -89,7 +93,11 @@ function themeValue(
   const [target, alpha] = segment(argument.trim().replace(/^(["'])(.*)\1$/, "$2"), "/").map((part) => part.trim());
   const path = target.replace(/\s+inline$/, "");
   const value = path.startsWith("--") ? variable(path, theme, isLiteral || path !== target) : oldPath(path, theme);
-  if (value !== null) return alpha ? withAlpha(value, alpha) : value;
+  if (value !== null) {
+    // The fallback also counts when the variable is missing where the class is used.
+    const whole = fallback && value === `var(${path})` ? `var(${path}, ${callFunctions(fallback, theme, isLiteral)})` : value;
+    return alpha ? withAlpha(whole, alpha) : whole;
+  }
   if (fallback) return callFunctions(fallback, theme, isLiteral);
   throw new FunctionError(`${written}: no such theme value. Check the name, or give a fallback after a comma.`);
 }
@@ -109,5 +117,6 @@ function oldPath(path: string, theme: Theme): string | null {
   if (value !== undefined || group !== "spacing" || keys.length !== 1) return value ?? null;
   const unit = /^(\d*\.?\d+)([a-z]+)$/.exec(theme.get("--spacing") ?? "");
   const times = Number(keys[0]);
+  if (times === 0) return "0px";
   return unit && Number.isFinite(times) ? `${Number((Number(unit[1]) * times).toFixed(6))}${unit[2]}` : null;
 }

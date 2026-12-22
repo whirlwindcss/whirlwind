@@ -56,6 +56,7 @@ try {
   const plugin = createRequire(import.meta.url)("../dist/postcss.cjs");
   const styled = await postcss([plugin({ base: root })]).process('@import "@whirlwindcss/core";', { from: join(root, "src/app.css") });
   assert.match(styled.css, /\.p-103 \{/);
+  assert.equal(typeof createRequire(import.meta.url)("../dist/turbopack.cjs"), "function");
 
   // The command is JavaScript too, so it needs no Bun.
   save("index.html", '<p class="p-1 fade-in">');

@@ -66,10 +66,75 @@ describe("migrate: what it changes", () => {
       postcss: { plugins: { "@whirlwindcss/core/postcss": {} } },
     });
   });
+  test("the Turbopack loader in the Next.js config", () => {
+    const config = 'export default { turbopack: { rules: { "*.css": { loaders: ["@tailwindcss/turbopack"], as: "*.css" } } } };';
+    const root = project({ "package.json": V4, "next.config.ts": config, "a.css": '@import "tailwindcss";' });
+    expect(after(root)["next.config.ts"]).toBe(config.replace("@tailwindcss/", "@whirlwindcss/core/"));
+    expect(planMigration(root).byHand).toEqual([]);
+  });
   test("the command in package.json scripts", () => {
     const scripts = { css: "npx @tailwindcss/cli -i a.css -o b.css --watch", dev: "vite", lint: "echo tailwindcss" };
     const root = project({ "package.json": JSON.stringify({ devDependencies: { tailwindcss: "4.0.0" }, scripts }) });
-    expect(JSON.parse(after(root)["package.json"]).scripts).toEqual({ ...scripts, css: "npx whirlwind -i a.css -o b.css --watch" });
+    expect(JSON.parse(after(root)["package.json"]).scripts).toEqual({
+      ...scripts,
+      css: "npx @whirlwindcss/core -i a.css -o b.css --watch",
+    });
+  });
+});
+
+describe("migrate: careful with what it changes", () => {
+  const scripts = (written: Record<string, string>) => {
+    const { edits, byHand } = planMigration(
+      project({ "package.json": JSON.stringify({ scripts: written }, null, 2), "a.css": '@import "tailwindcss";' }),
+    );
+    const file = edits.find((one) => one.file === "package.json");
+    return { scripts: file ? JSON.parse(file.after).scripts : written, byHand: byHand.filter((one) => one.file === "package.json") };
+  };
+  test("every way to run the command", () => {
+    const pairs = {
+      "tailwindcss --watch -i a.css -o b.css": "whirlwind --watch -i a.css -o b.css",
+      "npx @tailwindcss/cli@latest --minify -i a.css -o b.css": "npx @whirlwindcss/core --minify -i a.css -o b.css",
+      "pnpm dlx @tailwindcss/cli -i a.css -o b.css": "pnpm dlx @whirlwindcss/core -i a.css -o b.css",
+      "npx --yes tailwindcss -i a.css -o b.css": "npx --yes @whirlwindcss/core -i a.css -o b.css",
+      "pnpm exec tailwindcss -i a.css -o b.css": "pnpm exec whirlwind -i a.css -o b.css",
+      "NODE_ENV=production tailwindcss -i a.css -o b.css && node x.js -q":
+        "NODE_ENV=production whirlwind -i a.css -o b.css && node x.js -q",
+      'concurrently "vite" "tailwindcss -i a.css -o b.css -w"': 'concurrently "vite" "whirlwind -i a.css -o b.css -w"',
+      "node tools/tailwindcss.js -i x": "node tools/tailwindcss.js -i x",
+    };
+    for (const [before, after] of Object.entries(pairs)) expect(scripts({ css: before })).toEqual({ scripts: { css: after }, byHand: [] });
+  });
+  test("a command it cannot change stops the move", () => {
+    const { byHand } = scripts({ dev: "vite", css: "tailwindcss -i a.css -o b.css --map" });
+    expect(byHand).toEqual([{ file: "package.json", line: 4, isBlocking: true, what: expect.stringContaining('the script "css"') }]);
+  });
+  test("nothing else in package.json", () => {
+    const text = JSON.stringify({
+      description: "run tailwindcss -i yourself",
+      scripts: { css: "tailwindcss -i a -o b" },
+      peerDependenciesMeta: { "@tailwindcss/postcss": { optional: true } },
+    });
+    const root = project({ "package.json": text, "a.css": '@import "tailwindcss";' });
+    expect(after(root)["package.json"]).toBe(text.replace('"tailwindcss -i a', '"whirlwind -i a'));
+  });
+  test("a plugin name that is used more than once stays", () => {
+    const config =
+      'import tailwindcss from "@tailwindcss/vite";\nconst css = [tailwindcss];\nexport default { plugins: css.map((one) => one()) };';
+    const root = project({ "package.json": V4, "vite.config.js": config });
+    expect(after(root)["vite.config.js"]).toBe(config.replace("@tailwindcss/vite", "@whirlwindcss/core/vite"));
+  });
+  test("other ways to write the import", () => {
+    for (const written of ['@import url("tailwindcss");', "@import 'tailwindcss'"]) {
+      const root = project({ "package.json": V4, "a.css": `.a{}\n${written}` });
+      expect(after(root)["a.css"]).toBe('.a{}\n@import "@whirlwindcss/core";');
+    }
+  });
+  test("a file that is not UTF-8 stays as it is", () => {
+    const root = project({ "package.json": V4 });
+    writeFileSync(join(root, "a.css"), Buffer.from('@import "tailwindcss"; /* caf\xe9 */', "latin1"));
+    const { edits, byHand } = planMigration(root);
+    expect(edits).toEqual([]);
+    expect(byHand[0]).toMatchObject({ file: "a.css", isBlocking: true, what: expect.stringContaining("UTF-8") });
   });
 });
 
@@ -132,12 +197,28 @@ describe("migrate: what it leaves to you", () => {
     const root = project({ "package.json": V4, "a.css": '@import "tailwindcss";\n.a { @apply nope-1; }' });
     expect(planMigration(root).byHand.at(-1)).toMatchObject({ file: "a.css", what: expect.stringContaining('unknown class "nope-1"') });
   });
+  test("names what it does not change in other files", () => {
+    const root = project({
+      "package.json": V4,
+      "a.css": '@import "tailwindcss";',
+      "vite.base.ts": '\nimport tw from "@tailwindcss/vite";',
+      "x.vue": '<template>\n<p>@import "tailwindcss"</p></template>\n<style>\n@import "tailwindcss";\n</style>',
+      "main.js": 'import "tailwindcss/index.css";\nconst text = "tailwindcss";',
+      "b.scss": '@import "tailwindcss";',
+    });
+    const found = planMigration(root).byHand.map(({ file, line, isBlocking }) => `${file}:${line}${isBlocking ? " blocks" : ""}`);
+    expect(found.sort()).toEqual(["a.css:1", "b.scss:1 blocks", "main.js:1", "vite.base.ts:2", "x.vue:4 blocks"]);
+  });
   test("a Tailwind v3 project is sent to Tailwind's own tool first", () => {
-    for (const files of [
+    const old: Array<Record<string, string>> = [
       { "package.json": '{"devDependencies":{"tailwindcss":"^3.4.1"}}', "a.css": "" },
       { "package.json": "{}", "a.css": "@tailwind base;" },
-    ])
-      expect(() => planMigration(project(files))).toThrow("npx @tailwindcss/upgrade");
+      { "package.json": '{"devDependencies":{"tailwindcss":"^3"}}', "a.scss": "" },
+      { "package.json": "{}", "a.scss": "@tailwind base;" },
+      { "package.json": '{"devDependencies":{"tailwindcss":"catalog:"}}', "tailwind.config.js": "" },
+      { "package.json": V4, "a.css": '@import "tailwindcss";', "old/package.json": '{"devDependencies":{"tailwindcss":"~3.4"}}' },
+    ];
+    for (const files of old) expect(() => planMigration(project(files))).toThrow("npx @tailwindcss/upgrade");
   });
   test("a project without Tailwind", () => {
     expect(() => planMigration(project({ "a.css": ".a{}" }))).toThrow("Nothing here uses Tailwind");
@@ -162,6 +243,24 @@ describe("migrate: writing", () => {
     writePlan(root, plan);
     expect(readFileSync(join(root, "a.css"), "utf8")).toBe('@import "@whirlwindcss/core";');
     expect(() => planMigration(root)).toThrow("already uses Whirlwind");
+  });
+  test("changes nothing when part of it would break, or git could not undo it", () => {
+    const start = (files: Record<string, string>) => {
+      const root = project({ "package.json": V4, "vite.config.js": 'import t from "@tailwindcss/vite";', ...files });
+      git(root, "init");
+      git(root, "add", "-A");
+      git(root, "commit", "-m", "x");
+      return root;
+    };
+    const split = start({ "a.css": '@import "tailwindcss/theme.css" layer(theme);' });
+    expect(() => writePlan(split, planMigration(split))).toThrow("a.css:1");
+    const ignored = start({ ".gitignore": "own", "a.css": '@import "tailwindcss";', "own/b.css": '@import "tailwindcss";' });
+    expect(() => writePlan(ignored, planMigration(ignored))).toThrow("own/b.css");
+    const hidden = start({ "a.css": '@import "tailwindcss";' });
+    git(hidden, "config", "status.showUntrackedFiles", "no");
+    writeFileSync(join(hidden, "new.css"), '@import "tailwindcss";');
+    expect(() => writePlan(hidden, planMigration(hidden))).toThrow("Commit");
+    for (const root of [split, ignored, hidden]) expect(readFileSync(join(root, "vite.config.js"), "utf8")).toContain("@tailwindcss/vite");
   });
   test("shows each change and the commands for this package manager", () => {
     const root = project({ "package.json": V4, "pnpm-lock.yaml": "", "a.css": '@import "tailwindcss";' });

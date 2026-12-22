@@ -55,7 +55,9 @@ function exported(exports: unknown, path: string): string | null {
   const isMap = isRecord(exports) && Object.keys(exports).some((key) => key.startsWith("."));
   if (!isMap) return path === "." ? pick(exports) : null;
   if (path in exports) return pick(exports[path]);
-  for (const [key, target] of Object.entries(exports)) {
+  // The most exact pattern wins, as in Node.
+  const patterns = Object.entries(exports).sort(([a], [z]) => z.indexOf("*") - a.indexOf("*"));
+  for (const [key, target] of patterns) {
     const [before, after] = key.split("*");
     if (after === undefined || !path.startsWith(before) || !path.endsWith(after)) continue;
     return pick(target)?.replaceAll("*", path.slice(before.length, path.length - after.length)) ?? null;
@@ -65,6 +67,7 @@ function exported(exports: unknown, path: string): string | null {
 
 function pick(target: unknown): string | null {
   if (typeof target === "string") return target;
+  if (Array.isArray(target)) return target.map(pick).find((found) => found !== null) ?? null;
   if (!isRecord(target)) return null;
   for (const condition of CONDITIONS) {
     const found = condition in target ? pick(target[condition]) : null;

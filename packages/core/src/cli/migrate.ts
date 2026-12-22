@@ -20,19 +20,36 @@ export function migrate(cwd: string, write: boolean): void {
 }
 
 /** Every changed file can be put back with git, so git has to know how it was. */
-export function writePlan(cwd: string, { edits }: Plan): void {
-  const status = spawnSync("git", ["status", "--porcelain", "--", "."], { cwd, encoding: "utf8" });
-  if (status.error || status.status !== 0) throw new Error("--write needs a git repository, so you can undo it. Nothing was changed.");
-  if (status.stdout.trim()) throw new Error("Commit or stash your changes first, so you can undo this. Nothing was changed.");
+export function writePlan(cwd: string, { edits, byHand }: Plan): void {
+  const first = byHand.find(({ isBlocking }) => isBlocking);
+  if (first) throw new Error(`Nothing was changed, because the project would stop working halfway. Fix this first.\n\n${place(first)}`);
+  const status = git(cwd, "status", "--porcelain", "--untracked-files=all", "--", ".");
+  if (status === null) throw new Error("--write needs a git repository, so you can undo it. Nothing was changed.");
+  if (status.trim()) throw new Error("Commit or stash your changes first, so you can undo this. Nothing was changed.");
+  const tracked = new Set((git(cwd, "ls-files", "-z", "--", ".") ?? "").split("\0"));
+  const unknown = edits.find(({ file }) => !tracked.has(file));
+  if (unknown)
+    throw new Error(
+      `git does not keep ${unknown.file}, so you could not undo a change to it. Commit it, or remove it. Nothing was changed.`,
+    );
   for (const { file, after } of edits) writeFileSync(join(cwd, file), after);
 }
+
+function git(cwd: string, ...args: string[]): string | null {
+  const { error, status, stdout } = spawnSync("git", args, { cwd, encoding: "utf8", maxBuffer: 1 << 28 });
+  return error || status !== 0 ? null : stdout;
+}
+
+const place = ({ file, line, what }: Plan["byHand"][number]) => `  ${file}:${line}\n    ${what}`;
 
 /** The plan in words. */
 export function describePlan({ edits, byHand, unknown, packages, manager }: Plan, isWritten: boolean): string {
   const { add, remove, run } = COMMANDS[manager];
   const out: string[] = [];
   if (edits.length) out.push(isWritten ? "Changed" : "Would change", "", ...edits.flatMap(changes), "");
-  if (byHand.length) out.push("For you to do", "", ...byHand.map(({ file, line, what }) => `  ${file}:${line}\n    ${what}`), "");
+  const isBlocked = byHand.some(({ isBlocking }) => isBlocking);
+  if (byHand.length)
+    out.push(isBlocked ? "For you to do, before --write can change anything" : "For you to do", "", ...byHand.map(place), "");
   if (unknown.length) {
     const shown = unknown.slice(0, MAX_UNKNOWN).map(({ name, count }) => `  ${name}${count > 1 ? `  (${count} times)` : ""}`);
     const more = unknown.length - shown.length;

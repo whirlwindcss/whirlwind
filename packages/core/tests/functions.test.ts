@@ -73,7 +73,7 @@ describe("functions in values, the same as Tailwind", () => {
   });
   test("mistakes in a stylesheet are errors", () => {
     expect(() => compile(`${THEME}.a{color:theme(colors.nope)}`)).toThrow("theme(colors.nope): no such theme value");
-    expect(() => compile(`${THEME}.a{width:--spacing()}`)).toThrow("--spacing(): needs a number, like --spacing(4)");
+    expect(() => compile(`${THEME}.a{width:--spacing()}`)).toThrow("--spacing(): needs one number, like --spacing(4)");
     expect(() => compile(`${THEME}.a{color:--alpha(red)}`)).toThrow("--alpha(red): needs a color and an opacity, like --alpha(red / 50%)");
   });
   test("in a theme", () => {
@@ -171,4 +171,48 @@ describe("CSS from packages", () => {
     const read = project({ "secret.css": ".no{}", "node_modules/e/package.json": pkg({ exports: "./../../secret.css" }) });
     expect(read('@import "e";')).toBe('@import "e";');
   });
+});
+
+describe("functions, the finer points", () => {
+  test("a function in brackets decides what kind of class it is", () =>
+    same("", [
+      "text-[theme(colors.red.500)]",
+      "text-[--theme(--color-red-500)]",
+      "text-[--alpha(red/50%)]",
+      "text-[--spacing(4)]",
+      "stroke-[--alpha(red/50%)]",
+      "decoration-[theme(colors.red.500)]",
+      "w-[theme(spacing.0)]",
+      "w-[theme(spacing.4)]",
+      "[color:--theme(--color-red-500,blue)]",
+    ]));
+  test("a size from the theme is a size, where Tailwind writes a color", () => {
+    expect(compile(`${THEME}\n@whirlwind utilities;`).build(["text-[theme(fontSize.lg)]"])).toContain("font-size: 1.125rem;");
+  });
+  test("an opacity can be a plain number", () =>
+    same("", ["bg-[--alpha(red/.5)]", "bg-[theme(colors.red.500/0.5)]", "bg-[--alpha(red/1)]", "bg-[--alpha(red/100%)]"]));
+  test("a theme value can use one that comes later, but not itself", () => {
+    const build = (theme: string) => compile(`@theme { ${theme} } .a { width: theme(--color-b); }`).build([]);
+    expect(build("--color-b: theme(--color-a); --color-a: --alpha(red / 50%);")).toContain(
+      "width: color-mix(in oklab, red 50%, transparent)",
+    );
+    expect(() => build("--color-b: theme(--color-a); --color-a: theme(--color-b);")).toThrow("refers to itself");
+  });
+  test("a class that holds a call of its own does not hang the build", () => {
+    const { build } = compile(`${THEME}\n@utility x-* { width: --value([*]); }\n@whirlwind utilities;`);
+    expect(build(["x-[--value([*])]"])).toContain("width: --value([*])");
+  });
+});
+
+test("the most exact pattern in a package's exports wins", () => {
+  const root = mkdtempSync(join(tmpdir(), "whirlwind-exports-"));
+  try {
+    mkdirSync(join(root, "node_modules/p/deep"), { recursive: true });
+    const exports = { "./*": "./*.css", "./themes/*": ["./deep/*.css"] };
+    writeFileSync(join(root, "node_modules/p/package.json"), JSON.stringify({ exports }));
+    writeFileSync(join(root, "node_modules/p/deep/dark.css"), ".dark{}");
+    expect(inlineImports('@import "p/themes/dark";', join(root, "app.css"))).toBe(".dark{}");
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
 });

@@ -28,13 +28,13 @@ npm install -D @whirlwindcss/core
 npx @whirlwindcss/core migrate --write
 ```
 
-Commit your work first. The command stops if anything is uncommitted, so you can always go back with git.
+Commit your work first. The command changes nothing if anything is uncommitted, or if git could not undo a change. It also stops when a part it can’t change would leave your project broken, and says which.
 
 It changes four things.
 
 - The `@import "tailwindcss"` line in your stylesheets
 - The [Vite plugin](/docs/vite/)
-- The [PostCSS plugin](/docs/nextjs/), which Next.js uses
+- The [PostCSS plugin or Turbopack loader](/docs/nextjs/), which Next.js uses
 - Tailwind’s command in your `package.json` scripts
 
 Tailwind’s packages stay installed until you remove them, so nothing is lost if you change your mind.
@@ -46,7 +46,7 @@ Projects made with shadcn/ui work as they are. That includes its stylesheet, its
 ## What it leaves to you
 
 - `@plugin` and `@config`, because JavaScript plugins and config files are not loaded. For tailwindcss-animate, use tw-animate-css, which has the same classes.
-- Options such as `prefix()` on the import
+- Options such as `prefix()` on the import, and imports of single parts such as `tailwindcss/theme.css`
 - A class of your own that shares its name with one of Whirlwind’s, such as `press` or `fold`
 
 Read [Compatibility](/docs/compatibility/) for the full list.
