@@ -22,7 +22,7 @@
 
 ## Install
 
-You need [Bun](https://bun.com/docs/installation) 1.3 or later.
+You need [Bun](https://bun.com/docs/installation) 1.3 or later. Using Vite? Follow the [Vite guide](https://whirlwindcss.com/docs/vite/), which works without Bun.
 
 ```sh
 bun add -d @whirlwindcss/core
@@ -138,7 +138,7 @@ Not supported yet
 - `@plugin` and `@config`, so JavaScript plugins and config files are not loaded
 - The `theme()` and `--spacing()` functions
 - Options on `@theme` other than `inline`, and on the import, such as `prefix()`
-- Vite and PostCSS plugins. Use the [command line](https://whirlwindcss.com/docs/cli/) instead.
+- A PostCSS plugin. Use the [Vite plugin](https://whirlwindcss.com/docs/vite/) or the [command line](https://whirlwindcss.com/docs/cli/) instead.
 
 The [compatibility page](https://whirlwindcss.com/docs/compatibility/) says what happens today with each one.
 
@@ -172,7 +172,7 @@ apps/demo           a small demo page
 
 ## Roadmap
 
-- A Vite plugin, and the Tailwind directives and functions still missing
+- The Tailwind directives and functions still missing
 - Ready-made classes such as `btn` and `card`, with motion and themes built in
 - Scroll-driven animations and view transitions
 - An optional JavaScript package for springs you can interrupt and exits for removed elements

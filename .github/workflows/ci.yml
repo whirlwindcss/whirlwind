@@ -15,6 +15,9 @@ jobs:
       - run: bunx tsc --noEmit -p .
       - run: bunx biome check .
       - run: bun test
+      # The JavaScript and types that Node and Vite users get.
+      - run: bun run --cwd packages/core build
+      - run: node packages/core/tests/vite-node.mjs
       # Fails on unknown classes and broken links.
       - run: bun run --cwd apps/site build
 

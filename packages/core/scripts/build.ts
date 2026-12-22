@@ -1,0 +1,36 @@
+import { existsSync } from "node:fs";
+import { readFile, rm, writeFile } from "node:fs/promises";
+import { dirname, join } from "node:path";
+
+/** Compiles the engine and the Vite plugin to JavaScript, because Node cannot run TypeScript from node_modules. */
+const root = join(import.meta.dir, "..");
+const dist = join(root, "dist");
+await rm(dist, { recursive: true, force: true });
+
+const entrypoints = ["index.ts", "vite.ts"].map((file) => join(root, "src", file));
+const built = await Bun.build({ entrypoints, outdir: dist, target: "node", format: "esm", splitting: true });
+if (!built.success) throw new AggregateError(built.logs, "The JavaScript build failed");
+
+const types = Bun.spawnSync(
+  [
+    ...["bunx", "tsc", "--ignoreConfig", ...entrypoints, join(root, "src", "css-text.d.ts")],
+    ...["--declaration", "--emitDeclarationOnly", "--rewriteRelativeImportExtensions", "--rootDir", join(root, "src"), "--outDir", dist],
+    ...["--target", "ES2023", "--module", "Preserve", "--moduleResolution", "bundler", "--strict", "--skipLibCheck", "--types", "bun"],
+  ],
+  { cwd: root, stdout: "inherit", stderr: "inherit" },
+);
+if (types.exitCode !== 0) throw new Error("The type declarations failed");
+
+// TypeScript projects that resolve imports the way Node does need the full file name.
+for (const name of new Bun.Glob("**/*.d.ts").scanSync(dist)) {
+  const file = join(dist, name);
+  const text = await readFile(file, "utf8");
+  const full = text.replace(/((?:from|import\()\s*")(\.{1,2}(?:\/[^"]*)?)(")/g, (match, before: string, path: string, after: string) => {
+    if (path.endsWith(".js")) return match;
+    const target = join(dirname(file), path);
+    if (existsSync(`${target}.d.ts`)) return `${before}${path}.js${after}`;
+    if (existsSync(join(target, "index.d.ts"))) return `${before}${path}/index.js${after}`;
+    throw new Error(`${name}: cannot find the types for ${path}`);
+  });
+  await writeFile(file, full);
+}

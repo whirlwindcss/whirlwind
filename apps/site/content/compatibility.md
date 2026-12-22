@@ -25,7 +25,7 @@ Arbitrary values such as `w-[calc(100%-2rem)]`, modifiers such as `bg-sky-500/50
 | `theme()`, `--spacing()`, `--alpha()`     | Not evaluated. Use `var(--color-sky-500)` and `calc(var(--spacing) * 4)`.               |
 | Options on `@theme`, such as `static`     | Accepted, but treated as a plain `@theme`. `inline` works as in Tailwind.               |
 | Options on the import, such as `prefix()` | Not recognized. Use the import exactly as shown.                                        |
-| Vite and PostCSS plugins                  | Not available. Use the [command line](/docs/cli/).                                      |
+| PostCSS plugin                            | Not available. Use the [Vite plugin](/docs/vite/) or the [command line](/docs/cli/).    |
 
 ## Dark mode
 

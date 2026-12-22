@@ -1,30 +1,31 @@
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { parseCandidate, segment } from "./candidate";
 import { addColorFallbacks } from "./color-fallback";
 import { atRule, type Decl, decl, escapeClass, type Node, print, referencedVars, rule } from "./css";
 import { type Definitions, type Expander, expandDirectives, extractDefinitions, utilityNodes } from "./directives";
 import { expandGroup } from "./group";
 import { mask, replaceRule } from "./mask";
+import preflightCss from "./preflight.css" with { type: "text" };
 import PROPERTY_ORDER from "./property-order";
 import { suggest } from "./suggest";
 import { extractTheme, type Theme } from "./theme";
+import defaultThemeCss from "./theme.css" with { type: "text" };
 import { extractThemes, type Themes } from "./themes/index";
 import { createUtilities, propertyRules, type Utilities } from "./utilities/index";
 import { applyVariants, createVariants, type Target, type Variants } from "./variants";
 import { compare } from "./vendor/compare";
 
-const here = import.meta.dir;
-/** Reads a bundled stylesheet. Its `--theme(--x, fallback)` calls mean `var(--x, fallback)`, which is what browsers understand. */
-const read = (file: string) => readFileSync(join(here, file), "utf8").replaceAll("--theme(", "var(");
+/** The bundled stylesheets' `--theme(--x, fallback)` calls mean `var(--x, fallback)`, which is what browsers understand. */
+const plain = (css: string) => css.replaceAll("\r\n", "\n").replaceAll("--theme(", "var(");
+const THEME_CSS = plain(defaultThemeCss);
+const PREFLIGHT_CSS = plain(preflightCss);
 const ORDER = new Map(PROPERTY_ORDER.map((property, index) => [property, index]));
 
 const UTILITIES_MARKER = /@(?:whirlwind|tailwind)\s+utilities\s*;/;
 /** An @import with its quoted or url() target, which may hold semicolons. */
 const IMPORT = /@import\s+(?:url\((?:"[^"]*"|'[^']*'|[^)]*)\)|"[^"]*"|'[^']*')[^;]*;/g;
 const LAYER_STATEMENT = /@layer\s+[^{};]+;/g;
-const FRAMEWORK_IMPORT = /@import\s+["']@whirlwindcss\/core["']\s*;/;
-const THEME_IMPORT = /@import\s+["']@whirlwindcss\/core\/theme(\.css)?["']\s*;/;
+export const FRAMEWORK_IMPORT = /@import\s+["']@whirlwindcss\/core["']\s*;/;
+export const THEME_IMPORT = /@import\s+["']@whirlwindcss\/core\/theme(\.css)?["']\s*;/;
 
 export type Compiler = {
   /** CSS for exactly these classes, plus whatever the stylesheet already held. */
@@ -58,10 +59,10 @@ export function compile(input: string): Compiler {
   let css = input;
   let preflight = "";
   if (usesFramework) {
-    css = replaceRule(css, FRAMEWORK_IMPORT, `${read("theme.css")}\n@whirlwind utilities;`);
-    preflight = read("preflight.css");
+    css = replaceRule(css, FRAMEWORK_IMPORT, `${THEME_CSS}\n@whirlwind utilities;`);
+    preflight = PREFLIGHT_CSS;
   }
-  css = replaceRule(css, THEME_IMPORT, read("theme.css"));
+  css = replaceRule(css, THEME_IMPORT, THEME_CSS);
 
   const named = extractThemes(css);
   const { theme, rest } = extractTheme(named.rest);

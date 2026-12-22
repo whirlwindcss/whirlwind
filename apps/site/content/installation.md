@@ -1,6 +1,6 @@
 # Installation
 
-Three steps from an empty folder to a page that moves. You need Bun 1.3 or later.
+Three steps from an empty folder to a page that moves. You need Bun 1.3 or later. Using Vite? Follow the [Vite guide](/docs/vite/) instead.
 
 ## 1. Install the package
 
