@@ -26,7 +26,10 @@ export const icon = (name: IconName, size = "size-4") =>
   `<svg viewBox="0 0 24 24" aria-hidden="true" class="${size} shrink-0" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">${ICONS[name]}</svg>`;
 
 /** An arrow that leans the way its link goes. The link needs `group`. */
-export const movingArrow = icon("arrow", "size-4 transition-[translate] duration-150 ease-out motion-safe:group-hover:translate-x-1");
+export const movingArrow = icon(
+  "arrow",
+  "size-4 will-change-[translate] transition-[translate] duration-150 ease-out motion-safe:group-hover:translate-x-1",
+);
 
 const BAR = "h-0.5 rounded-full bg-current transition-[translate,rotate] duration-200 ease-in-out-cubic motion-reduce:transition-none";
 

@@ -1,7 +1,8 @@
 import { type Compiler, compile } from "../../../../packages/core/src/compile";
 import { extractCandidates } from "../../../../packages/core/src/extract";
-import { definedClasses, lint } from "../../../../packages/core/src/lint/index";
+import { definedClasses, lint, type Problem } from "../../../../packages/core/src/lint/index";
 import { EXAMPLES } from "../play-examples";
+import { createEditor } from "./editor";
 import { pack, unpack, type Work } from "./play-link";
 
 const SETUP = '@import "@whirlwindcss/core";\n@import "@whirlwindcss/core/components";\n@themes all;\n';
@@ -16,9 +17,15 @@ function need<T extends Element>(selector: string): T {
   return found;
 }
 
-const html = need<HTMLTextAreaElement>("[data-html]");
-const css = need<HTMLTextAreaElement>("[data-css]");
-const out = need<HTMLElement>("[data-out]");
+let timer: ReturnType<typeof setTimeout> | undefined;
+const typed = () => {
+  clearTimeout(timer);
+  timer = setTimeout(() => update(), TYPING_MS);
+};
+const html = createEditor(need("[data-html]"), { label: "HTML", language: "html", onChange: typed });
+const css = createEditor(need("[data-css]"), { label: "CSS", language: "css", onChange: typed });
+const out = createEditor(need("[data-out]"), { label: "The CSS Whirlwind wrote", language: "css", isReadOnly: true });
+const copy = need<HTMLButtonElement>("[data-copy-code] button");
 const notes = need<HTMLElement>("[data-notes]");
 const frame = need<HTMLIFrameElement>("[data-preview]");
 const theme = need<HTMLSelectElement>("[data-preview-theme]");
@@ -48,9 +55,9 @@ function show(styles: string, isFresh: boolean): void {
   page.documentElement.lang = "en";
   page.documentElement.dataset.theme = theme.value;
   page.body.className = PAGE;
-  if (isFresh || page.body.dataset.source !== html.value) {
-    page.body.innerHTML = html.value;
-    page.body.dataset.source = html.value;
+  if (isFresh || page.body.dataset.source !== html.read()) {
+    page.body.innerHTML = html.read();
+    page.body.dataset.source = html.read();
   }
 }
 
@@ -62,20 +69,23 @@ function stayHere(event: Event): void {
 
 function update(isFresh = false): void {
   const messages: string[] = [];
-  if (compiledFrom !== css.value) {
+  if (compiledFrom !== css.read()) {
     try {
-      compiler = compile(SETUP + css.value);
-      compiledFrom = css.value;
+      compiler = compile(SETUP + css.read());
+      compiledFrom = css.read();
     } catch (error) {
       messages.push(error instanceof Error ? error.message : String(error));
     }
   }
   if (compiler) {
-    const written = compiler.build([...extractCandidates(html.value), ...PAGE.split(" ")]);
-    out.textContent = utilitiesOf(compiler.build(extractCandidates(html.value))) || "Nothing yet. Add a class to the HTML.";
+    const written = compiler.build([...extractCandidates(html.read()), ...PAGE.split(" ")]);
+    out.write(utilitiesOf(compiler.build(extractCandidates(html.read()))) || "/* Nothing yet. Add a class to the HTML. */");
     show(written, isFresh);
   }
-  if (compiler && messages.length === 0) messages.push(...advice(compiler));
+  const problems = compiler && messages.length === 0 ? advice(compiler) : [];
+  html.mark(problems);
+  messages.push(...problems.map(({ line, message }) => `Line ${line}. ${message}`));
+  prepareCopy();
   notes.replaceChildren(
     ...messages.map((message) => {
       const line = document.createElement("p");
@@ -86,14 +96,21 @@ function update(isFresh = false): void {
 }
 
 /** What `whirlwind check` would say about the HTML. */
-function advice(current: Compiler): string[] {
-  const own = definedClasses(css.value);
-  return lint(html.value, current, (name) => own.has(name)).map(({ line, message }) => `Line ${line}. ${message}`);
+function advice(current: Compiler): Problem[] {
+  const own = definedClasses(css.read());
+  return lint(html.read(), current, (name) => own.has(name));
+}
+
+/** The copy button, from site.js, copies whatever tab is open. */
+function prepareCopy(): void {
+  const open = [html, css, out].find((_, index) => !document.querySelectorAll<HTMLElement>('[role="tabpanel"]')[index].hidden);
+  copy.dataset.copy = open?.read() || " ";
 }
 
 function load(work: Work): void {
-  html.value = work.html;
-  css.value = work.css;
+  html.write(work.html.trimEnd());
+  css.write(work.css);
+  clearTimeout(timer);
   if ([...theme.options].some((option) => option.value === work.theme)) theme.value = work.theme;
   update(true);
 }
@@ -107,6 +124,7 @@ function startTabs(): void {
       other.tabIndex = isPicked ? 0 : -1;
       need<HTMLElement>(`#${other.getAttribute("aria-controls")}`).hidden = !isPicked;
     }
+    prepareCopy();
   };
   for (const [index, tab] of tabs.entries()) {
     tab.addEventListener("click", () => pick(tab));
@@ -127,7 +145,7 @@ function startShare(): void {
   share.addEventListener("click", async () => {
     clearTimeout(timer);
     try {
-      const link = pack({ html: html.value, css: css.value, theme: theme.value }).then((hash) => {
+      const link = pack({ html: html.read(), css: css.read(), theme: theme.value }).then((hash) => {
         history.replaceState(null, "", `#${hash}`);
         return new Blob([location.href], { type: "text/plain" });
       });
@@ -151,13 +169,6 @@ async function start(): Promise<void> {
   load(shared ?? first);
   if (location.hash.length > 1 && !shared) notes.textContent = "That link is damaged, so here is an example.";
 
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  for (const field of [html, css]) {
-    field.addEventListener("input", () => {
-      clearTimeout(timer);
-      timer = setTimeout(() => update(), TYPING_MS);
-    });
-  }
   theme.addEventListener("change", () => update());
   example.addEventListener("change", () => load({ ...EXAMPLES[Number(example.value)], theme: theme.value }));
   need("[data-rerun]").addEventListener("click", () => update(true));

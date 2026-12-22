@@ -1,21 +1,21 @@
 import { Marked } from "marked";
 import { createHighlighter } from "shiki";
+import { CODE } from "./code-colors";
 import { componentSource } from "./component-source";
 import { codePanel, demoBoard, esc } from "./ui";
 
 const token = (foreground: string, ...scope: string[]) => ({ scope, settings: { foreground } });
-/** Pink tags, sky strings, white for the rest. Code windows are dark in every theme. */
 const EDITOR_THEME = {
   name: "whirlwind",
   type: "dark" as const,
-  colors: { "editor.background": "#1b1e2b", "editor.foreground": "#e5e9f0" },
+  colors: { "editor.background": "#1b1e2b", "editor.foreground": CODE.plain },
   settings: [
-    token("#8f9bb0", "comment", "punctuation", "punctuation.definition.tag"),
-    token("#ff7ab8", "entity.name.tag", "keyword", "storage", "entity.name.function.shell", "entity.name.command"),
-    token("#7dd3fc", "string", "punctuation.definition.string", "constant.other", "string.unquoted"),
-    token("#7dd3fc", "entity.other.attribute-name.class", "constant.numeric", "keyword.other.unit"),
-    token("#86efcb", "support.type.property-name", "variable.css", "variable.argument.css"),
-    token("#e5e9f0", "entity.other.attribute-name.html", "variable", "support.function", "entity.name.function"),
+    token(CODE.quiet, "comment", "punctuation", "punctuation.definition.tag"),
+    token(CODE.tag, "entity.name.tag", "keyword", "storage", "entity.name.function.shell", "entity.name.command"),
+    token(CODE.text, "string", "punctuation.definition.string", "constant.other", "string.unquoted"),
+    token(CODE.text, "entity.other.attribute-name.class", "constant.numeric", "keyword.other.unit"),
+    token(CODE.property, "support.type.property-name", "variable.css", "variable.argument.css"),
+    token(CODE.plain, "entity.other.attribute-name.html", "variable", "support.function", "entity.name.function"),
   ],
 };
 const LABELS: Record<string, string> = { html: "HTML", css: "CSS", sh: "Terminal", js: "JavaScript" };
