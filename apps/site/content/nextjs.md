@@ -31,6 +31,27 @@ Add these lines to the top of `app/globals.css`. The second one turns on a light
 
 Run `npm run dev` and use any class. It works with Turbopack and with webpack.
 
+## With the Turbopack loader
+
+If your `next.config.ts` already loads Tailwind with `@tailwindcss/turbopack`, swap that line instead. You don’t need PostCSS then.
+
+```ts
+import type { NextConfig } from "next";
+
+const nextConfig: NextConfig = {
+  turbopack: {
+    rules: {
+      "*.css": {
+        loaders: ["@whirlwindcss/core/turbopack"],
+        as: "*.css",
+      },
+    },
+  },
+};
+
+export default nextConfig;
+```
+
 ## Where classes are found
 
 The plugin reads the files in the folder you run the command in. For a sibling package in a monorepo, add [`@source`](/docs/sources/). If you run the command from somewhere else, name your project’s folder.

@@ -54,6 +54,10 @@
       "types": "./dist/postcss.d.ts",
       "default": "./dist/postcss.cjs"
     },
+    "./turbopack": {
+      "types": "./dist/turbopack.d.ts",
+      "default": "./dist/turbopack.cjs"
+    },
     "./theme.css": "./src/theme.css",
     "./components.css": "./src/components.css",
     "./preflight.css": "./src/preflight.css"

@@ -36,6 +36,14 @@ describe("PostCSS plugin", () => {
     expect(files).toEqual([join(root, "app/theme.css"), join(root, "app/page.tsx")]);
     expect(messages.filter(({ type }) => type === "dir-dependency").map(({ dir }) => dir)).toEqual([root]);
   });
+  test("also watches a folder named with a pattern", async () => {
+    const { root, run } = project({ "app/page.tsx": "" });
+    mkdirSync(join(root, "node_modules/x"), { recursive: true });
+    writeFileSync(join(root, "node_modules/x/a.html"), '<p class="p-9">');
+    const { css, messages } = await run('@import "@whirlwindcss/core" source(none); @source "../node_modules/x/*.html";');
+    expect(css).toContain(".p-9 {");
+    expect(messages.filter(({ type }) => type === "dir-dependency")).toMatchObject([{ dir: join(root, "node_modules/x"), glob: "*" }]);
+  });
   test("leaves other stylesheets as they are", async () => {
     const { run } = project({ "app/page.tsx": "p-7" });
     const css = '.a { color: red }\n@import "./b.css";';

@@ -1,4 +1,4 @@
-import { callFunctions } from "./functions";
+import { callFunctions, FunctionError } from "./functions";
 import { mask } from "./mask";
 
 /**
@@ -11,6 +11,10 @@ export class Theme {
 
   /** Tokens from `@theme inline`: classes use the value itself, so it is worked out on the element, not on :root. */
   private readonly inline = new Set<string>();
+
+  /** Values whose functions are not worked out yet, and those being worked out now. */
+  private readonly waiting = new Set<string>();
+  private readonly busy = new Set<string>();
 
   set(name: string, value: string, inline = false): void {
     this.values.set(name, value);
@@ -25,12 +29,23 @@ export class Theme {
 
   /** Works out `--spacing()` and the like in the theme's own values, once all of them are known. */
   callFunctions(): void {
-    for (const [name, value] of this.values) this.values.set(name, callFunctions(value, this));
+    for (const name of this.values.keys()) this.waiting.add(name);
+    for (const name of this.values.keys()) this.get(name);
     for (const [name, frames] of this.keyframes) this.keyframes.set(name, callFunctions(frames, this));
   }
 
   get(name: string): string | undefined {
+    if (this.waiting.has(name)) this.workOut(name);
     return this.values.get(name);
+  }
+
+  /** One value can use another that comes after it. */
+  private workOut(name: string): void {
+    if (this.busy.has(name)) throw new FunctionError(`${name}: its value refers to itself`);
+    this.busy.add(name);
+    this.values.set(name, callFunctions(this.values.get(name) ?? "", this));
+    this.busy.delete(name);
+    this.waiting.delete(name);
   }
 
   /**

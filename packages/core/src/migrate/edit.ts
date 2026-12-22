@@ -1,11 +1,16 @@
 import { mask } from "../mask";
 
 /** Something a person has to change, and where. */
-export type ByHand = { line: number; what: string };
+export type ByHand = {
+  line: number;
+  what: string;
+  /** Changing the rest without this would break the project. */
+  isBlocking?: true;
+};
 export type FileEdit = { after: string; byHand: ByHand[] };
 
 /** Another import than the plain one, such as `tailwindcss/theme.css`. */
-const TAILWIND_IMPORT = /@import\s+(["'])tailwindcss(\/[^"']*)?\1\s*([^;{}]*);/g;
+const TAILWIND_IMPORT = /@import\s+(?:url\(\s*)?(["'])tailwindcss(\/[^"']*)?\1\s*\)?\s*([^;{}]*?)\s*(?:;|$)/g;
 const PLAIN = /^\/index(?:\.css)?$/;
 const ONLY_SOURCE = /^source\([\s\S]*\)$/;
 /** Rules that Whirlwind does not read, with what to do about each. */
@@ -22,7 +27,7 @@ const UNSUPPORTED: Array<[rule: RegExp, what: (written: string) => string]> = [
   [/@theme\s+(?:[a-z()-]+\s+)*(?:static|reference|prefix\([^)]*\))[^{]*/g, () => "Only the inline option of @theme works."],
 ];
 
-const lineOf = (text: string, index: number) => text.slice(0, index).split("\n").length;
+export const lineOf = (text: string, index: number) => text.slice(0, index).split("\n").length;
 
 /** Points a stylesheet at Whirlwind, and lists what in it has no counterpart. */
 export function editStyles(css: string): FileEdit {
@@ -36,12 +41,13 @@ export function editStyles(css: string): FileEdit {
     if (path && !PLAIN.test(path)) {
       byHand.push({
         line,
+        isBlocking: true,
         what: 'Whirlwind has one import for all of Tailwind’s parts. Use @import "@whirlwindcss/core"; in place of them.',
       });
       continue;
     }
     if (options.trim() && !ONLY_SOURCE.test(options.trim())) {
-      byHand.push({ line, what: `The option ${options.trim()} has no counterpart.` });
+      byHand.push({ line, isBlocking: true, what: `The option ${options.trim()} has no counterpart.` });
       continue;
     }
     after += `${css.slice(index, match.index)}@import "@whirlwindcss/core"${options.trim() ? ` ${options.trim()}` : ""};`;
@@ -55,20 +61,4 @@ export function unsupported(css: string): ByHand[] {
   return UNSUPPORTED.flatMap(([rule, what]) =>
     [...real.matchAll(rule)].map((match) => ({ line: lineOf(css, match.index), what: what(match[0]) })),
   );
-}
-
-/** Swaps the Vite and PostCSS plugins in a config file. */
-export function editConfig(source: string): string {
-  const name = /import\s+(\w+)\s+from\s+(["'])@tailwindcss\/vite\2/.exec(source)?.[1];
-  const swapped = source.replace(/(["'])@tailwindcss\/(vite|postcss)\1/g, "$1@whirlwindcss/core/$2$1");
-  // `tailwindcss()` would be a lie from here on. Any other name is the author's own.
-  if (!name || !/^tailwind(?:css)?$/i.test(name) || /\bwhirlwind\b(?!css)/.test(source)) return swapped;
-  return swapped
-    .replace(new RegExp(`(import\\s+)${name}(\\s+from)`), "$1whirlwind$2")
-    .replace(new RegExp(`(?<![\\w$."'/])${name}\\(`, "g"), "whirlwind(");
-}
-
-/** Swaps the command in package.json scripts. The words around it are the same. */
-export function editScripts(text: string): string {
-  return text.replace(/(["\s])(?:@tailwindcss\/cli(?:@[\w.^~-]+)?|tailwindcss)(?=\s+(?:-i|-o|--input|--output)\b)/g, "$1whirlwind");
 }

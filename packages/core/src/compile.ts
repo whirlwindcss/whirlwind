@@ -396,8 +396,14 @@ function built(candidate: Candidate, theme: Theme, utilities: Utilities): Node[]
       if (node.kind === "decl") return { ...node, value: callFunctions(node.value, theme) };
       return node.kind === "raw" ? node : { ...node, nodes: call(node.nodes) };
     });
-  const nodes = utilities.build(candidate);
+  const nodes = utilities.build(withValue(candidate, theme));
   return nodes && call(nodes);
+}
+
+/** A value in brackets with its functions worked out, since `text-[...]` can be a size or a color. */
+function withValue(candidate: Candidate, theme: Theme): Candidate {
+  if (candidate.kind !== "functional" || candidate.value?.kind !== "arbitrary") return candidate;
+  return { ...candidate, value: { ...candidate.value, value: callFunctions(candidate.value.value, theme) } };
 }
 
 /** Puts a utility's nodes under one variant target: its selectors, then its at-rule wrappers. */

@@ -56,13 +56,15 @@ function fill(
   theme: Theme,
   tally: Tally,
 ): { node: Decl; isRatio: boolean; usesValue: boolean } | null {
-  let text = node.value;
+  let text = "";
+  let rest = node.value;
   let isRatio = false;
   let usesValue = false;
-  for (let match = CALL.exec(text); match; match = CALL.exec(text)) {
+  // What is filled in is never read again. A class can hold anything, even another call.
+  for (let match = CALL.exec(rest); match; match = CALL.exec(rest)) {
     const isValue = match[1] === "value";
     const from = match.index + match[0].length;
-    const args = text.slice(from, closing(text, from));
+    const args = rest.slice(from, closing(rest, from));
     if (isValue) tally.value = usesValue = true;
     else tally.modifier = true;
     const found = resolve(isValue ? value : modifier, segment(args, ","), theme);
@@ -70,9 +72,10 @@ function fill(
     if (isValue) tally.valueFound = true;
     else tally.modifierFound = true;
     if (found.isRatio) tally.isRatio = isRatio = true;
-    text = text.slice(0, match.index) + found.text + text.slice(from + args.length + 1);
+    text += rest.slice(0, match.index) + found.text;
+    rest = rest.slice(from + args.length + 1);
   }
-  return { node: { ...node, value: text }, isRatio, usesValue };
+  return { node: { ...node, value: text + rest }, isRatio, usesValue };
 }
 
 function resolve(value: Value | Modifier | null, options: string[], theme: Theme): Found | null {

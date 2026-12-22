@@ -6,7 +6,9 @@ import { definedClasses, lint } from "../lint/index";
 import { mask } from "../mask";
 import { isSource, listFiles } from "../scan";
 import { sourceFiles } from "../source-files";
-import { type ByHand, editConfig, editScripts, editStyles, unsupported } from "./edit";
+import { editConfig, editManifest } from "./config";
+import { type ByHand, editStyles } from "./edit";
+import { leftovers } from "./leftovers";
 
 export type Edit = { file: string; before: string; after: string };
 export type Plan = {
@@ -22,9 +24,8 @@ export type Plan = {
 
 const STYLES = /\.(?:css|pcss)$/;
 const CONFIG =
-  /(?:^|\/)(?:(?:vite|astro|nuxt|svelte|electron\.vite|postcss)\.config\.[cm]?[jt]s|\.postcssrc(?:\.\w+)?|postcss\.config\.json)$/;
+  /(?:^|\/)(?:(?:vite|astro|nuxt|svelte|next|electron\.vite|postcss)\.config\.[cm]?[jt]s|\.postcssrc(?:\.\w+)?|postcss\.config\.json)$/;
 const MANIFEST = /(?:^|\/)package\.json$/;
-const OLD_VERSION = "This project uses Tailwind v3. Run npx @tailwindcss/upgrade first, which is Tailwind’s own tool, then run this again.";
 const NO_BUILD =
   "Nothing here seems to run Tailwind. Set up the Vite plugin, the PostCSS plugin or the command. See https://whirlwindcss.com/docs/installation/";
 const LOCKS: Array<[file: string, manager: Plan["manager"]]> = [
@@ -35,51 +36,64 @@ const LOCKS: Array<[file: string, manager: Plan["manager"]]> = [
   ["package-lock.json", "npm"],
 ];
 const PROSE = /\.(?:md|mdx)$/;
+const SASS = /\.(?:scss|sass|less|styl)$/;
+const SOURCE = /\.(?:[cm]?[jt]sx?|vue|svelte|astro)$/;
+const NOT_TEXT = {
+  line: 1,
+  isBlocking: true,
+  what: "This file is not saved as UTF-8, so changing it would damage it. Save it as UTF-8 first.",
+} as const;
+
+type Read = { file: string; before: string; isText: boolean };
 
 /** Works out every change, without making any. */
 export function planMigration(cwd: string): Plan {
-  const hidden = readdirSync(cwd).filter((name) => name.startsWith(".postcssrc"));
-  const read = (file: string) => ({ file, before: readFileSync(join(cwd, file), "utf8") });
-  const files = [...listFiles(cwd), ...hidden];
+  const read = (file: string): Read => {
+    const bytes = readFileSync(join(cwd, file));
+    const before = bytes.toString("utf8");
+    return { file, before, isText: Buffer.from(before, "utf8").equals(bytes) };
+  };
+  const files = [...listFiles(cwd), ...readdirSync(cwd).filter((name) => name.startsWith(".postcssrc"))];
   const manifests = files.filter((file) => MANIFEST.test(file)).map((file) => ({ ...read(file), json: parseManifest(cwd, file) }));
   const styles = files.filter((file) => STYLES.test(file)).map(read);
-  const dependencies = manifests.flatMap(({ json }) => Object.entries({ ...json.dependencies, ...json.devDependencies }));
-  if (isOld(dependencies, styles)) throw new Error(OLD_VERSION);
+  const sass = files.filter((file) => SASS.test(file)).map(read);
+  refuseOld(manifests, [...styles, ...sass], files);
 
-  const byHand: Plan["byHand"] = [];
-  const edited = [
-    ...styles.map(({ file, before }) => {
-      const { after, byHand: found } = editStyles(before);
-      byHand.push(...found.map((one) => ({ ...one, file })));
-      return { file, before, after };
-    }),
+  const results = [
+    ...styles.map((one) => ({ ...one, ...editStyles(one.before) })),
     ...files
       .filter((file) => CONFIG.test(file))
       .map(read)
-      .map((one) => ({ ...one, after: editConfig(one.before) })),
-    ...manifests.map(({ file, before }) => ({ file, before, after: editManifest(before) })),
+      .map((one) => ({ ...one, after: editConfig(one.before), byHand: [] })),
+    ...manifests.map(({ json, ...one }) => ({ ...one, ...editManifest(one.before, json) })),
+  ].map((one) => (one.isText || one.before === one.after ? one : { ...one, after: one.before, byHand: [...one.byHand, NOT_TEXT] }));
+  const edits = results.filter(({ before, after }) => before !== after).map(({ file, before, after }) => ({ file, before, after }));
+  const sources = files.filter((file) => SOURCE.test(file) && !CONFIG.test(file));
+  const byHand = [
+    ...results.flatMap(({ file, byHand }) => byHand.map((one) => ({ ...one, file }))),
+    ...[...sources.map(read), ...sass].flatMap(({ file, before }) => leftovers(before, SASS.test(file)).map((one) => ({ ...one, file }))),
   ];
-  const edits = edited.filter(({ before, after }) => before !== after);
-  const packages = [...new Set(dependencies.map(([name]) => name))].filter((name) => /^@tailwindcss\/(?:vite|postcss|cli)$/.test(name));
   if (edits.length === 0 && byHand.length === 0) {
     throw new Error(
       styles.some(({ before }) => importsWhirlwind(before))
         ? "This project already uses Whirlwind. Run npx @whirlwindcss/core check to look at its classes."
-        : `Nothing here uses Tailwind v4. Run this in the folder of your project, where package.json is.`,
+        : "Nothing here uses Tailwind v4. Run this in the folder of your project, where package.json is.",
     );
   }
-  for (const file of files.filter((name) => isSource(name) && !PROSE.test(name))) {
-    const { before } = read(file);
-    if (before.includes("@reference")) byHand.push(...unsupported(styleText(before)).map((one) => ({ ...one, file })));
-  }
-  const entry = edited.find(({ file, after }) => STYLES.test(file) && importsWhirlwind(after));
-  const isBuilt = edited.some(({ file, after }) => !STYLES.test(file) && /@whirlwindcss\/core\/|\bwhirlwind\s+-/.test(after));
+  const entry = results.find(({ file, after }) => STYLES.test(file) && importsWhirlwind(after));
+  const isBuilt = results.some(
+    ({ file, after }) => !STYLES.test(file) && /@whirlwindcss\/core\/|(?:\bwhirlwind|@whirlwindcss\/core)\s+-/.test(after),
+  );
   if (entry && !isBuilt) byHand.push({ file: entry.file, line: 1, what: NO_BUILD });
-  const tried = tryOut(cwd, edited);
+  const tried = tryOut(cwd, results);
+  const names = manifests.flatMap(({ json }) => versions(json)).map(([name]) => name);
+  const packages = [...new Set(names)].filter((name) => /^@tailwindcss\/(?:vite|postcss|cli|turbopack)$/.test(name));
   return { edits, byHand: [...byHand, ...tried.byHand], unknown: tried.unknown, packages, manager: managerOf(cwd) };
 }
 
-type Manifest = { dependencies?: Record<string, string>; devDependencies?: Record<string, string> };
+type Manifest = { dependencies?: Record<string, unknown>; devDependencies?: Record<string, unknown>; scripts?: unknown };
+
+const versions = ({ dependencies, devDependencies }: Manifest) => Object.entries({ ...dependencies, ...devDependencies });
 
 function parseManifest(cwd: string, file: string): Manifest {
   try {
@@ -89,30 +103,18 @@ function parseManifest(cwd: string, file: string): Manifest {
   }
 }
 
-/** Only the parts that run something. The packages stay until the project is known to work. */
-function editManifest(text: string): string {
-  const scripts = editScripts(text);
-  // As a key with an object after it, this is PostCSS set up in package.json, not a version.
-  return scripts.replace(/"@tailwindcss\/postcss"(?=\s*:\s*\{)/g, '"@whirlwindcss/core/postcss"');
-}
-
-function isOld(dependencies: Array<[string, unknown]>, styles: Array<{ before: string }>): boolean {
-  const version = dependencies.find(([name]) => name === "tailwindcss")?.[1];
-  if (typeof version === "string" && /^\D*[0-3]\./.test(version)) return true;
-  return styles.some(({ before }) => /@tailwind\s+(?:base|components)\b/.test(mask(before)));
-}
-
-/** Everything outside <style> blocks blanked out, so line numbers stay right. */
-function styleText(source: string): string {
-  let out = "";
-  let index = 0;
-  const blank = (text: string) => text.replace(/[^\n]/g, " ");
-  for (const match of source.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)) {
-    const start = match.index + match[0].indexOf(">") + 1;
-    out += blank(source.slice(index, start)) + match[1];
-    index = start + match[1].length;
-  }
-  return out + blank(source.slice(index));
+/** Stops at Tailwind v3, in any part of a monorepo. Its class names and config need Tailwind's own tool. */
+function refuseOld(manifests: Array<{ file: string; json: Manifest }>, styles: Read[], files: string[]): void {
+  const listed = manifests.find(({ json }) =>
+    versions(json).some(([name, version]) => name === "tailwindcss" && /^\D*[0-3](?:\D|$)/.test(String(version))),
+  );
+  const written = styles.find(({ before }) => /@tailwind\s+(?:base|components)\b/.test(mask(before)));
+  const isNew = styles.some(({ before }) => /@import\s+(?:url\()?["']tailwindcss/.test(before) || importsWhirlwind(before));
+  // A version such as "catalog:" says nothing, but only v3 needs this file.
+  const config = isNew ? undefined : files.find((file) => /(?:^|\/)tailwind\.config\.[cm]?[jt]s$/.test(file));
+  const found = listed?.file ?? written?.file ?? config;
+  if (found)
+    throw new Error(`${found} uses Tailwind v3. Run npx @tailwindcss/upgrade first, which is Tailwind’s own tool, then run this again.`);
 }
 
 /** Compiles the changed stylesheets, to find what would go wrong before anything is written. */
