@@ -21,6 +21,14 @@ const built = await Bun.build({
 });
 if (!built.success) throw new AggregateError(built.logs, "The JavaScript build failed");
 
+// Next.js and others load PostCSS plugins with require(), and expect the plugin itself.
+const plugin = await Bun.build({ entrypoints: [join(root, "src/postcss.ts")], target: "node", format: "cjs" });
+if (!plugin.success) throw new AggregateError(plugin.logs, "The PostCSS plugin build failed");
+await writeFile(
+  join(dist, "postcss.cjs"),
+  `${await plugin.outputs[0].text()}\nmodule.exports = module.exports.default;\nmodule.exports.default = module.exports;\n`,
+);
+
 // The guides travel with the package, so AI tools and the MCP server read the ones for this version.
 const docs = join(root, "docs");
 const guides = join(root, "../../apps/site/content");
@@ -34,7 +42,7 @@ for (const file of await readdir(guides)) {
 
 const types = Bun.spawnSync(
   [
-    ...["bunx", "tsc", "--ignoreConfig", ...entrypoints, join(root, "src", "css-text.d.ts")],
+    ...["bunx", "tsc", "--ignoreConfig", ...entrypoints, join(root, "src/postcss.ts"), join(root, "src", "css-text.d.ts")],
     ...["--declaration", "--emitDeclarationOnly", "--rewriteRelativeImportExtensions", "--rootDir", join(root, "src"), "--outDir", dist],
     ...["--target", "ES2023", "--module", "Preserve", "--moduleResolution", "bundler", "--strict", "--skipLibCheck", "--types", "bun"],
   ],

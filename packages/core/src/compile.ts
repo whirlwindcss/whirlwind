@@ -1,8 +1,9 @@
-import { parseCandidate, segment } from "./candidate";
+import { type Candidate, parseCandidate, segment } from "./candidate";
 import { addColorFallbacks } from "./color-fallback";
 import componentsCss from "./components.css" with { type: "text" };
 import { atRule, type Decl, decl, escapeClass, type Node, print, referencedVars, rule } from "./css";
 import { type Definitions, type Expander, expandDirectives, extractDefinitions, utilityNodes } from "./directives";
+import { callFunctions, FunctionError } from "./functions";
 import { expandGroup } from "./group";
 import { mask, replaceRule } from "./mask";
 import preflightCss from "./preflight.css" with { type: "text" };
@@ -13,6 +14,7 @@ import { extractTheme, stripComments, type Theme } from "./theme";
 import defaultThemeCss from "./theme.css" with { type: "text" };
 import { extractThemes, type Themes } from "./themes/index";
 import { createUtilities, propertyRules, type Utilities } from "./utilities/index";
+import { utilityFor } from "./utility-values";
 import { applyVariants, createVariants, type Target, type Variants } from "./variants";
 import { compare } from "./vendor/compare";
 
@@ -30,6 +32,12 @@ const LAYER_STATEMENT = /@layer\s+[^{};]+;/g;
 export const FRAMEWORK_IMPORT = /@import\s+["']@whirlwindcss\/core["'](?:\s+source\((?:"[^"]*"|'[^']*'|[^"')])*\))?\s*;/;
 const COMPONENTS_IMPORT = /@import\s+["']@whirlwindcss\/core\/components(?:\.css)?["']\s*;/g;
 export const THEME_IMPORT = /@import\s+["']@whirlwindcss\/core\/theme(\.css)?["']\s*;/;
+
+/** Whether a stylesheet is the one that brings Whirlwind in. */
+export function importsWhirlwind(css: string): boolean {
+  const real = mask(css, { keepStrings: true });
+  return FRAMEWORK_IMPORT.test(real) || THEME_IMPORT.test(real);
+}
 
 export type Compiler = {
   /** CSS for exactly these classes, plus whatever the stylesheet already held. */
@@ -97,6 +105,7 @@ export function compile(input: string): Compiler {
     borrowed.add(name);
   }
   for (const [name, frames] of themes.keyframes) theme.keyframes.set(name, frames);
+  theme.callFunctions();
   const utilities = createUtilities(theme);
   const variants = createVariants(theme, themes.darkVariant());
   const definitions = extractDefinitions(rest);
@@ -104,7 +113,7 @@ export function compile(input: string): Compiler {
   defineVariants(definitions.variants, variants, theme);
   const applied: Node[] = [];
   const expander = createExpander(theme, utilities, variants, definitions.utilities);
-  const userCss = expandDirectives(definitions.rest, {
+  const expanded = expandDirectives(definitions.rest, {
     ...expander,
     apply(classes) {
       const nodes = expander.apply(classes);
@@ -112,6 +121,7 @@ export function compile(input: string): Compiler {
       return nodes;
     },
   });
+  const userCss = callFunctions(expanded, theme);
   const own = splitUserCss(userCss);
   const ownRules = mask(userCss, { keepStrings: true });
   const cache = new Map<string, Entry[]>();
@@ -267,7 +277,16 @@ function createExpander(theme: Theme, utilities: Utilities, variants: Variants, 
     const fix = suggest(raw, utilities.names(), (option) => generate(option, "&", theme, utilities, variants) !== null);
     throw new Error(`@apply: unknown class "${raw}"${fix ? `, did you mean "${fix}"?` : ""}`);
   }
+  const read = (body: string) => utilityNodes(expandDirectives(`&{${body}}`, expander).slice(2, -1));
   for (const [name, body] of defined) {
+    if (name.endsWith("-*")) {
+      let nodes: Node[] | null = null;
+      utilities.extendFunctional(name.slice(0, -2), (candidate) => {
+        nodes ??= read(body);
+        return utilityFor(nodes, candidate, theme);
+      });
+      continue;
+    }
     const builtIn = parseCandidate(name, utilities);
     if (builtIn?.kind === "functional") utilities.extend(name, () => utilities.build(builtIn) ?? []);
     let nodes: Node[] | null = null;
@@ -275,12 +294,12 @@ function createExpander(theme: Theme, utilities: Utilities, variants: Variants, 
       if (nodes) return nodes;
       if (reading.includes(name)) throw new Error(`@apply: ${name} uses itself, through ${[...reading, name].join(", ")}`);
       reading.push(name);
-      nodes = utilityNodes(expandDirectives(`&{${body}}`, expander).slice(2, -1));
+      nodes = read(body);
       reading.pop();
       return nodes;
     });
   }
-  for (const [name] of defined) generate(name, "&", theme, utilities, variants);
+  for (const [name] of defined.filter(([name]) => !name.endsWith("-*"))) generate(name, "&", theme, utilities, variants);
   return expander;
 }
 
@@ -341,10 +360,20 @@ function formatKeyframes(block: string): string {
 /** Real properties count up from 0. */
 const BEFORE_EVERYTHING = -1;
 
-function generate(raw: string, selector: string, theme: Theme, utilities: Utilities, variants: Variants): Entry | null {
+function generate(...args: Parameters<typeof generateOne>): Entry | null {
+  try {
+    return generateOne(...args);
+  } catch (error) {
+    // `w-[theme(nope)]` is a class that does not exist.
+    if (error instanceof FunctionError) return null;
+    throw error;
+  }
+}
+
+function generateOne(raw: string, selector: string, theme: Theme, utilities: Utilities, variants: Variants): Entry | null {
   const candidate = parseCandidate(raw, utilities);
   if (!candidate) return null;
-  let nodes = utilities.build(candidate);
+  let nodes = built(candidate, theme, utilities);
   if (!nodes || nodes.length === 0) return null;
   if (candidate.important) nodes = markImportant(nodes);
   // Sort as Tailwind does: before fallbacks are added.
@@ -358,6 +387,17 @@ function generate(raw: string, selector: string, theme: Theme, utilities: Utilit
   const isComponent = candidate.kind === "static" && utilities.components.has(candidate.root);
   const sort = isComponent ? [BEFORE_EVERYTHING, ...order] : order;
   return { candidate: raw, nodes: out, variants: candidate.variants, variantSort: 0n, propertySort: sort, count };
+}
+
+/** A utility's nodes with their functions worked out. */
+function built(candidate: Candidate, theme: Theme, utilities: Utilities): Node[] | null {
+  const call = (nodes: Node[]): Node[] =>
+    nodes.map((node) => {
+      if (node.kind === "decl") return { ...node, value: callFunctions(node.value, theme) };
+      return node.kind === "raw" ? node : { ...node, nodes: call(node.nodes) };
+    });
+  const nodes = utilities.build(candidate);
+  return nodes && call(nodes);
 }
 
 /** Puts a utility's nodes under one variant target: its selectors, then its at-rule wrappers. */

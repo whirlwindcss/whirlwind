@@ -98,7 +98,6 @@ describe("@utility", () => {
     expect(build("@utility card { color: red; }")).not.toContain("color: red");
   });
   test("explains what it cannot do", () => {
-    expect(() => build("@utility tab-* { tab-size: 4; }")).toThrow("@utility tab-*: names ending in -* are not supported yet");
     expect(() => build(".b { @utility c { color: red; } }")).toThrow("@utility: cannot go inside another rule");
   });
 });

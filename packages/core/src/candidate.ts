@@ -157,7 +157,10 @@ export function parseCandidate(raw: string, registry: Registry): Candidate | nul
   if (slash.length > 2) return null;
   const [main, modifierRaw] = slash;
 
-  for (const [root, valueRaw] of rootSplits(main)) {
+  for (const [positive, valueRaw] of rootSplits(main)) {
+    // `@utility -m-*` has a name of its own.
+    const isOwn = negative && registry.hasFunctional(`-${positive}`);
+    const root = isOwn ? `-${positive}` : positive;
     if (!registry.hasFunctional(root)) continue;
     let value: Value | null = null;
     if (valueRaw !== null) {
@@ -171,7 +174,7 @@ export function parseCandidate(raw: string, registry: Registry): Candidate | nul
       // `w-1/2`: a named value and a named modifier may be a fraction.
       if (value?.kind === "named" && modifier.kind === "named") value.fraction = `${value.value}/${modifier.value}`;
     }
-    return { kind: "functional", raw, root, value, modifier, negative, variants, important };
+    return { kind: "functional", raw, root, value, modifier, negative: negative && !isOwn, variants, important };
   }
   return null;
 }

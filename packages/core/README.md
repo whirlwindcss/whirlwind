@@ -57,7 +57,7 @@ npx @whirlwindcss/core mcp      # an MCP server with both, and the docs
 
 All 23,286 classes in Tailwind CSS 4.3.5's class list, and all 359 variants, compile to the same rules as Tailwind.
 
-`@plugin`, `@config`, `theme()` and `--spacing()` are not supported yet, and there is no PostCSS plugin. See [compatibility](https://whirlwindcss.com/docs/compatibility/) for the full list.
+`@plugin` and `@config` are not supported yet. See [compatibility](https://whirlwindcss.com/docs/compatibility/) for the full list.
 
 ## Docs
 

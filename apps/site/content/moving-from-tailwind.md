@@ -1,40 +1,63 @@
 # Moving from Tailwind
 
-If your project uses Tailwind v4 class names and a `@theme` block, the move is two edits.
+If your project uses Tailwind v4, one command does the move. Your class names stay as they are.
 
-## Check first
-
-Search your CSS for features Whirlwind does not support yet.
+## See what would change
 
 ```sh
-grep -rnE "@(plugin|config|reference|import)|theme\(|--(spacing|alpha)\(" --include="*.css" --exclude-dir={node_modules,dist} .
+npx @whirlwindcss/core migrate
 ```
 
-If it finds only `@import "tailwindcss"`, go ahead. If it finds anything else, read [Compatibility](/docs/compatibility/) before you switch.
+This only looks. It lists every line it would change, what it leaves to you, and any class that Whirlwind has no CSS for.
 
-## Change the import
+```
+Would change
 
-```css
-/* before */
-@import "tailwindcss";
-
-/* after */
-@import "@whirlwindcss/core";
+  app/globals.css:1
+    - @import "tailwindcss";
+    + @import "@whirlwindcss/core";
+  postcss.config.mjs:3
+    - "@tailwindcss/postcss": {},
+    + "@whirlwindcss/core/postcss": {},
 ```
 
-Your `@theme` block and the rest of your CSS stay as they are.
-
-## Change the build command
-
-On Vite, swap the Tailwind plugin for the [Whirlwind one](/docs/vite/).
-
-Anywhere else, replace the Tailwind command or plugin with the Whirlwind CLI.
+## Make the changes
 
 ```sh
-npx @whirlwindcss/core -i app.css -o dist/app.css --minify
+npm install -D @whirlwindcss/core
+npx @whirlwindcss/core migrate --write
 ```
 
-There is no PostCSS plugin or plugin for other bundlers yet. With those, run the command next to your dev server with `--watch`, and link the file it writes.
+Commit your work first. The command stops if anything is uncommitted, so you can always go back with git.
+
+It changes four things.
+
+- The `@import "tailwindcss"` line in your stylesheets
+- The [Vite plugin](/docs/vite/)
+- The [PostCSS plugin](/docs/nextjs/), which Next.js uses
+- Tailwind’s command in your `package.json` scripts
+
+Tailwind’s packages stay installed until you remove them, so nothing is lost if you change your mind.
+
+## shadcn/ui
+
+Projects made with shadcn/ui work as they are. That includes its stylesheet, its color names and tw-animate-css.
+
+## What it leaves to you
+
+- `@plugin` and `@config`, because JavaScript plugins and config files are not loaded. For tailwindcss-animate, use tw-animate-css, which has the same classes.
+- Options such as `prefix()` on the import
+- A class of your own that shares its name with one of Whirlwind’s, such as `press` or `fold`
+
+Read [Compatibility](/docs/compatibility/) for the full list.
+
+## Tailwind v3
+
+Run Tailwind’s own upgrade tool first, then `migrate`.
+
+```sh
+npx @tailwindcss/upgrade
+```
 
 ## Check it
 
@@ -42,8 +65,6 @@ There is no PostCSS plugin or plugin for other bundlers yet. With those, run the
 npx @whirlwindcss/core check
 ```
 
-This lists every class that no longer does anything, such as ones from a Tailwind plugin, and what to use instead. Read more about [check](/docs/cli/).
+This lists every class that does nothing, and what to use instead. Read more about [check](/docs/cli/).
 
-## Leave your classes alone
-
-Every class keeps its name. Take up [grouping](/docs/grouping/) and [motion](/docs/springs/) where they help. Old and new can sit on the same element.
+Take up [grouping](/docs/grouping/) and [motion](/docs/springs/) where they help. Old and new can sit on the same element.

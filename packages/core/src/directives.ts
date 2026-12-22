@@ -44,8 +44,8 @@ export function extractDefinitions(css: string): Definitions {
 }
 
 function utilityName({ name, body }: Block): string {
-  if (name.endsWith("-*")) throw new Error(`@utility ${name}: names ending in -* are not supported yet`);
-  if (!/^-?[a-z][\w./%-]*$/i.test(name)) throw new Error(`@utility ${name}: use a name made of letters, numbers and dashes`);
+  if (!/^-?[a-z][\w./%-]*$/i.test(name) && !/^-?[a-z][\w/-]*-\*$/.test(name))
+    throw new Error(`@utility ${name}: use a name made of letters, numbers and dashes`);
   if (body === null) throw new Error(`@utility ${name}: needs a { } block`);
   return name;
 }

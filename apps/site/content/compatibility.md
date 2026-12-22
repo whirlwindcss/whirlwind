@@ -11,19 +11,18 @@ Whirlwind compiles each class with its own engine and with Tailwind 4.3.5, then 
 | Tailwind's full class list | 23,286 of 23,286 identical |
 | Every variant              | 359 of 359 identical       |
 
-Arbitrary values such as `w-[calc(100%-2rem)]`, modifiers such as `bg-sky-500/50`, and stacked variants such as `dark:md:hover:` work too. So do `@apply`, `@utility`, `@custom-variant` and `@variant`, which are covered in [Theme variables and CSS](/docs/theme/), and [`@source`](/docs/sources/).
+Arbitrary values such as `w-[calc(100%-2rem)]`, modifiers such as `bg-sky-500/50`, and stacked variants such as `dark:md:hover:` work too. So do `@apply`, `@utility`, `@custom-variant` and `@variant`, which are covered in [Theme variables and CSS](/docs/theme/), and [`@source`](/docs/sources/). `--spacing()`, `--alpha()`, `--theme()` and `theme()` work in classes and in your CSS.
+
+The stylesheets of shadcn/ui and tw-animate-css work as they are, so `animate-in fade-in-0` keeps doing what it does.
 
 ## What is missing
 
 | Feature                                   | What happens today                                                                      |
 | ----------------------------------------- | --------------------------------------------------------------------------------------- |
-| `@utility` with a name ending in `-*`     | Stops with an error. Plain names work.                                                  |
 | `@plugin`, `@config`                      | Left in the output. JavaScript plugins and config files are not loaded.                 |
 | `@reference`                              | Left in the output as written.                                                          |
-| `theme()`, `--spacing()`, `--alpha()`     | Not evaluated. Use `var(--color-sky-500)` and `calc(var(--spacing) * 4)`.               |
 | Options on `@theme`, such as `static`     | Accepted, but treated as a plain `@theme`. `inline` works as in Tailwind.               |
 | Options on the import, such as `prefix()` | Not recognized. Use the import exactly as shown.                                        |
-| PostCSS plugin                            | Not available. Use the [Vite plugin](/docs/vite/) or the [command line](/docs/cli/).    |
 
 ## Dark mode
 

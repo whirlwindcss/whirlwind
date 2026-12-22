@@ -1,5 +1,5 @@
 import type { Candidate } from "../candidate";
-import { atRule, decl, type Node } from "../css";
+import { atRule, decl, type Node, print } from "../css";
 
 /**
  * The utility catalog. Output is kept identical to Tailwind CSS v4 wherever
@@ -19,6 +19,9 @@ export class Utilities {
   /** Ready-made classes such as `btn`. They sort ahead of everything else, so any other class wins. */
   readonly components = new Set<string>();
 
+  /** Names Tailwind does not have. A project that comes from Tailwind may use one for something else. */
+  readonly additions = new Set<string>();
+
   static(name: string, build: () => Output): void {
     this.statics.set(name, build);
   }
@@ -27,6 +30,19 @@ export class Utilities {
   extend(name: string, build: () => Output): void {
     const before = this.statics.get(name);
     this.statics.set(name, () => [...(before?.() ?? []), ...build()]);
+  }
+
+  /** Adds to every class that starts with `root`. Where both make rules, the class gets both. */
+  extendFunctional(root: string, build: Handler): void {
+    const before = this.functionals.get(root) ?? [];
+    this.functionals.set(root, [
+      (candidate) => {
+        const first = firstOf(before, candidate) ?? [];
+        const written = new Set(first.map((node) => print([node])));
+        const own = (build(candidate) ?? []).filter((node) => !written.has(print([node])));
+        return first.length || own.length ? [...first, ...own] : null;
+      },
+    ]);
   }
 
   functional(root: string, handler: Handler): void {
@@ -55,12 +71,16 @@ export class Utilities {
   build(candidate: Candidate): Output | null {
     if (candidate.kind === "static") return this.statics.get(candidate.root)?.() ?? null;
     if (candidate.kind === "arbitrary") return [decl(candidate.property, candidate.value)];
-    for (const handler of this.functionals.get(candidate.root) ?? []) {
-      const out = handler(candidate);
-      if (out) return out;
-    }
-    return null;
+    return firstOf(this.functionals.get(candidate.root) ?? [], candidate);
   }
+}
+
+function firstOf(handlers: Handler[], candidate: Functional): Output | null {
+  for (const handler of handlers) {
+    const out = handler(candidate);
+    if (out) return out;
+  }
+  return null;
 }
 
 /** Registered @property declarations, printed the way Tailwind prints them. */

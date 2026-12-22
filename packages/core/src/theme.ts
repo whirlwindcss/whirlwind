@@ -1,3 +1,4 @@
+import { callFunctions } from "./functions";
 import { mask } from "./mask";
 
 /**
@@ -20,6 +21,12 @@ export class Theme {
   /** How a class refers to a token that exists. */
   reference(name: string): string {
     return (this.inline.has(name) && this.values.get(name)) || `var(${name})`;
+  }
+
+  /** Works out `--spacing()` and the like in the theme's own values, once all of them are known. */
+  callFunctions(): void {
+    for (const [name, value] of this.values) this.values.set(name, callFunctions(value, this));
+    for (const [name, frames] of this.keyframes) this.keyframes.set(name, callFunctions(frames, this));
   }
 
   get(name: string): string | undefined {
