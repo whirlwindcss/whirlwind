@@ -41,8 +41,8 @@ function* walk(dir: string, root: string): Generator<string> {
   }
 }
 
-/** Every file under `cwd` that is not a dependency, build output or hidden. Paths are relative, with forward slashes. */
-export const listFiles = (cwd: string): string[] => [...walk(cwd, cwd)];
+/** Every file under `cwd` that is not a dependency, build output or hidden. Paths are relative, with forward slashes, in the same order on every system. */
+export const listFiles = (cwd: string): string[] => [...walk(cwd, cwd)].sort();
 
 /** Reads every source file under `cwd`, skipping dependencies, build output and the files or folders in `exclude`. */
 export function scan(cwd: string, exclude: string[] = []): ScanResult {
