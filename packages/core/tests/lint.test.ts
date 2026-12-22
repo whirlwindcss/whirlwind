@@ -124,6 +124,30 @@ describe("lint: classes that do nothing", () => {
 });
 
 describe("lint: classes that work but could be better", () => {
+  test("hover that moves the element out from under the pointer", () => {
+    expect(on("hover:-translate-y-4")).toEqual([
+      "hover:-translate-y-4 moves this away from the pointer, so it flickers at the edge. Put group on a wrapper and write group-hover:-translate-y-4 here.",
+    ]);
+    expect(on("motion-safe:hover:scale-95")[0]).toContain("write motion-safe:group-hover:scale-95 here");
+    for (const name of ["scale-[0.9]", "scale-[95%]", "translate-[0_-4px]", "[translate:0_-4px]", "[scale:0.9]", "-translate-x-1/2"]) {
+      expect(on(`hover:${name}`)).toHaveLength(1);
+    }
+    expect(on("*:hover:-translate-y-1")[0]).toContain("Give each child a wrapper");
+    for (const fine of [
+      "hover:-scale-x-100",
+      "hover:scale-x-[-1]",
+      "hover:scale-[110%]",
+      "hover:[translate:0]",
+      "group-hover:hover:scale-95",
+      "hover:scale-105",
+      "hover:translate-y-0",
+      "group-hover:-translate-y-4",
+      "active:scale-95",
+      "hover:scale-[1.1]",
+    ]) {
+      expect(on(fine)).toEqual([]);
+    }
+  });
   test("slow, late or unplanned motion", () => {
     expect(on("transition-colors duration-700")[0]).toContain("Stay at 300ms or less.");
     expect(on("transition-colors duration-200")).toEqual([]);

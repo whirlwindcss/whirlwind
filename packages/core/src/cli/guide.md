@@ -29,6 +29,7 @@ Whirlwind has no `animate-in`, `fade-in` or `slide-in-from-*`. Do not write keyf
 
 - Appear: `enter-fade`, `enter-rise`, `enter-fall`, `enter-from-left`, `enter-from-right`, `enter-scale`, `enter-blur`. Combine them, as in `enter-fade enter-rise`.
 - Close: `exit-fade`, `exit-rise`, `exit-fall`, `exit-to-left`, `exit-to-right`, `exit-scale`, `exit-blur`. These follow popovers, dialogs, `hidden`, Radix, Base UI and Headless UI by themselves, with no `data-[state=closed]:`.
+- Hover that moves or shrinks something: put `group` on a wrapper and `group-hover:-translate-y-1` on the part that moves, never `hover:-translate-y-1` on the element itself, or it flickers at the edge
 - Buttons: `press`
 - Lists: `stagger-30` on the parent, `enter-*` on the children
 - Open and close to the height of the content: `fold`, with one plain element inside it. It fades by itself, so no `enter-*` or `exit-*` beside it

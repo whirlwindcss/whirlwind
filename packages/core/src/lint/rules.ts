@@ -30,6 +30,27 @@ export function advise(classes: string[], compiler: Compiler, needsRing: boolean
 const valueText = (item: Parsed): string => (item.kind === "functional" ? (item.value?.value ?? "") : "");
 const baseOf = (item: Parsed): string => item.raw.slice(item.variant ? item.variant.length + 1 : 0);
 
+/** Moving or shrinking leaves the pointer outside, which ends the hover, which moves it back. Growing is fine. */
+function movesAway(item: Parsed): boolean {
+  if (item.kind === "static" || !item.value) return false;
+  const root = item.kind === "arbitrary" ? item.property : item.root;
+  const written = item.kind === "arbitrary" ? item.value : item.value.value;
+  const amounts = written.split(/[\s,]+/).map((part) => Number.parseFloat(part));
+  if (/^translate(-[xy])?$/.test(root)) return amounts.some((amount) => amount !== 0);
+  if (!/^scale(-[xy])?$/.test(root)) return false;
+  const isPercent = written.includes("%") || (item.kind === "functional" && item.value.kind === "named");
+  return amounts.some((amount) => Math.abs(amount) < (isPercent ? 100 : 1));
+}
+
+/** What to write instead, for an element that moves away from the pointer. */
+function holdStill(item: Parsed): string {
+  if (item.variants.some((variant) => /^\*{1,2}$/.test(variant))) {
+    return "Give each child a wrapper with group on it, and put group-hover: on the part inside that moves.";
+  }
+  const variant = item.variants.map((name) => (name === "hover" ? "group-hover" : name)).join(":");
+  return `Put group on a wrapper and write ${variant}:${baseOf(item)} here.`;
+}
+
 function motion(items: Parsed[]): Advice[] {
   const out: Advice[] = [];
   const bases = new Set(items.map(baseOf));
@@ -55,6 +76,10 @@ function motion(items: Parsed[]): Advice[] {
         name: item.raw,
         message: "starts slowly, so it feels late. Use ease-out for anything that appears or answers a click.",
       });
+    }
+    if (item.variants.includes("hover") && !item.variants.includes("group-hover") && movesAway(item)) {
+      const message = `moves this away from the pointer, so it flickers at the edge. ${holdStill(item)}`;
+      out.push({ rule: "hover-flicker", name: item.raw, message });
     }
     if (/^animate-(bounce|ping)$/.test(base) && !minded) {
       out.push({
