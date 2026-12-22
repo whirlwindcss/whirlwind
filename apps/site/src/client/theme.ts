@@ -5,8 +5,12 @@ export function startThemeMenu(): void {
   for (const option of options) {
     option.checked = option.value === (root.dataset.theme ?? "");
     option.addEventListener("change", () => {
+      root.toggleAttribute("data-switching", true);
       if (option.value) root.dataset.theme = option.value;
       else delete root.dataset.theme;
+      // Reading a style applies the new colors now, while nothing fades.
+      void getComputedStyle(root).backgroundColor;
+      requestAnimationFrame(() => requestAnimationFrame(() => root.removeAttribute("data-switching")));
       try {
         if (option.value) localStorage.setItem("theme", option.value);
         else localStorage.removeItem("theme");
