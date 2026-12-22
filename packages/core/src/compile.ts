@@ -4,16 +4,26 @@ import { parseCandidate } from "./candidate";
 import { addColorFallbacks } from "./color-fallback";
 import { atRule, type Decl, decl, escapeClass, type Node, print, referencedVars, rule } from "./css";
 import { expandGroup } from "./group";
+import { mask, replaceRule } from "./mask";
 import PROPERTY_ORDER from "./property-order";
 import { suggest } from "./suggest";
 import { extractTheme, type Theme } from "./theme";
+import { extractThemes, type Themes } from "./themes/index";
 import { createUtilities, propertyRules, type Utilities } from "./utilities/index";
 import { applyVariants, createVariants, type Target, type Variants } from "./variants";
 import { compare } from "./vendor/compare";
 
 const here = import.meta.dir;
-const read = (file: string) => readFileSync(join(here, file), "utf8");
+/** Reads a bundled stylesheet. Its `--theme(--x, fallback)` calls mean `var(--x, fallback)`, which is what browsers understand. */
+const read = (file: string) => readFileSync(join(here, file), "utf8").replaceAll("--theme(", "var(");
 const ORDER = new Map(PROPERTY_ORDER.map((property, index) => [property, index]));
+
+const UTILITIES_MARKER = /@(?:whirlwind|tailwind)\s+utilities\s*;/;
+/** An @import with its quoted or url() target, which may hold semicolons. */
+const IMPORT = /@import\s+(?:url\((?:"[^"]*"|'[^']*'|[^)]*)\)|"[^"]*"|'[^']*')[^;]*;/g;
+const LAYER_STATEMENT = /@layer\s+[^{};]+;/g;
+const FRAMEWORK_IMPORT = /@import\s+["']whirlwindcss["']\s*;/;
+const THEME_IMPORT = /@import\s+["']whirlwindcss\/theme(\.css)?["']\s*;/;
 
 export type Compiler = {
   /** CSS for exactly these classes, plus whatever the stylesheet already held. */
@@ -21,6 +31,8 @@ export type Compiler = {
   /** Why a grouped class produced nothing, with a suggested fix. Empty when it is fine or not a group. */
   check(raw: string): string[];
   theme: Theme;
+  /** The named themes this stylesheet turned on, the default first. */
+  themes: Themes;
   utilities: Utilities;
   variants: Variants;
 };
@@ -35,24 +47,39 @@ type Entry = {
 };
 
 /**
- * Compiles a stylesheet. `@import "@whirlwindcss/core"` pulls in the theme,
+ * Compiles a stylesheet. `@import "whirlwindcss"` pulls in the theme,
  * preflight and utilities; `@theme { }` adds or overrides tokens; the
  * `@whirlwind utilities` marker (or Tailwind's `@tailwind utilities`) is where
  * generated classes go.
  */
 export function compile(input: string): Compiler {
-  const usesFramework = /@import\s+["']@whirlwindcss\/core["']\s*;/.test(input);
+  const usesFramework = FRAMEWORK_IMPORT.test(mask(input, { keepStrings: true }));
   let css = input;
   let preflight = "";
   if (usesFramework) {
-    css = css.replace(/@import\s+["']@whirlwindcss\/core["']\s*;/, `${read("theme.css")}\n@whirlwind utilities;`);
+    css = replaceRule(css, FRAMEWORK_IMPORT, `${read("theme.css")}\n@whirlwind utilities;`);
     preflight = read("preflight.css");
   }
-  css = css.replace(/@import\s+["']@whirlwindcss\/core\/theme(\.css)?["']\s*;/, read("theme.css"));
+  css = replaceRule(css, THEME_IMPORT, read("theme.css"));
 
-  const { theme, rest } = extractTheme(css);
+  const named = extractThemes(css);
+  const { theme, rest } = extractTheme(named.rest);
+  const themes = named.resolve(theme);
+  // The first theme is the page's default. The others may name tokens it lacks, which then need a class too.
+  const [first, ...others] = themes.all.values();
+  for (const [name, value] of first?.values ?? []) theme.set(name, value);
+  // They stay out of :root, since they belong to those themes alone.
+  const borrowed = new Set<string>();
+  for (const [name, value] of others.flatMap(({ values }) => [...values])) {
+    if (theme.get(name) !== undefined) continue;
+    theme.set(name, value);
+    borrowed.add(name);
+  }
+  for (const [name, frames] of themes.keyframes) theme.keyframes.set(name, frames);
+  const own = splitUserCss(rest);
+  const ownRules = mask(rest, { keepStrings: true });
   const utilities = createUtilities(theme);
-  const variants = createVariants(theme);
+  const variants = createVariants(theme, themes.darkVariant());
   const cache = new Map<string, Entry[]>();
 
   /** A class's rules. A group yields one entry per member, all under the group's selector. */
@@ -80,6 +107,7 @@ export function compile(input: string): Compiler {
 
   return {
     theme,
+    themes,
     utilities,
     variants,
     check(raw) {
@@ -101,32 +129,68 @@ export function compile(input: string): Compiler {
       const nodes = mergeAtRules(sorted.flatMap((e) => e.nodes));
       const generated = print(nodes);
 
-      const used = usedVariables(nodes, theme, preflight);
-      const rootVars = [...theme.values].filter(([name]) => used.has(name));
-      const keyframes = [...theme.keyframes].filter(([name]) => usesAnimation(nodes, name, theme)).map(([, block]) => block);
+      const used = usedVariables(nodes, theme, themes, preflight + ownRules);
+      const rootVars = [...theme.values].filter(([name]) => used.has(name) && !borrowed.has(name));
+      const keyframes = [...theme.keyframes]
+        .filter(
+          ([name]) => !definesKeyframes(ownRules, name) && (usesAnimation(nodes, name, theme) || cssUsesAnimation(ownRules, name, theme)),
+        )
+        .map(([, block]) => block);
       const properties = propertyRules(usedProperties(nodes), utilities);
 
-      const themeCss = rootVars.length ? `:root, :host {\n${rootVars.map(([n, v]) => `  ${n}: ${v};`).join("\n")}\n}\n` : "";
+      const scheme = themes.defaultScheme;
+      const rootLines = [...(scheme ? [`  color-scheme: ${scheme};`] : []), ...rootVars.map(([n, v]) => `  ${n}: ${v};`)];
+      const themeCss = (rootLines.length ? `:root, :host {\n${rootLines.join("\n")}\n}\n` : "") + themes.print(used);
       let after = properties.length ? print(properties) : "";
       if (keyframes.length) after += `${keyframes.map(formatKeyframes).join("\n")}\n`;
 
       if (usesFramework) {
         return [
           "/*! Whirlwind CSS | MIT License */",
+          own.layers,
           "@layer theme, base, components, utilities;",
+          own.imports,
+          own.before,
           `@layer theme {\n${indent(themeCss)}}`,
           `@layer base {\n${indent(preflight)}}`,
           `@layer utilities {\n${indent(generated)}}`,
+          own.after,
           after,
         ]
           .filter(Boolean)
           .join("\n");
       }
-      const marker = /@(whirlwind|tailwind)\s+utilities\s*;/;
-      const body = marker.test(rest) ? rest.replace(marker, generated) : rest + generated;
+      const body = UTILITIES_MARKER.test(ownRules) ? replaceRule(rest, UTILITIES_MARKER, generated) : rest + generated;
       return `${`${themeCss}${body.trim()}\n${after}`.trim()}\n`;
     },
   };
+}
+
+/** Cuts every match of `pattern` out of `css`, leaving comments alone. */
+function pullOut(css: string, pattern: RegExp): { pulled: string; rest: string } {
+  const pulled: string[] = [];
+  let rest = "";
+  let index = 0;
+  for (const match of mask(css, { keepStrings: true }).matchAll(pattern)) {
+    pulled.push(match[0]);
+    rest += css.slice(index, match.index);
+    index = match.index + match[0].length;
+  }
+  return { pulled: pulled.join("\n"), rest: (rest + css.slice(index)).trim() };
+}
+
+/**
+ * The author's own CSS around the framework import. `@import` rules are pulled
+ * out because browsers ignore them after other rules, and `@layer a, b;`
+ * statements before the import because they must stay ahead of the framework's.
+ */
+function splitUserCss(css: string): { layers: string; imports: string; before: string; after: string } {
+  const { pulled: imports, rest } = pullOut(css, IMPORT);
+  const marker = UTILITIES_MARKER.exec(mask(rest));
+  if (!marker) return { layers: "", imports, before: "", after: rest };
+  const { pulled: layers, rest: before } = pullOut(rest.slice(0, marker.index), LAYER_STATEMENT);
+  const { rest: after } = pullOut(rest.slice(marker.index), new RegExp(UTILITIES_MARKER, "g"));
+  return { layers, imports, before, after };
 }
 
 function indent(css: string): string {
@@ -296,7 +360,7 @@ function walkDecls(nodes: Node[], visit: (decl: Decl) => void): void {
 }
 
 /** Theme variables the output refers to, following var() chains inside the theme. */
-function usedVariables(nodes: Node[], theme: Theme, extraCss: string): Set<string> {
+function usedVariables(nodes: Node[], theme: Theme, themes: Themes, extraCss: string): Set<string> {
   const used = new Set<string>();
   const queue: string[] = [];
   walkDecls(nodes, (decl) => queue.push(...referencedVars(decl.value)));
@@ -306,6 +370,7 @@ function usedVariables(nodes: Node[], theme: Theme, extraCss: string): Set<strin
     if (used.has(name) || !theme.values.has(name)) continue;
     used.add(name);
     queue.push(...referencedVars(theme.values.get(name)!));
+    for (const { values } of themes.all.values()) queue.push(...referencedVars(values.get(name) ?? ""));
     // A font size brings its paired line height along.
     for (const companion of theme.values.keys()) if (companion.startsWith(`${name}--`)) queue.push(companion);
   }
@@ -319,6 +384,14 @@ function usedProperties(nodes: Node[]): string[] {
     for (const name of referencedVars(decl.value)) if (name.startsWith("--tw-")) names.add(name);
   });
   return [...names];
+}
+
+const definesKeyframes = (css: string, name: string) => new RegExp(`@keyframes\\s+["']?${name}["']?\\s*\\{`).test(css);
+
+/** Whether hand-written CSS reaches a theme keyframe, directly or through `var(--animate-*)`. */
+function cssUsesAnimation(css: string, name: string, theme: Theme): boolean {
+  const resolved = css.replace(/var\((--[\w-]+)\)/g, (match, variable) => theme.get(variable) ?? match);
+  return new RegExp(`animation(-name)?\\s*:[^;}]*(?<![\\w-])${name}(?![\\w-])`).test(resolved);
 }
 
 function usesAnimation(nodes: Node[], name: string, theme: Theme): boolean {

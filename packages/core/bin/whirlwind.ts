@@ -3,7 +3,7 @@ import { watch } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { parseArgs } from "node:util";
-import { compile } from "../src/compile";
+import { type Compiler, compile } from "../src/compile";
 import { minify } from "../src/minify";
 import { extractCandidates, isScannable, scan } from "../src/scan";
 
@@ -13,7 +13,7 @@ Usage
   whirlwind -i app.css -o dist/app.css [--watch] [--minify]
 
 Options
-  -i, --input    Stylesheet to compile. Default: a file holding @import "@whirlwindcss/core";
+  -i, --input    Stylesheet to compile. Default: a file holding @import "whirlwindcss";
   -o, --output   Where to write the CSS. Default: print to stdout
   -w, --watch    Rebuild when sources change
   -m, --minify   Minify the output
@@ -42,10 +42,22 @@ const inputPath = values.input ? resolve(values.input) : null;
 const outputPath = values.output ? resolve(values.output) : null;
 
 async function readInput(): Promise<string> {
-  return inputPath ? readFile(inputPath, "utf8") : '@import "@whirlwindcss/core";';
+  return inputPath ? readFile(inputPath, "utf8") : '@import "whirlwindcss";';
 }
 
-let compiler = compile(await readInput());
+/** Compiles the stylesheet, or says what is wrong with it. */
+async function load(): Promise<Compiler | null> {
+  try {
+    return compile(await readInput());
+  } catch (error) {
+    console.error(`whirlwind  error  ${error instanceof Error ? error.message : error}`);
+    return null;
+  }
+}
+
+const first = await load();
+if (!first) process.exit(1);
+let compiler: Compiler = first;
 const { candidates, files } = scan(cwd, undefined, [outputPath ?? ""]);
 
 const warned = new Set<string>();
@@ -98,7 +110,9 @@ if (values.watch) {
     let dirty = false;
     for (const path of changed) {
       if (path === inputPath) {
-        compiler = compile(await readInput());
+        const next = await load();
+        if (!next) continue; // Keep the last good stylesheet until this one is fixed.
+        compiler = next;
         dirty = true;
         continue;
       }

@@ -60,5 +60,5 @@ export function print(nodes: Node[], depth = 0): string {
 
 /** Every `var(--name)` a value refers to. */
 export function referencedVars(value: string): string[] {
-  return [...value.matchAll(/var\((--[\w\\.-]+)/g)].map((match) => match[1]);
+  return [...value.matchAll(/var\(\s*(--[\w\\.-]+)/g)].map((match) => match[1]);
 }

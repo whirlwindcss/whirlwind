@@ -3,7 +3,7 @@ import { compile } from "../src/compile";
 import { expandGroup } from "../src/group";
 
 const build = (classes: string[]) => {
-  const css = compile(`@import "@whirlwindcss/core/theme";\n@whirlwind utilities;`).build(classes);
+  const css = compile(`@import "whirlwindcss/theme";\n@whirlwind utilities;`).build(classes);
   return css.slice(css.indexOf("}\n") + 2).trim();
 };
 /** The rules with every selector reduced to a placeholder, so grouped and written-out output compare. */
@@ -45,7 +45,7 @@ describe("compiled groups", () => {
 });
 
 describe("group diagnostics", () => {
-  const compiler = compile(`@import "@whirlwindcss/core/theme";\n@whirlwind utilities;`);
+  const compiler = compile(`@import "whirlwindcss/theme";\n@whirlwind utilities;`);
   test("a misspelt member gets a suggestion", () => {
     expect(compiler.check("hover:(text-white,sclae-105)")).toEqual([
       'hover:(text-white,sclae-105): unknown class "hover:sclae-105", did you mean "hover:scale-105"?',

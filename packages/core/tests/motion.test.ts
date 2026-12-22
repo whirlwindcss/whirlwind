@@ -2,16 +2,43 @@ import { describe, expect, test } from "bun:test";
 import { compile } from "../src/compile";
 import { SPRINGS, springEasing } from "../src/motion/spring";
 
-const css = (classes: string[]) => compile('@import "@whirlwindcss/core";').build(classes);
+const css = (classes: string[]) => compile('@import "whirlwindcss";').build(classes);
 
 describe("motion: entrances", () => {
-  test("start state lives in @starting-style, only without reduced motion", () => {
-    const out = css(["enter-fade"]);
-    expect(out).toMatch(/@media \(prefers-reduced-motion: no-preference\) \{\s*@starting-style \{\s*opacity: 0;/);
+  test("movement starts in @starting-style, only without reduced motion", () => {
+    const out = css(["enter-rise"]);
+    expect(out).toMatch(/@media \(prefers-reduced-motion: no-preference\) \{\s*@starting-style \{\s*translate:/);
+  });
+  test("fades stay with reduced motion, since nothing moves", () => {
+    for (const name of ["enter-fade", "exit-fade"]) {
+      const out = css([name]).split("@layer utilities")[1];
+      expect(out).toContain("opacity: 0;");
+      expect(out).not.toContain("prefers-reduced-motion");
+    }
+  });
+  test("exits that move are off with reduced motion too", () => {
+    for (const [name, property] of [
+      ["exit-rise", "translate: "],
+      ["exit-scale", "scale: "],
+      ["exit-blur", "filter: "],
+    ]) {
+      const [before, inside] = css([name]).split("@layer utilities")[1].split("@media (prefers-reduced-motion: no-preference)");
+      expect(before).not.toContain(`  ${property}`);
+      expect(inside).toContain(property);
+    }
+  });
+  test("a parent can hand entrances to its children", () => {
+    const out = css(["*:(enter-fade,enter-rise)"]);
+    expect(out).toContain("@starting-style");
+    expect(out).toContain(" > *)");
+  });
+  test("distance can be the element's own size", () => {
+    expect(css(["enter-distance-full"])).toContain("--ww-enter-distance: 100%;");
+    expect(css(["exit-distance-full"])).toContain("--ww-exit-distance: 100%;");
   });
   test("entrances stay under 300 ms and ease out", () => {
     const out = css(["enter-rise"]);
-    expect(out).toContain("var(--ww-enter-duration, 200ms)");
+    expect(out).toContain("var(--ww-enter-duration, 180ms)");
     expect(out).toContain("cubic-bezier(0.23, 1, 0.32, 1)");
   });
   test("scale starts at 0.95, never 0", () => {
@@ -25,15 +52,32 @@ describe("motion: entrances", () => {
 describe("motion: press, stagger, springs", () => {
   test("press scales to 0.97 and is off with reduced motion", () => {
     const out = css(["press"]);
-    expect(out).toContain(".press:active");
+    expect(out).toMatch(/&:active \{\s*scale:/);
     expect(out).toContain("var(--ww-press-scale, 0.97)");
-    expect(out).toContain("prefers-reduced-motion: reduce");
+    expect(out).toContain("prefers-reduced-motion: no-preference");
   });
+  test("with reduced motion nothing moves, scales or waits", () => {
+    for (const [name, property] of [
+      ["press", "scale:"],
+      ["stagger-40", "transition-delay:"],
+    ]) {
+      const [before, inside] = css([name]).split("@layer utilities")[1].split("@media (prefers-reduced-motion: no-preference)");
+      expect(before).not.toContain(property);
+      expect(inside).toContain(property);
+    }
+  });
+
   test("stagger steps children and uses sibling-index() when supported", () => {
     const out = css(["stagger-40"]);
-    expect(out).toContain(".stagger-40 > :nth-child(3)");
+    expect(out).toContain("& > :nth-child(3)");
     expect(out).toContain("calc(40ms * 2)");
     expect(out).toContain("sibling-index()");
+  });
+  test("stagger never delays an answer to the pointer, the keyboard or a close", () => {
+    const out = css(["stagger-40"]);
+    const reset = out.slice(out.lastIndexOf("& > :is("));
+    for (const state of [":hover", ":active", ":focus-within", "[hidden]", '[data-state="closed"]']) expect(reset).toContain(state);
+    expect(reset).toContain("transition-delay: 0s;");
   });
   test("spring presets end at 1, overshoot at most ~5%, and stay short", () => {
     for (const spring of Object.values(SPRINGS)) {
@@ -41,7 +85,7 @@ describe("motion: press, stagger, springs", () => {
       expect(points[0]).toBe(0);
       expect(points.at(-1)).toBe(1);
       expect(Math.max(...points)).toBeLessThan(1.06);
-      expect(spring.duration).toBeLessThanOrEqual(400);
+      expect(spring.duration).toBeLessThanOrEqual(300);
     }
   });
   test("bounce 0 never overshoots", () => {
@@ -56,34 +100,25 @@ describe("motion: press, stagger, springs", () => {
     for (const bad of ["spring-nope", "spring-[2,1s]", "spring-bouncy/abc"]) expect(css([bad])).not.toContain("linear(");
   });
   test("spring presets come from the theme", () => {
-    const themed = compile('@import "@whirlwindcss/core";\n@theme { --spring-wobbly: 0.5; --spring-wobbly--duration: 450ms; }').build([
+    const themed = compile('@import "whirlwindcss";\n@theme { --spring-wobbly: 0.5; --spring-wobbly--duration: 450ms; }').build([
       "spring-wobbly",
     ]);
     expect(themed).toContain("transition-duration: 450ms;");
   });
   test("new names never shadow a Tailwind class", () => {
-    for (const name of ["enter-fade", "exit-fade", "press", "lift", "stagger-50", "spring"]) expect(css([name])).toContain(`.${name}`);
+    for (const name of ["enter-fade", "exit-fade", "press", "stagger-50", "spring"]) expect(css([name])).toContain(`.${name}`);
   });
 });
 
-describe("motion: exits and lift", () => {
+describe("motion: exits", () => {
   test("exits target only states CSS can see, and are faster than entrances", () => {
     const out = css(["exit-fade"]);
     expect(out).toContain(':is([popover]:not(:popover-open), dialog:not([open]), [hidden], [data-state="closed"])');
-    expect(out).toContain("var(--ww-exit-duration, 150ms)");
+    expect(out).toContain("var(--ww-exit-duration, 120ms)");
     expect(out).toContain("transition-behavior: allow-discrete;");
-    expect(out).toMatch(/no-preference\) \{\s*opacity: 0;/);
-  });
-  test("lift needs a real hover and turns off with reduced motion", () => {
-    const out = css(["lift"]);
-    expect(out).toContain("(hover: hover) and (pointer: fine)");
-    expect(out).toContain("var(--ww-lift-distance, -2px)");
-    expect(out).toContain("prefers-reduced-motion: reduce");
   });
   test("motion classes share one transition list", () => {
-    const lists = new Set(
-      ["enter-fade", "exit-fade", "press", "lift"].map((name) => /transition-property: ([^;]+)/.exec(css([name]))?.[1]),
-    );
+    const lists = new Set(["enter-fade", "exit-fade", "press"].map((name) => /transition-property: ([^;]+)/.exec(css([name]))?.[1]));
     expect(lists.size).toBe(1);
   });
 });

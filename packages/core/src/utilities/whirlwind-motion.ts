@@ -5,9 +5,9 @@ import type { Kit } from "./kit";
 
 /**
  * Whirlwind's own motion utilities, beyond Tailwind. The rules they follow:
- * entrances ease out and stay under 300 ms; things scale from 0.95, never
- * from 0; only opacity, transforms and blur move; reduced motion turns all
- * of it off.
+ * entrances ease out and stay under 200 ms, exits are quicker still; things scale from 0.95, never
+ * from 0; only opacity, transforms and blur move; reduced motion keeps the
+ * fades and drops everything that moves, scales or blurs.
  */
 
 const EASE_OUT = "cubic-bezier(0.23, 1, 0.32, 1)";
@@ -40,11 +40,12 @@ const EXITS: Record<string, Array<[string, string]>> = {
  * The closed states CSS can see. An element removed from the page by a
  * framework has no closed state, so its exit needs the optional JS package.
  */
-const CLOSED = '&:is([popover]:not(:popover-open), dialog:not([open]), [hidden], [data-state="closed"])';
+const CLOSED_STATES = '[popover]:not(:popover-open), dialog:not([open]), [hidden], [data-state="closed"]';
+const CLOSED = `&:is(${CLOSED_STATES})`;
 
 /**
  * Every Whirlwind motion class transitions the same properties, so combining
- * `enter-fade press lift` never drops one class's transition for another's.
+ * `enter-fade press` never drops one class's transition for another's.
  */
 const MOVING = "opacity, translate, scale, filter, display, overlay";
 
@@ -54,7 +55,9 @@ const transition = (duration: string): Node[] => [
   decl("transition-duration", `var(--tw-duration, ${duration})`),
   decl("transition-timing-function", `var(--tw-ease, ${EASE_OUT})`),
 ];
-const enterTransition = () => transition("var(--ww-enter-duration, 200ms)");
+/** Fades are safe for everyone. Anything else waits for people who have not asked for less motion. */
+const unlessReduced = (name: string, nodes: Node[]): Node[] => (name === "fade" ? nodes : [atRule("media", SAFE, nodes)]);
+const enterTransition = () => transition("var(--ww-enter-duration, 180ms)");
 
 export function whirlwindMotion(kit: Kit): void {
   const { u } = kit;
@@ -62,7 +65,7 @@ export function whirlwindMotion(kit: Kit): void {
   for (const [name, from] of Object.entries(ENTRANCES)) {
     u.static(`enter-${name}`, () => [
       ...enterTransition(),
-      atRule("media", SAFE, [
+      ...unlessReduced(name, [
         atRule(
           "starting-style",
           "",
@@ -73,7 +76,9 @@ export function whirlwindMotion(kit: Kit): void {
   }
   for (const name of ["enter", "exit"]) {
     u.functional(`${name}-distance`, (c) => {
-      const value = kit.resolve(c, { themeKeys: ["--spacing"], spacing: true });
+      // `full` is the element's own size, so a toast of any height starts just out of view.
+      const full = c.value?.kind === "named" && c.value.value === "full";
+      const value = full ? "100%" : kit.resolve(c, { themeKeys: ["--spacing"], spacing: true });
       return value === null ? null : [decl(`--ww-${name}-distance`, value)];
     });
   }
@@ -82,42 +87,36 @@ export function whirlwindMotion(kit: Kit): void {
   for (const [name, to] of Object.entries(EXITS)) {
     u.static(`exit-${name}`, () => [
       rule(CLOSED, [
-        ...transition("var(--ww-exit-duration, 150ms)"),
-        atRule(
-          "media",
-          SAFE,
+        ...transition("var(--ww-exit-duration, 120ms)"),
+        ...unlessReduced(
+          name,
           to.map(([p, v]) => decl(p, v)),
         ),
       ]),
     ]);
   }
 
-  // Lift: a small rise on hover, only where hover is real (fine pointers).
-  u.static("lift", () => [
-    ...transition("200ms"),
-    atRule("media", "(hover: hover) and (pointer: fine)", [rule("&:hover", [decl("translate", "0 var(--ww-lift-distance, -2px)")])]),
-    atRule("media", REDUCED, [decl("transition-duration", "0s")]),
-  ]);
-
-  // Press: a small, quick give under the finger. Hover-capable fine pointers
-  // only for the hover lift; the press itself works everywhere.
+  // Press: a small, quick give under the finger.
   u.static("press", () => [
-    ...transition("160ms"),
-    rule("&:active", [decl("scale", "var(--ww-press-scale, 0.97)")]),
-    atRule("media", REDUCED, [decl("transition-duration", "0s")]),
+    ...transition("120ms"),
+    atRule("media", SAFE, [rule("&:active", [decl("scale", "var(--ww-press-scale, 0.97)")])]),
   ]);
 
   // Stagger: children enter one after another. sibling-index() where the
-  // browser has it, nth-child steps for the first ten otherwise.
+  // browser has it, nth-child steps for the first ten otherwise. The last rule
+  // drops the delay once a child is being used or closed, so only entrances wait.
   u.functional("stagger", (c) => {
     const step = kit.resolve(c, { bare: (v) => (kit.isInteger(v) ? `${v}ms` : null) });
     if (step === null) return null;
     const children: Node[] = [];
     for (let i = 2; i <= 10; i++) children.push(rule(`& > :nth-child(${i})`, [decl("transition-delay", `calc(${step} * ${i - 1})`)]));
     return [
-      ...children,
-      atRule("supports", "(transition-delay: calc(sibling-index() * 1ms))", [
-        rule("& > *", [decl("transition-delay", `calc(${step} * (sibling-index() - 1))`)]),
+      atRule("media", SAFE, [
+        ...children,
+        atRule("supports", "(transition-delay: calc(sibling-index() * 1ms))", [
+          rule("& > *", [decl("transition-delay", `calc(${step} * (sibling-index() - 1))`)]),
+        ]),
+        rule(`& > :is(:hover, :active, :focus-within, ${CLOSED_STATES})`, [decl("transition-delay", "0s")]),
       ]),
     ];
   });
