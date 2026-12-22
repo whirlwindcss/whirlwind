@@ -4,7 +4,9 @@
  */
 @utility btn {
   @apply inline-flex h-10 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-lg border border-line bg-raised px-4 text-sm font-semibold whitespace-nowrap text-ink select-none;
-  transition: scale 120ms var(--ease-out-quint);
+  transition:
+    scale 120ms var(--ease-out-quint),
+    background-color 200ms ease;
   @media (prefers-reduced-motion: no-preference) {
     /* Its own layer from the start, so the text does not jump as the press starts and ends. */
     will-change: scale;

@@ -95,6 +95,19 @@ summary {
   transition: none;
 }
 
+/* Hover colors fade in gently, while a press still answers at once. */
+.press:not([class*="enter-"]) {
+  transition:
+    scale 120ms var(--ease-out),
+    background-color 200ms ease,
+    color 200ms ease,
+    box-shadow 200ms ease;
+}
+/* A new theme arrives everywhere at once. */
+[data-switching] * {
+  transition: none !important;
+}
+
 /* Two labels in one grid cell trade places without the button changing size. */
 [data-swap] {
   display: grid;

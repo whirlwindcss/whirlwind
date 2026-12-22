@@ -24,6 +24,10 @@ describe("components", () => {
     }
   });
 
+  test("a button's hover color fades in gently, and its press stays quick", () => {
+    expect(build(["btn"]).replace(/\s+/g, " ")).toMatch(/transition: scale 120ms [^;]+, background-color 200ms ease;/);
+  });
+
   test("any other class comes after them, so it wins", () => {
     const others = ["sr-only", "size-20", "container", "rounded-full", "p-1", "bg-red-500", "m-2", "inset-0", "scale-100", "my-own"];
     const css = build([...others, ...COMPONENTS, ...Object.values(VARIATIONS).flat()], `${START}\n@utility my-own { position: static; }`);
