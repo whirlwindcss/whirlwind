@@ -9,6 +9,8 @@
 
 <p align="center">Use the Tailwind classes you know, then add entrances, exits, springs and themes. It all stays in your HTML.</p>
 
+<p align="center"><a href="https://whirlwindcss.com">Website</a> · <a href="https://whirlwindcss.com/docs/installation/">Docs</a> · <a href="https://whirlwindcss.com/docs/classes/">Classes</a> · <a href="https://whirlwindcss.com/docs/themes/">Themes</a></p>
+
 <p align="center">
   <a href="https://www.npmjs.com/package/@whirlwindcss/core"><img src="https://img.shields.io/npm/v/@whirlwindcss/core" alt="npm version"></a>
   <a href="https://github.com/whirlwindcss/whirlwind/actions/workflows/ci.yml"><img src="https://github.com/whirlwindcss/whirlwind/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
@@ -39,7 +41,7 @@ Build it, then link `dist/app.css` from your page.
 bunx whirlwind -i app.css -o dist/app.css --watch
 ```
 
-For production, swap `--watch` for `--minify`. The [installation guide](apps/site/content/installation.md) has a full page to start from.
+For production, swap `--watch` for `--minify`. The [installation guide](https://whirlwindcss.com/docs/installation/) has a full page to start from.
 
 ## What you get
 
@@ -72,7 +74,7 @@ Entrances, exits, press feedback, icon morphs, stagger and springs are all class
 
 With reduced motion turned on, fades stay and movement stops.
 
-Read more about [enter and exit](apps/site/content/enter-and-exit.md), [press and stagger](apps/site/content/press-and-stagger.md), [icon morphs](apps/site/content/icon-morphs.md) and [springs](apps/site/content/springs.md).
+Read more about [enter and exit](https://whirlwindcss.com/docs/enter-and-exit/), [press and stagger](https://whirlwindcss.com/docs/press-and-stagger/), [icon morphs](https://whirlwindcss.com/docs/icon-morphs/) and [springs](https://whirlwindcss.com/docs/springs/).
 
 ### Themes
 
@@ -95,7 +97,7 @@ Every theme fills in the same color names, so one set of classes suits all of th
 </article>
 ```
 
-Read more about [themes](apps/site/content/themes.md).
+Read more about [themes](https://whirlwindcss.com/docs/themes/).
 
 ### Variant grouping
 
@@ -109,7 +111,7 @@ Write a variant once and put everything it applies to in parentheses.
 <button class="hover:(bg-sky-600,text-white,scale-105)">Save</button>
 ```
 
-The CSS is the same as writing each class out. Read more about [grouping](apps/site/content/grouping.md).
+The CSS is the same as writing each class out. Read more about [grouping](https://whirlwindcss.com/docs/grouping/).
 
 ### The Tailwind classes you know
 
@@ -119,7 +121,7 @@ Tailwind CSS v4 classes keep their names, and so does your `@theme` block.
 <div class="mx-auto grid max-w-4xl gap-4 p-6 md:grid-cols-2 dark:bg-slate-900">
 ```
 
-If your project does not use the features listed below, [moving over](apps/site/content/moving-from-tailwind.md) means changing the import and the build command.
+If your project does not use the features listed below, [moving over](https://whirlwindcss.com/docs/moving-from-tailwind/) means changing the import and the build command.
 
 ## Compatibility
 
@@ -136,9 +138,9 @@ Not supported yet
 - `@plugin` and `@config`, so JavaScript plugins and config files are not loaded
 - The `theme()` and `--spacing()` functions
 - Options on `@theme`, such as `inline`, and on the import, such as `prefix()`
-- Vite and PostCSS plugins. Use the [command line](apps/site/content/cli.md) instead.
+- Vite and PostCSS plugins. Use the [command line](https://whirlwindcss.com/docs/cli/) instead.
 
-The [compatibility page](apps/site/content/compatibility.md) says what happens today with each one.
+The [compatibility page](https://whirlwindcss.com/docs/compatibility/) says what happens today with each one.
 
 ## Working on Whirlwind
 

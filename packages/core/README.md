@@ -4,7 +4,7 @@
 
 <p align="center"><strong>The CSS framework with motion built in.</strong></p>
 
-Use the Tailwind CSS v4 classes you know, then add entrances, exits, springs, themes and variant grouping. It all stays in your HTML.
+Use the Tailwind CSS v4 classes you know, then add entrances, exits, springs, themes and variant grouping. It all stays in your HTML. Read the docs at [whirlwindcss.com](https://whirlwindcss.com).
 
 Whirlwind is early. This is version 0.0.1, so expect gaps and changes.
 
@@ -49,18 +49,18 @@ bunx whirlwind -i app.css -o dist/app.css --watch
 
 All 23,286 classes in Tailwind CSS 4.3.5's class list, and all 359 variants, compile to the same rules as Tailwind.
 
-`@apply`, `@utility`, `@custom-variant`, `@variant`, `@source`, `@plugin`, `@config`, `theme()` and `--spacing()` are not supported yet, and there is no Vite or PostCSS plugin. See [compatibility](https://github.com/whirlwindcss/whirlwind/blob/main/apps/site/content/compatibility.md) for the full list.
+`@apply`, `@utility`, `@custom-variant`, `@variant`, `@source`, `@plugin`, `@config`, `theme()` and `--spacing()` are not supported yet, and there is no Vite or PostCSS plugin. See [compatibility](https://whirlwindcss.com/docs/compatibility/) for the full list.
 
 ## Docs
 
-- [Installation](https://github.com/whirlwindcss/whirlwind/blob/main/apps/site/content/installation.md)
-- [Enter and exit](https://github.com/whirlwindcss/whirlwind/blob/main/apps/site/content/enter-and-exit.md)
-- [Icon morphs](https://github.com/whirlwindcss/whirlwind/blob/main/apps/site/content/icon-morphs.md)
-- [Springs](https://github.com/whirlwindcss/whirlwind/blob/main/apps/site/content/springs.md)
-- [Themes](https://github.com/whirlwindcss/whirlwind/blob/main/apps/site/content/themes.md)
-- [Variant grouping](https://github.com/whirlwindcss/whirlwind/blob/main/apps/site/content/grouping.md)
-- [Moving from Tailwind](https://github.com/whirlwindcss/whirlwind/blob/main/apps/site/content/moving-from-tailwind.md)
-- [Command line](https://github.com/whirlwindcss/whirlwind/blob/main/apps/site/content/cli.md)
+- [Installation](https://whirlwindcss.com/docs/installation/)
+- [Enter and exit](https://whirlwindcss.com/docs/enter-and-exit/)
+- [Icon morphs](https://whirlwindcss.com/docs/icon-morphs/)
+- [Springs](https://whirlwindcss.com/docs/springs/)
+- [Themes](https://whirlwindcss.com/docs/themes/)
+- [Variant grouping](https://whirlwindcss.com/docs/grouping/)
+- [Moving from Tailwind](https://whirlwindcss.com/docs/moving-from-tailwind/)
+- [Command line](https://whirlwindcss.com/docs/cli/)
 
 ## License
 
