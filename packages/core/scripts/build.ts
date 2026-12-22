@@ -2,6 +2,7 @@ import { existsSync } from "node:fs";
 import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { basename, dirname, join } from "node:path";
 import { guideMarkdown } from "../../../apps/site/src/guide-markdown";
+import core from "../package.json" with { type: "json" };
 
 /** Compiles the engine and the Vite plugin to JavaScript, because Node cannot run TypeScript from node_modules. */
 const root = join(import.meta.dir, "..");
@@ -27,7 +28,8 @@ await rm(docs, { recursive: true, force: true });
 await mkdir(docs, { recursive: true });
 for (const file of await readdir(guides)) {
   const text = guideMarkdown(await readFile(join(guides, file), "utf8"));
-  await writeFile(join(docs, basename(file)), text.replace(/\]\(\/docs\/([\w-]+)\/(#[\w-]+)?\)/g, "](./$1.md$2)"));
+  const linked = text.replace(/\]\(\/docs\/([\w-]+)\/(#[\w-]+)?\)/g, "](./$1.md$2)").replaceAll("](/", `](${core.homepage}/`);
+  await writeFile(join(docs, basename(file)), linked);
 }
 
 const types = Bun.spawnSync(

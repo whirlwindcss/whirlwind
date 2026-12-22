@@ -1,5 +1,6 @@
 import { type Compiler, compile } from "../../../../packages/core/src/compile";
 import { extractCandidates } from "../../../../packages/core/src/extract";
+import { definedClasses, lint } from "../../../../packages/core/src/lint/index";
 import { EXAMPLES } from "../play-examples";
 import { pack, unpack, type Work } from "./play-link";
 
@@ -74,7 +75,20 @@ function update(isFresh = false): void {
     out.textContent = utilitiesOf(compiler.build(extractCandidates(html.value))) || "Nothing yet. Add a class to the HTML.";
     show(written, isFresh);
   }
-  notes.textContent = messages.join("\n");
+  if (compiler && messages.length === 0) messages.push(...advice(compiler));
+  notes.replaceChildren(
+    ...messages.map((message) => {
+      const line = document.createElement("p");
+      line.textContent = message;
+      return line;
+    }),
+  );
+}
+
+/** What `whirlwind check` would say about the HTML. */
+function advice(current: Compiler): string[] {
+  const own = definedClasses(css.value);
+  return lint(html.value, current, (name) => own.has(name)).map(({ line, message }) => `Line ${line}. ${message}`);
 }
 
 function load(work: Work): void {

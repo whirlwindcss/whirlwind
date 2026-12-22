@@ -31,7 +31,10 @@ Whirlwind has no `animate-in`, `fade-in` or `slide-in-from-*`. Do not write keyf
 - Close: `exit-fade`, `exit-rise`, `exit-fall`, `exit-to-left`, `exit-to-right`, `exit-scale`, `exit-blur`. These follow popovers, dialogs, `hidden`, Radix, Base UI and Headless UI by themselves, with no `data-[state=closed]:`.
 - Buttons: `press`
 - Lists: `stagger-30` on the parent, `enter-*` on the children
-- Two icons in one spot: `morph`. Lines of text that take turns: `cycle`
+- Open and close to the height of the content: `fold`, with one plain element inside it. It fades by itself, so no `enter-*` or `exit-*` beside it
+- On scroll: `scroll-reveal` on one or two sections of a landing page, never in an app. `scroll-progress` for a reading bar
+- Icons: `morph` swaps the two icons inside it. `morph-menu` and `morph-plus` draw their own, on an empty `<span>`. All follow `aria-expanded` and `aria-pressed` on the button around them
+- Lines of text that take turns: `cycle`
 - Springs: `spring`, `spring-soft`, `spring-snappy`, `spring-bouncy`, beside a `transition-*` class
 - Easing: `ease-out-quint` for what appears or leaves, `ease-in-out-cubic` for what moves on screen
 
@@ -41,7 +44,7 @@ Rules for good motion
 - Move only `opacity`, `translate`, `scale` and `rotate`. Avoid `transition-all`.
 - Do not animate what people see many times a day, or anything opened from the keyboard.
 - Most things should not move. Pick the one or two moments that need it.
-- `enter-*`, `exit-*`, `press` and `morph` handle reduced motion. For motion you write yourself, add `motion-safe:`.
+- These classes handle reduced motion by themselves. For motion you write yourself, add `motion-safe:`.
 
 ### Components
 

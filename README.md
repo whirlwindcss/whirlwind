@@ -18,7 +18,7 @@
 </p>
 
 > [!NOTE]
-> Whirlwind is early. This is version 0.0.3, so expect gaps and changes. See [what is not supported yet](#compatibility).
+> Whirlwind is early. This is version 0.0.4, so expect gaps and changes. See [what is not supported yet](#compatibility).
 
 ## Install
 
@@ -42,6 +42,8 @@ npx @whirlwindcss/core -i app.css -o dist/app.css --watch
 ```
 
 For production, swap `--watch` for `--minify`. The [installation guide](https://whirlwindcss.com/docs/installation/) has a full page to start from.
+
+Or try it first in the [playground](https://whirlwindcss.com/play/), with nothing to install.
 
 ## What you get
 
@@ -210,8 +212,8 @@ apps/demo           a small demo page
 ## Roadmap
 
 - The Tailwind directives and functions still missing
-- More components, and a playground to try them in
-- Scroll-driven animations and view transitions
+- More components
+- View transitions
 - An optional JavaScript package for springs you can interrupt and exits for removed elements
 - Fluid type and spacing, and image utilities
 - A Bun bundler plugin and faster rebuilds
