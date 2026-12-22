@@ -1,0 +1,32 @@
+<button class="btn" command="show-modal" commandfor="shopping-cart">Open the cart</button>
+
+<dialog id="shopping-cart" class="drawer" closedby="any" aria-labelledby="shopping-cart-title">
+  <div class="flex min-h-full flex-col">
+    <div class="flex items-center justify-between">
+      <h3 id="shopping-cart-title" class="text-lg font-semibold">Your cart</h3>
+      <form method="dialog"><button class="btn btn-ghost btn-sm">Close</button></form>
+    </div>
+    <ul class="mt-4 divide-y divide-line">
+      <li class="flex gap-4 py-4">
+        <div class="size-16 shrink-0 rounded-lg bg-primary/20"></div>
+        <div class="grow text-sm">
+          <p class="font-medium">Canvas tote</p>
+          <p class="text-muted">Natural</p>
+        </div>
+        <p class="text-sm font-medium">$24</p>
+      </li>
+      <li class="flex gap-4 py-4">
+        <div class="size-16 shrink-0 rounded-lg bg-accent/25"></div>
+        <div class="grow text-sm">
+          <p class="font-medium">Enamel mug</p>
+          <p class="text-muted">Two of them</p>
+        </div>
+        <p class="text-sm font-medium">$30</p>
+      </li>
+    </ul>
+    <div class="mt-auto border-t border-line pt-4">
+      <p class="flex justify-between font-medium"><span>Total</span><span>$54</span></p>
+      <a href="#" class="btn btn-primary mt-4 w-full">Check out</a>
+    </div>
+  </div>
+</dialog>

@@ -72,6 +72,18 @@ function startFolds(): void {
   }
 }
 
+/** Examples are for looking at, so their forms and links lead nowhere. Closing a dialog still works. */
+function startExamples(): void {
+  for (const example of document.querySelectorAll("[data-example]")) {
+    example.addEventListener("submit", (event) => {
+      if ((event.target as HTMLFormElement).getAttribute("method") !== "dialog") event.preventDefault();
+    });
+    example.addEventListener("click", (event) => {
+      if ((event.target as Element).closest('a[href="#"]')) event.preventDefault();
+    });
+  }
+}
+
 /** Shows the shortcut this keyboard has. */
 function startShortcutLabels(): void {
   if (!/mac|iphone|ipad/i.test(navigator.platform)) return;
@@ -83,6 +95,7 @@ startReplays();
 startMotionPickers();
 startPressed();
 startFolds();
+startExamples();
 startThemeMenu();
 startShortcutLabels();
 startTuners();

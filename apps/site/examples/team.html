@@ -1,0 +1,30 @@
+<section class="card mx-auto w-full max-w-lg p-0">
+  <div class="flex items-center justify-between gap-4 p-5">
+    <h3 class="font-semibold">People</h3>
+    <button class="btn btn-primary btn-sm">Invite</button>
+  </div>
+  <ul class="divide-y divide-line border-t border-line">
+    <li class="flex items-center gap-3 px-5 py-3">
+      <span aria-hidden="true" class="grid size-10 shrink-0 place-items-center rounded-full bg-primary text-sm font-medium text-on-primary">MO</span>
+      <div class="min-w-0 grow">
+        <p class="truncate text-sm font-medium">Mara Okafor</p>
+        <p class="truncate text-sm text-muted">mara@example.com</p>
+      </div>
+      <span class="badge">Owner</span>
+    </li>
+    <li class="flex items-center gap-3 px-5 py-3">
+      <span aria-hidden="true" class="grid size-10 shrink-0 place-items-center rounded-full bg-accent text-sm font-medium text-on-accent">JL</span>
+      <div class="min-w-0 grow">
+        <p class="truncate text-sm font-medium">Jun Lindqvist</p>
+        <p class="truncate text-sm text-muted">jun@example.com</p>
+      </div>
+      <button class="btn btn-ghost btn-sm" popovertarget="jun-menu" aria-label="Options for Jun Lindqvist">Edit</button>
+      <div id="jun-menu" popover class="menu">
+        <button popovertarget="jun-menu">Make owner</button>
+        <button popovertarget="jun-menu">Send a message</button>
+        <hr />
+        <button popovertarget="jun-menu">Remove</button>
+      </div>
+    </li>
+  </ul>
+</section>

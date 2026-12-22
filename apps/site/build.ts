@@ -4,6 +4,7 @@ import { compile } from "../../packages/core/src/compile";
 import { minify } from "../../packages/core/src/minify";
 import { GUIDES } from "./src/config";
 import { classesOverview, docLayout, referenceContent } from "./src/docs";
+import { GALLERY, galleryBody, galleryMarkdown } from "./src/gallery";
 import { guideMarkdown } from "./src/guide-markdown";
 import { sectionOf } from "./src/header";
 import { homeBody } from "./src/home";
@@ -70,6 +71,19 @@ async function renderPages(): Promise<{ pages: Map<string, string>; guides: Map<
     }),
   );
   search.push({ t: "Make a theme", u: "/themes/", k: "Page" });
+
+  pages.set(
+    "examples/index.html",
+    page({
+      title: "Examples · Whirlwind CSS",
+      description: "Pricing, sign in, settings, a cart and more. Copy them, or open them in the playground.",
+      body: await galleryBody(),
+      section: "examples",
+    }),
+  );
+  guides.set("examples.md", await galleryMarkdown());
+  search.push({ t: "Examples", u: "/examples/", k: "Page" });
+  for (const { slug, title } of GALLERY.flatMap((group) => group.pieces)) search.push({ t: title, u: `/examples/#${slug}`, k: "Example" });
 
   for (const { slug } of GUIDES.flatMap((group) => group.items)) {
     const source = await readFile(join(root, "content", `${slug}.md`), "utf8");
@@ -156,7 +170,8 @@ function checkLinks(pages: Map<string, string>): void {
     for (const [, href] of html.matchAll(/\shref="([/#][^"]*)"/g)) {
       const [path, hash] = href.split("#");
       const target = path ? `${path.slice(1)}${path.endsWith("/") ? "index.html" : ""}` : from;
-      if (/\.(css|svg|woff2)$/.test(target)) continue;
+      // What follows # in a playground link is the work itself.
+      if (/\.(css|svg|woff2)$/.test(target) || path === "/play/") continue;
       if (!ids.has(target) || (hash && !ids.get(target)!.has(decodeURIComponent(hash)))) broken.push(`${from} → ${href}`);
     }
   }

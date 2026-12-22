@@ -2,12 +2,13 @@ import { SITE } from "./config";
 import { themeMenu } from "./theme-menu";
 import { icon, logo, menuBars, repoLink } from "./ui";
 
-export type Section = "docs" | "classes" | "themes" | "play";
+export type Section = "docs" | "classes" | "themes" | "examples" | "play";
 
 const LINKS: { section: Section; href: string; label: string }[] = [
   { section: "docs", href: "/docs/installation/", label: "Docs" },
   { section: "classes", href: "/docs/classes/", label: "Classes" },
   { section: "themes", href: "/themes/", label: "Themes" },
+  { section: "examples", href: "/examples/", label: "Examples" },
   { section: "play", href: "/play/", label: "Playground" },
 ];
 
