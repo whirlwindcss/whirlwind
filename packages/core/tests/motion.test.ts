@@ -144,6 +144,12 @@ describe("motion: press, stagger, springs", () => {
     expect(out).toContain("var(--ww-press-scale, 0.97)");
     expect(out).toContain("prefers-reduced-motion: no-preference");
   });
+  test("press and btn keep their own layer, so the text does not jump as the press starts and ends", () => {
+    const button = compile('@import "@whirlwindcss/core";\n@import "@whirlwindcss/core/components";\n@themes light;').build(["btn"]);
+    for (const out of [css(["press"]), button]) {
+      expect(out.split("@media (prefers-reduced-motion: no-preference)")[1]).toMatch(/^ \{\s*will-change: scale;/);
+    }
+  });
   test("with reduced motion nothing moves, scales or waits", () => {
     for (const [name, property] of [
       ["press", "scale:"],

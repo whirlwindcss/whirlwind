@@ -148,10 +148,11 @@ export function whirlwindMotion(kit: Kit): void {
     ]);
   }
 
-  // Press: a small, quick give under the finger.
+  // Press: a small, quick give under the finger. It keeps its own layer, because
+  // moving to one and back redraws the text up to a pixel away.
   u.static("press", () => [
     ...transition("120ms"),
-    atRule("media", SAFE, [rule("&:active", [decl("scale", "var(--ww-press-scale, 0.97)")])]),
+    atRule("media", SAFE, [decl("will-change", "scale"), rule("&:active", [decl("scale", "var(--ww-press-scale, 0.97)")])]),
   ]);
 
   // Morph: two icons in one spot. --ww-morph runs from 0, the first icon, to 1, the second.
