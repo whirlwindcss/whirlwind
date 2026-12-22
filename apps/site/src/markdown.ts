@@ -1,6 +1,7 @@
 import { Marked } from "marked";
 import { createHighlighter } from "shiki";
-import { codePanel, esc } from "./ui";
+import { componentSource } from "./component-source";
+import { codePanel, demoBoard, esc } from "./ui";
 
 const token = (foreground: string, ...scope: string[]) => ({ scope, settings: { foreground } });
 /** Pink tags, sky strings, white for the rest. Code windows are dark in every theme. */
@@ -31,6 +32,14 @@ function highlight(code: string, lang = "html"): string {
   });
 }
 
+/** The example itself, running, above its own code. */
+const liveDemo = (html: string) =>
+  `<div data-demo>${demoBoard(`<div class="flex min-h-16 flex-wrap items-center justify-center gap-3">${html}</div>`)}</div>`;
+
+/** What a component is made of, folded away until someone wants to copy it. */
+const sourcePanel = (name: string) =>
+  `<details data-source><summary>The classes behind it</summary>${codePanel(highlight(componentSource(name), "css"), "CSS")}</details>`;
+
 const LONGEST_UNBROKEN = 24;
 
 export type Heading = { id: string; text: string; depth: number };
@@ -50,7 +59,11 @@ export function renderDoc(source: string, widgets: Record<string, string> = {}):
   const headings: Heading[] = [];
   const marked = new Marked({
     renderer: {
-      code: ({ text, lang }) => codePanel(highlight(text, lang), LABELS[lang ?? ""]),
+      code({ text, lang: info = "" }) {
+        const [lang, option] = info.split(" ");
+        const panel = codePanel(highlight(text, lang), LABELS[lang]);
+        return option === "demo" ? liveDemo(text) + panel : panel;
+      },
       // Short code stays on one line, so an option like --watch never breaks after its dashes.
       codespan: ({ text }) => `<code${text.length <= LONGEST_UNBROKEN ? ' class="whitespace-nowrap"' : ""}>${esc(text)}</code>`,
       heading({ tokens, depth }) {
@@ -65,6 +78,7 @@ export function renderDoc(source: string, widgets: Record<string, string> = {}):
   const html = (marked.parse(body) as string)
     .replaceAll("<table>", '<div class="table-scroll"><table>')
     .replaceAll("</table>", "</table></div>")
+    .replace(/<p>\{\{source-([\w-]+)\}\}<\/p>/g, (_, name) => sourcePanel(name))
     .replace(/<p>\{\{([\w-]+)\}\}<\/p>/g, (_, name) => {
       if (!(name in widgets)) throw new Error(`Unknown widget {{${esc(name)}}} in "${title}"`);
       return widgets[name];

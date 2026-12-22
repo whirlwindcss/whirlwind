@@ -1,0 +1,268 @@
+/*
+ * Ready-made classes, turned on with @import "@whirlwindcss/core/components".
+ * States sit inside :where(), so any other class on the element wins, hovered or not.
+ */
+@utility btn {
+  @apply inline-flex h-10 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-lg border border-line bg-raised px-4 text-sm font-semibold whitespace-nowrap text-ink select-none;
+  transition: scale 120ms var(--ease-out-quint);
+  @media (prefers-reduced-motion: no-preference) {
+    &:where(:active) {
+      scale: var(--ww-press-scale, 0.97);
+    }
+  }
+  @media (pointer: coarse) {
+    @apply h-11;
+  }
+  @media (hover: hover) {
+    &:where(:hover) {
+      @apply bg-surface;
+    }
+  }
+  &:where(:focus-visible) {
+    @apply outline-2 outline-offset-2 outline-link;
+  }
+  &:where(:disabled, [aria-disabled="true"]) {
+    @apply pointer-events-none opacity-50;
+  }
+}
+@utility btn-primary {
+  @apply border-transparent bg-primary text-on-primary;
+  @media (hover: hover) {
+    &:where(:hover) {
+      background-color: color-mix(in oklab, var(--color-primary) 88%, var(--color-ink));
+    }
+  }
+}
+@utility btn-danger {
+  @apply border-transparent bg-danger text-on-danger;
+  @media (hover: hover) {
+    &:where(:hover) {
+      background-color: color-mix(in oklab, var(--color-danger) 88%, var(--color-ink));
+    }
+  }
+}
+@utility btn-ghost {
+  @apply border-transparent bg-transparent text-ink;
+  @media (hover: hover) {
+    &:where(:hover) {
+      @apply bg-ink/8;
+    }
+  }
+}
+@utility btn-sm {
+  @apply h-8 px-3 text-xs;
+  @media (pointer: coarse) {
+    @apply h-11;
+  }
+}
+@utility btn-lg {
+  @apply h-12 px-6 text-base;
+}
+
+@utility card {
+  @apply rounded-xl border border-line bg-raised p-6 text-ink;
+}
+
+@utility input {
+  @apply block h-10 w-full rounded-lg border border-muted/85 bg-page px-3 text-base text-ink;
+  @media (pointer: coarse) {
+    @apply h-11;
+  }
+  /* Smaller text makes iPhones zoom in on focus. */
+  @media (pointer: fine) {
+    @apply text-sm;
+  }
+  &::placeholder {
+    @apply text-muted;
+  }
+  &:where(textarea, select:is([multiple], [size]:not([size="1"]))) {
+    @apply h-auto min-h-24 py-2;
+  }
+  &:where(:focus-visible) {
+    @apply border-link outline-2 -outline-offset-1 outline-link;
+  }
+  &:where([aria-invalid="true"], :user-invalid) {
+    @apply border-danger outline-danger;
+  }
+  &:where(:disabled) {
+    @apply cursor-not-allowed opacity-50;
+  }
+}
+
+@utility badge {
+  @apply inline-flex h-6 shrink-0 items-center gap-1 rounded-full border border-line bg-surface px-2.5 text-xs font-medium whitespace-nowrap text-ink;
+}
+@utility badge-primary {
+  @apply border-transparent bg-primary text-on-primary;
+}
+@utility badge-success {
+  @apply border-transparent bg-success text-on-success;
+}
+@utility badge-warning {
+  @apply border-transparent bg-warning text-on-warning;
+}
+@utility badge-danger {
+  @apply border-transparent bg-danger text-on-danger;
+}
+
+@utility skeleton {
+  /* The border shows up in high contrast modes, which drop backgrounds. */
+  @apply rounded-md border border-transparent bg-ink/10;
+  @media (prefers-reduced-motion: no-preference) {
+    @apply animate-pulse;
+  }
+}
+
+/* <dialog class="dialog">, opened with showModal() or a command button. */
+@utility dialog {
+  @apply m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border border-line bg-raised p-6 text-ink shadow-xl enter-fade enter-scale exit-fade exit-scale;
+  &::backdrop {
+    background-color: rgb(0 0 0 / 0.5);
+    opacity: 0;
+    transition:
+      opacity var(--ww-exit-duration, 120ms) var(--ease-out-quint),
+      display 120ms allow-discrete,
+      overlay 120ms allow-discrete;
+  }
+  &:where([open])::backdrop {
+    opacity: 1;
+    transition-duration: var(--ww-enter-duration, 180ms);
+    @starting-style {
+      opacity: 0;
+    }
+  }
+}
+
+/* <div popover class="menu">, opened by a button with popovertarget. */
+@utility menu {
+  @apply max-h-[calc(100dvh-1rem)] min-w-44 overflow-y-auto overscroll-contain rounded-xl border border-line bg-raised p-1 text-sm text-ink shadow-lg enter-fade enter-scale exit-fade;
+  @supports (position-area: bottom) {
+    @apply inset-auto m-0 my-1 origin-top-left;
+    /* Scrolls in the space it has, and opens upward when that is under 12rem. */
+    max-height: max(12rem, calc(100% - 0.5rem));
+    position-area: block-end span-inline-end;
+    /* Follows the direction of the section it is in, where that is supported. */
+    position-area: self-block-end span-self-inline-end;
+    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+    &:where(:dir(rtl)) {
+      @apply origin-top-right;
+    }
+  }
+  & > :where(a, button) {
+    @apply flex min-h-9 w-full cursor-pointer items-center gap-2 rounded-lg px-3 text-start;
+    @media (pointer: coarse) {
+      @apply min-h-11;
+    }
+  }
+  & > :where(a, button):where(:hover, :focus-visible) {
+    @apply bg-ink/8;
+  }
+  & > :where(a, button):where(:focus-visible) {
+    @apply outline-2 -outline-offset-2 outline-link;
+  }
+  & > :where(button:disabled, [aria-disabled="true"]) {
+    @apply pointer-events-none opacity-50;
+  }
+  & > :where(hr) {
+    @apply mx-2 my-1 border-line;
+  }
+}
+
+/* Wraps a control and its role="tooltip" text. */
+@utility tooltip {
+  @apply relative inline-flex;
+  anchor-name: --ww-tooltip;
+  anchor-scope: --ww-tooltip;
+  & > :where([role="tooltip"]) {
+    @apply absolute bottom-full left-1/2 z-50 mb-2 hidden w-max max-w-60 origin-bottom -translate-x-1/2 rounded-md border border-transparent bg-ink px-2.5 py-1 text-xs text-page opacity-0;
+    transition:
+      opacity 120ms var(--ease-out-quint),
+      scale 120ms var(--ease-out-quint),
+      display 120ms allow-discrete;
+    /* Forgives a pointer that cuts the corner on its way to the text. */
+    transition-delay: 100ms;
+    /* Stays inside the window, and goes below when there is no room above. */
+    @supports (anchor-scope: --a) and (position-area: top) {
+      @apply fixed inset-auto my-2 translate-none;
+      position-anchor: --ww-tooltip;
+      position-area: top;
+      position-try-fallbacks: flip-block;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      scale: 0.95;
+    }
+  }
+  /* Bridges the gap, so the pointer can move onto the text. */
+  & > :where([role="tooltip"])::before {
+    content: "";
+    @apply absolute -inset-y-2.5 inset-x-0 -z-1;
+  }
+  &:where(:hover, :has(:focus-visible)) > :where([role="tooltip"]) {
+    @apply block opacity-100;
+    scale: 1;
+    transition-delay: 200ms;
+    @starting-style {
+      opacity: 0;
+      @media (prefers-reduced-motion: no-preference) {
+        scale: 0.95;
+      }
+    }
+  }
+  &:where(:has(:focus-visible)) > :where([role="tooltip"]) {
+    transition-delay: 0s;
+  }
+}
+
+/* <details class="accordion"> */
+@utility accordion {
+  @apply border-b border-line text-ink;
+  interpolate-size: allow-keywords;
+  & > :where(summary) {
+    @apply flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 py-3 font-medium;
+  }
+  & > :where(summary)::-webkit-details-marker {
+    display: none;
+  }
+  & > :where(summary):where(:focus-visible) {
+    @apply rounded-sm outline-2 outline-link;
+  }
+  & > :where(summary)::after {
+    content: "";
+    @apply me-1 mb-1 size-2 shrink-0 rotate-45 border-r-2 border-b-2 border-muted;
+    @media (prefers-reduced-motion: no-preference) {
+      transition: rotate 200ms var(--ease-in-out-cubic);
+    }
+  }
+  &:where([open]) > :where(summary)::after {
+    rotate: 225deg;
+  }
+  &::details-content {
+    block-size: 0;
+    overflow: clip;
+    @media (prefers-reduced-motion: no-preference) {
+      transition:
+        block-size 200ms var(--ease-out-quint),
+        content-visibility 200ms allow-discrete;
+    }
+  }
+  &:where([open])::details-content {
+    block-size: auto;
+    /* Clips only while it moves, so focus rings and tooltips inside can stick out. */
+    overflow: visible;
+    @media (prefers-reduced-motion: no-preference) {
+      transition:
+        block-size 200ms var(--ease-out-quint),
+        content-visibility 200ms allow-discrete,
+        overflow 200ms step-end allow-discrete;
+    }
+  }
+}
+
+/* <div popover="manual" role="status" class="toast"> */
+@utility toast {
+  @apply inset-auto end-4 bottom-4 m-0 w-max max-w-[calc(100%-2rem)] items-center gap-3 rounded-xl border border-line bg-raised px-4 py-3 text-sm text-ink shadow-lg enter-fade enter-rise exit-fade exit-fall;
+  /* Set only while open, or a closed one would stay in the way. */
+  &:where(:popover-open, :not([popover])) {
+    @apply flex;
+  }
+}

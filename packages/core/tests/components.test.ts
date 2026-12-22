@@ -1,0 +1,68 @@
+import { describe, expect, test } from "bun:test";
+import { compile } from "../src/index";
+
+const START = '@import "@whirlwindcss/core";\n@import "@whirlwindcss/core/components";\n@themes light, dark;';
+const COMPONENTS = ["btn", "card", "input", "badge", "skeleton", "dialog", "menu", "tooltip", "accordion", "toast"];
+const VARIATIONS = {
+  btn: ["btn-primary", "btn-danger", "btn-ghost", "btn-sm", "btn-lg"],
+  badge: ["badge-primary", "badge-success", "badge-warning", "badge-danger"],
+};
+const build = (classes: string[], css = START) => compile(css).build(classes);
+/** Where a class's own rule starts in the stylesheet. */
+const at = (css: string, name: string) => css.indexOf(`  .${name.replace(/[/.]/g, "\\$&")} {`);
+
+describe("components", () => {
+  test("every one makes CSS, and none does without the import", () => {
+    const all = [...COMPONENTS, ...Object.values(VARIATIONS).flat()];
+    for (const name of all) {
+      expect(at(build([name]), name)).toBeGreaterThan(-1);
+      expect(at(build([name], '@import "@whirlwindcss/core";\n@themes light, dark;'), name)).toBe(-1);
+    }
+  });
+
+  test("any other class comes after them, so it wins", () => {
+    const others = ["sr-only", "size-20", "container", "rounded-full", "p-1", "bg-red-500", "m-2", "inset-0", "scale-100", "my-own"];
+    const css = build([...others, ...COMPONENTS, ...Object.values(VARIATIONS).flat()], `${START}\n@utility my-own { position: static; }`);
+    const last = Math.max(...[...COMPONENTS, ...Object.values(VARIATIONS).flat()].map((name) => css.lastIndexOf(`  .${name} {`)));
+    for (const other of others) expect(`${other} last: ${at(css, other) > last}`).toBe(`${other} last: true`);
+  });
+
+  test("a second import changes nothing, and conditions on it are refused", () => {
+    expect(build(["btn"], `${START}\n@import "@whirlwindcss/core/components";`)).toBe(build(["btn"]));
+    expect(() => build([], START.replace('components"', 'components" layer(components)'))).toThrow("nothing can follow the name");
+  });
+
+  test("a closed popover or dialog is not kept on the page", () => {
+    for (const name of ["dialog", "menu", "toast"]) expect(build([name])).not.toMatch(new RegExp(`  \\.${name} \\{[^}]*\\bdisplay:`));
+  });
+
+  test("states add no weight, so a background class also wins on hover", () => {
+    for (const name of ["btn", "btn-primary", "btn-danger", "btn-ghost"])
+      expect(build([name])).not.toMatch(/&:(hover|active)|\.btn[\w-]*:(hover|active)/);
+  });
+
+  test("variations come after the class they change", () => {
+    for (const [base, names] of Object.entries(VARIATIONS)) {
+      for (const name of names) {
+        const css = build([name, base]);
+        expect(css.lastIndexOf(`  .${base} {`)).toBeLessThan(at(css, name));
+      }
+    }
+  });
+
+  test("work under variants and with your own @utility", () => {
+    expect(build(["md:btn"])).toContain(".md\\:btn");
+    expect(build(["btn"], `${START}\n@utility btn { letter-spacing: 1px; }`)).toContain("letter-spacing: 1px;");
+  });
+
+  test("leave no notes behind and add nothing unless used", () => {
+    expect(build([])).not.toContain("Ready-made");
+    expect(build([])).not.toContain("btn");
+  });
+
+  test("ask for a theme when there is none", () => {
+    expect(() => build(["btn"], '@import "@whirlwindcss/core";\n@import "@whirlwindcss/core/components";')).toThrow(
+      "like @themes light, dark;",
+    );
+  });
+});

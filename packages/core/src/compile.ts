@@ -1,5 +1,6 @@
 import { parseCandidate, segment } from "./candidate";
 import { addColorFallbacks } from "./color-fallback";
+import componentsCss from "./components.css" with { type: "text" };
 import { atRule, type Decl, decl, escapeClass, type Node, print, referencedVars, rule } from "./css";
 import { type Definitions, type Expander, expandDirectives, extractDefinitions, utilityNodes } from "./directives";
 import { expandGroup } from "./group";
@@ -7,7 +8,7 @@ import { mask, replaceRule } from "./mask";
 import preflightCss from "./preflight.css" with { type: "text" };
 import PROPERTY_ORDER from "./property-order";
 import { suggest } from "./suggest";
-import { extractTheme, type Theme } from "./theme";
+import { extractTheme, stripComments, type Theme } from "./theme";
 import defaultThemeCss from "./theme.css" with { type: "text" };
 import { extractThemes, type Themes } from "./themes/index";
 import { createUtilities, propertyRules, type Utilities } from "./utilities/index";
@@ -18,6 +19,7 @@ import { compare } from "./vendor/compare";
 const plain = (css: string) => css.replaceAll("\r\n", "\n").replaceAll("--theme(", "var(");
 const THEME_CSS = plain(defaultThemeCss);
 const PREFLIGHT_CSS = plain(preflightCss);
+const COMPONENTS_CSS = stripComments(plain(componentsCss)).trim();
 const ORDER = new Map(PROPERTY_ORDER.map((property, index) => [property, index]));
 
 const UTILITIES_MARKER = /@(?:whirlwind|tailwind)\s+utilities\s*;/;
@@ -25,6 +27,7 @@ const UTILITIES_MARKER = /@(?:whirlwind|tailwind)\s+utilities\s*;/;
 const IMPORT = /@import\s+(?:url\((?:"[^"]*"|'[^']*'|[^)]*)\)|"[^"]*"|'[^']*')[^;]*;/g;
 const LAYER_STATEMENT = /@layer\s+[^{};]+;/g;
 export const FRAMEWORK_IMPORT = /@import\s+["']@whirlwindcss\/core["']\s*;/;
+const COMPONENTS_IMPORT = /@import\s+["']@whirlwindcss\/core\/components(?:\.css)?["']\s*;/g;
 export const THEME_IMPORT = /@import\s+["']@whirlwindcss\/core\/theme(\.css)?["']\s*;/;
 
 export type Compiler = {
@@ -63,10 +66,19 @@ export function compile(input: string): Compiler {
     preflight = PREFLIGHT_CSS;
   }
   css = replaceRule(css, THEME_IMPORT, THEME_CSS);
+  const components = pullOut(css, COMPONENTS_IMPORT);
+  const usesComponents = components.pulled !== "";
+  if (usesComponents) css = `${components.rest}\n${COMPONENTS_CSS}`;
+  if (/@import\s+["']@whirlwindcss\/core\/components/.test(mask(css, { keepStrings: true }))) {
+    throw new Error('@whirlwindcss/core/components: nothing can follow the name. Write @import "@whirlwindcss/core/components";');
+  }
 
   const named = extractThemes(css);
   const { theme, rest } = extractTheme(named.rest);
   const themes = named.resolve(theme);
+  if (usesComponents && themes.names.length === 0) {
+    throw new Error("@whirlwindcss/core/components needs a theme for its colors. Add a list, like @themes light, dark;");
+  }
   // The first theme is the page's default. The others may name tokens it lacks, which then need a class too.
   const [first, ...others] = themes.all.values();
   for (const [name, value] of first?.values ?? []) theme.set(name, value);
@@ -81,6 +93,7 @@ export function compile(input: string): Compiler {
   const utilities = createUtilities(theme);
   const variants = createVariants(theme, themes.darkVariant());
   const definitions = extractDefinitions(rest);
+  if (usesComponents) for (const [, name] of COMPONENTS_CSS.matchAll(/^@utility ([\w-]+)/gm)) utilities.components.add(name);
   defineVariants(definitions.variants, variants, theme);
   const applied: Node[] = [];
   const expander = createExpander(theme, utilities, variants, definitions.utilities);
@@ -306,6 +319,9 @@ function formatKeyframes(block: string): string {
 }
 
 /** One class, fully generated, with its sort keys. Null when it is not a class we know. */
+/** Real properties count up from 0. */
+const BEFORE_EVERYTHING = -1;
+
 function generate(raw: string, selector: string, theme: Theme, utilities: Utilities, variants: Variants): Entry | null {
   const candidate = parseCandidate(raw, utilities);
   if (!candidate) return null;
@@ -320,7 +336,9 @@ function generate(raw: string, selector: string, theme: Theme, utilities: Utilit
   if (!targets) return null;
   const printable = withoutSortHints(nodes);
   const out = targets.flatMap((target) => place(printable, target));
-  return { candidate: raw, nodes: out, variants: candidate.variants, variantSort: 0n, propertySort: order, count };
+  const isComponent = candidate.kind === "static" && utilities.components.has(candidate.root);
+  const sort = isComponent ? [BEFORE_EVERYTHING, ...order] : order;
+  return { candidate: raw, nodes: out, variants: candidate.variants, variantSort: 0n, propertySort: sort, count };
 }
 
 /** Puts a utility's nodes under one variant target: its selectors, then its at-rule wrappers. */

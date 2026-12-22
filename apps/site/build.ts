@@ -2,6 +2,7 @@ import { cp, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { compile } from "../../packages/core/src/compile";
 import { minify } from "../../packages/core/src/minify";
+import { componentSource } from "./src/component-source";
 import { GUIDES } from "./src/config";
 import { classesOverview, docLayout, referenceContent } from "./src/docs";
 import { sectionOf } from "./src/header";
@@ -46,7 +47,13 @@ async function renderPages(): Promise<{ pages: Map<string, string>; guides: Map<
     const source = await readFile(join(root, "content", `${slug}.md`), "utf8");
     const doc = renderDoc(source, widgets());
     const body = docLayout(slug, { ...doc, content: `<div class="prose">${doc.html}</div>`, markdown: true });
-    guides.set(`docs/${slug}.md`, source.replace(/^\{\{[\w-]+\}\}\r?\n\r?\n/gm, ""));
+    guides.set(
+      `docs/${slug}.md`,
+      source
+        .replace(/^```html demo$/gm, "```html")
+        .replace(/^\{\{source-([\w-]+)\}\}$/gm, (_, name) => `The classes behind it\n\n\`\`\`css\n${componentSource(name)}\n\`\`\``)
+        .replace(/^\{\{[\w-]+\}\}\r?\n\r?\n/gm, ""),
+    );
     pages.set(
       `docs/${slug}/index.html`,
       page({ title: `${doc.title} · Whirlwind CSS`, description: doc.description, body, section: sectionOf(slug) }),

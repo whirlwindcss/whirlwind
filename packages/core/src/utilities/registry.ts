@@ -16,6 +16,9 @@ export class Utilities {
   /** Custom properties registered with @property when a utility uses them. */
   readonly properties = new Map<string, { syntax: string; initial?: string }>();
 
+  /** Ready-made classes such as `btn`. They sort ahead of everything else, so any other class wins. */
+  readonly components = new Set<string>();
+
   static(name: string, build: () => Output): void {
     this.statics.set(name, build);
   }
