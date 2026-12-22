@@ -1,5 +1,6 @@
 import { decodeArbitrary, segment } from "./candidate";
 import { escapeClass } from "./css";
+import { callFunctions } from "./functions";
 import type { Theme } from "./theme";
 import { compareBreakpoints } from "./vendor/compare-breakpoints";
 
@@ -242,7 +243,9 @@ export function applyVariants(target: Target, raws: string[], variants: Variants
     const result = variants.resolve(raw, theme);
     if (!result) return null;
     const branches = result.branches ?? [result];
-    targets = targets.flatMap((current) => branches.map((branch) => applyOne(current, branch)));
+    targets = targets.flatMap((current) =>
+      branches.map((branch) => applyOne(current, { ...branch, wrap: branch.wrap?.map((prelude) => callFunctions(prelude, theme, true)) })),
+    );
   }
   return targets.map((t) => ({ ...t, selectors: t.selectors.map(tidySelector) }));
 }
@@ -388,13 +391,18 @@ export function createVariants(theme: Theme, dark: VariantResult | null = null):
   const breakpoints = [...theme.values]
     .filter(([name]) => name.startsWith("--breakpoint-"))
     .map(([name, value]) => [name.slice("--breakpoint-".length), value] as const);
+  /** `48rem`, or a call that stands for one. */
+  const written = (value: string): string | null => {
+    const size = callFunctions(value, theme, true);
+    return /^\d/.test(size) ? size : null;
+  };
   v.functional("max", (value) => {
-    const bp = theme.get(`--breakpoint-${value}`) ?? (/^\d/.test(value) ? value : null);
+    const bp = theme.get(`--breakpoint-${value}`) ?? written(value);
     return bp ? { wrap: [`media (width < ${bp})`] } : null;
   });
   for (const [name, value] of breakpoints) v.static(name, { wrap: [`media (width >= ${value})`] });
   v.functional("min", (value) => {
-    const bp = theme.get(`--breakpoint-${value}`) ?? (/^\d/.test(value) ? value : null);
+    const bp = theme.get(`--breakpoint-${value}`) ?? written(value);
     return bp ? { wrap: [`media (width >= ${bp})`] } : null;
   });
 
@@ -404,7 +412,7 @@ export function createVariants(theme: Theme, dark: VariantResult | null = null):
     (p: Parsed): string | null => {
       if (p.kind === "static") return theme.get(`${namespace}-${p.raw}`) ?? null;
       if (!p.value) return null;
-      if (p.value.startsWith("[")) return decodeArbitrary(p.value.slice(1, -1));
+      if (p.value.startsWith("[")) return callFunctions(decodeArbitrary(p.value.slice(1, -1)), theme, true);
       return theme.get(`${namespace}-${p.value}`) ?? null;
     };
   const byWidth = (namespace: string, direction: "asc" | "desc") => (a: Parsed, z: Parsed) => {

@@ -5,11 +5,13 @@
 import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
 
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
+import postcss from "postcss";
 import { build, createServer } from "vite";
 import { compile } from "../dist/index.js";
 import whirlwind from "../dist/vite.js";
@@ -50,6 +52,12 @@ try {
       assert.ok((await read(copy)).includes(name), `${copy.join(" ")} is missing ${name}`);
     }
   }
+  // Next.js loads the PostCSS plugin with require().
+  const plugin = createRequire(import.meta.url)("../dist/postcss.cjs");
+  const styled = await postcss([plugin({ base: root })]).process('@import "@whirlwindcss/core";', { from: join(root, "src/app.css") });
+  assert.match(styled.css, /\.p-103 \{/);
+  assert.equal(typeof createRequire(import.meta.url)("../dist/turbopack.cjs"), "function");
+
   // The command is JavaScript too, so it needs no Bun.
   save("index.html", '<p class="p-1 fade-in">');
   const cli = fileURLToPath(new URL("../dist/cli/index.js", import.meta.url));

@@ -10,7 +10,23 @@ import { hasMathFn } from "../vendor/math-operators";
  */
 
 export type DataType =
-  "color" | "length" | "percentage" | "number" | "url" | "position" | "bg-size" | "image" | "angle" | "family-name" | "generic-name";
+  | "color"
+  | "length"
+  | "percentage"
+  | "number"
+  | "url"
+  | "position"
+  | "bg-size"
+  | "image"
+  | "angle"
+  | "family-name"
+  | "generic-name"
+  | "integer"
+  | "ratio"
+  | "line-width"
+  | "absolute-size"
+  | "relative-size"
+  | "vector";
 
 const NUMBER = String.raw`[+-]?\d*\.?\d+(?:[eE][+-]?\d+)?`;
 const LENGTH_UNITS =
@@ -19,6 +35,7 @@ const IS_NUMBER = new RegExp(`^${NUMBER}$`);
 const IS_PERCENTAGE = new RegExp(`^${NUMBER}%$`);
 const IS_LENGTH = new RegExp(`^${NUMBER}(${LENGTH_UNITS})$`);
 const IS_ANGLE = new RegExp(`^${NUMBER}(deg|rad|grad|turn)$`);
+const IS_RATIO = new RegExp(`^${NUMBER}\\s*/\\s*${NUMBER}$`);
 const IS_URL = /^url\(.*\)$/;
 const IS_IMAGE_FN = /^(?:element|image|cross-fade|image-set)\(/;
 const IS_GRADIENT_FN = /^(repeating-)?(conic|linear|radial)-gradient\(/;
@@ -38,6 +55,9 @@ const GENERIC_NAMES = new Set([
   "emoji",
   "fangsong",
 ]);
+
+const ABSOLUTE_SIZE = /^(?:x{1,3}-large|x{1,2}-small|large|medium|small)$/;
+const IS_VECTOR = new RegExp(`^${NUMBER} +${NUMBER} +${NUMBER}$`);
 
 const isNumber = (value: string) => IS_NUMBER.test(value) || hasMathFn(value);
 const isPercentage = (value: string) => IS_PERCENTAGE.test(value) || hasMathFn(value);
@@ -101,12 +121,20 @@ const checks: Record<DataType, (value: string) => boolean> = {
   angle: (value) => IS_ANGLE.test(value),
   "family-name": isFamilyName,
   "generic-name": (value) => GENERIC_NAMES.has(value),
+  integer: isPositiveInteger,
+  "line-width": (value) => segment(value, " ").every((part) => isLength(part) || isNumber(part) || /^(?:thin|medium|thick)$/.test(part)),
+  "absolute-size": (value) => ABSOLUTE_SIZE.test(value),
+  "relative-size": (value) => value === "larger" || value === "smaller",
+  vector: (value) => IS_VECTOR.test(value),
+  ratio: (value) => IS_RATIO.test(value) || hasMathFn(value),
 };
 
 export function inferDataType(value: string, types: DataType[]): DataType | null {
   if (value.startsWith("var(")) return null;
   return types.find((type) => checks[type](value)) ?? null;
 }
+
+export const isDataType = (name: string): name is DataType => Object.hasOwn(checks, name);
 
 /** True for a whole number written the canonical way: `5`, never `05` or `5.0`. */
 export function isPositiveInteger(value: string): boolean {

@@ -21,6 +21,20 @@ const built = await Bun.build({
 });
 if (!built.success) throw new AggregateError(built.logs, "The JavaScript build failed");
 
+// Next.js and others load these with require(), and expect the function itself.
+const required = ["postcss", "turbopack"];
+await Promise.all(
+  required.map(async (name) => {
+    const plugin = await Bun.build({ entrypoints: [join(root, `src/${name}.ts`)], target: "node", format: "cjs" });
+    if (!plugin.success) throw new AggregateError(plugin.logs, `The ${name} build failed`);
+    const code = await plugin.outputs[0].text();
+    await writeFile(
+      join(dist, `${name}.cjs`),
+      `${code}\nmodule.exports = module.exports.default;\nmodule.exports.default = module.exports;\n`,
+    );
+  }),
+);
+
 // The guides travel with the package, so AI tools and the MCP server read the ones for this version.
 const docs = join(root, "docs");
 const guides = join(root, "../../apps/site/content");
@@ -34,7 +48,14 @@ for (const file of await readdir(guides)) {
 
 const types = Bun.spawnSync(
   [
-    ...["bunx", "tsc", "--ignoreConfig", ...entrypoints, join(root, "src", "css-text.d.ts")],
+    ...[
+      "bunx",
+      "tsc",
+      "--ignoreConfig",
+      ...entrypoints,
+      ...required.map((name) => join(root, `src/${name}.ts`)),
+      join(root, "src", "css-text.d.ts"),
+    ],
     ...["--declaration", "--emitDeclarationOnly", "--rewriteRelativeImportExtensions", "--rootDir", join(root, "src"), "--outDir", dist],
     ...["--target", "ES2023", "--module", "Preserve", "--moduleResolution", "bundler", "--strict", "--skipLibCheck", "--types", "bun"],
   ],

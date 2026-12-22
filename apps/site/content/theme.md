@@ -76,6 +76,26 @@ A class Whirlwind does not know stops the build and tells you which one it was.
 
 Other classes still win over it, so `card p-2` has the smaller padding.
 
+End the name in `-*` to take a value.
+
+```css
+@utility glow-* {
+  box-shadow: 0 0 calc(--value(integer) * 1px) --alpha(var(--color-sky-500) / 50%);
+}
+```
+
+Now `glow-10`, `glow-24` and `md:glow-40` all work. Use `--value([length])` for values in brackets, `--value(--color-*)` for names from your theme, and `--modifier(integer)` for what comes after a slash.
+
+## Use your theme in CSS
+
+| Write                                  | To get                                   |
+| -------------------------------------- | ---------------------------------------- |
+| `--spacing(4)`                         | The same size as `p-4`                   |
+| `--alpha(var(--color-sky-500) / 50%)`  | The same color as `bg-sky-500/50`        |
+| `theme(--breakpoint-md)`               | The value itself, which `@media` needs   |
+
+They work in brackets too, like `w-[--spacing(18)]`.
+
 ## Make your own variants
 
 `@custom-variant` names a selector or a media query. Write `&` where the element goes.

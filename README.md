@@ -173,11 +173,8 @@ Whirlwind compiles each class with its own engine and with Tailwind CSS 4.3.5, t
 
 Not supported yet
 
-- `@utility` names that end in `-*`
 - `@plugin` and `@config`, so JavaScript plugins and config files are not loaded
-- The `theme()` and `--spacing()` functions
 - Options on `@theme` other than `inline`, and on the import, such as `prefix()`
-- A PostCSS plugin. Use the [Vite plugin](https://whirlwindcss.com/docs/vite/) or the [command line](https://whirlwindcss.com/docs/cli/) instead.
 
 The [compatibility page](https://whirlwindcss.com/docs/compatibility/) says what happens today with each one.
 

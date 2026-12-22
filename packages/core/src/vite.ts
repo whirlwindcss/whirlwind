@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import type { Plugin, ResolvedConfig, ViteDevServer } from "vite";
-import { compile, FRAMEWORK_IMPORT, THEME_IMPORT } from "./compile";
+import { compile, importsWhirlwind } from "./compile";
 import { extractCandidates } from "./extract";
 import { inlineImports } from "./imports";
 import { mask } from "./mask";
@@ -103,16 +103,12 @@ export default function whirlwind(): Plugin {
       const environment = this.environment?.name ?? "";
       const key = `${environment}\0${id}`;
       const imported = new Set<string>();
-      const isRoot = (css: string) => {
-        const real = mask(css, { keepStrings: true });
-        return FRAMEWORK_IMPORT.test(real) || THEME_IMPORT.test(real);
-      };
       try {
         const css = inlineImports(source, file, (path) => {
           imported.add(slashes(path));
           this.addWatchFile(path);
         });
-        if (!isRoot(css)) {
+        if (!importsWhirlwind(css)) {
           sheets.delete(key);
           if (DIRECTIVE.test(mask(css))) {
             this.warn(
@@ -133,7 +129,7 @@ export default function whirlwind(): Plugin {
         return { code, map: { mappings: "" } };
       } catch (error) {
         // Not ours, so Vite says what is wrong with it.
-        if (!isRoot(source)) return;
+        if (!importsWhirlwind(source)) return;
         const last = sheets.get(key);
         const sources = last?.sources ?? sourceFiles(config.root);
         sheets.set(key, { id, environment, seen: last?.seen ?? new Set(), waitingFor: imported, sources });

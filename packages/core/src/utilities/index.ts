@@ -35,6 +35,10 @@ export function createUtilities(theme: Theme): Utilities {
   scroll(kit);
   masks(kit);
   // Whirlwind's own utilities register last, after every Tailwind family.
+  const before = u.names();
+  const tailwind = new Set([...before.statics, ...before.roots]);
   whirlwindMotion(kit);
+  const { statics, roots } = u.names();
+  for (const name of [...statics, ...roots]) if (!tailwind.has(name)) u.additions.add(name);
   return u;
 }

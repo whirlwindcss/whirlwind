@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, relative, resolve } from "node:path";
 import { mask } from "./mask";
+import { packageCss } from "./package-css";
 
 /** An `@import` with its quoted or `url()` target, and whatever follows it. */
 const IMPORT = /@import\s+(?:url\(\s*(?:"([^"]*)"|'([^']*)'|([^"')\s]+))\s*\)|"([^"]*)"|'([^']*)')([^;{}]*);/g;
@@ -26,8 +27,9 @@ export function inlineImports(css: string, file: string, onFile: (path: string) 
       const written = (match[1] ?? match[2] ?? match[3] ?? match[4] ?? match[5]).trim();
       const conditions = match[6].trim();
       const inString = !real.startsWith("@import", match.index);
-      if (inString || !isOwn(written, folder) || TAILWIND_OPTION.test(conditions)) continue;
-      const target = resolve(folder, written);
+      if (inString || TAILWIND_OPTION.test(conditions)) continue;
+      const target = isOwn(written, folder) ? resolve(folder, written) : packageCss(written, folder);
+      if (!target) continue;
       out += rebase(source.slice(index, match.index), folder, root);
       index = match.index + match[0].length;
       // A file that imports itself, through others or not, is already on its way in.
