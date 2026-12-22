@@ -4,10 +4,11 @@ import { inlineImports } from "../imports";
 import { definedClasses } from "../lint/index";
 import { mask } from "../mask";
 import { listFiles } from "../scan";
+import { type SourceFiles, sourceFiles } from "../source-files";
 import { readText } from "./shared";
 
 /** What a check needs to know about a project: its compiled stylesheet and the classes it defines itself. */
-export type Project = { compiler: Compiler; stylesheet: string | null; isOwn: (name: string) => boolean };
+export type Project = { compiler: Compiler; stylesheet: string | null; isOwn: (name: string) => boolean; files: SourceFiles };
 
 const STYLES = /\.(?:css|scss|sass|less|pcss)$/;
 const ENTRY = /@import\s+["']@whirlwindcss\/core["']/;
@@ -25,7 +26,9 @@ export function readProject(cwd: string, input?: string): Project {
   if (found.length > 1) throw new Error(`Several stylesheets import Whirlwind. Pick one with -i: ${found.join(", ")}`);
   const [stylesheet = null] = found;
   const path = stylesheet === null ? null : join(cwd, stylesheet);
-  const compiler = compile(path === null ? EVERYTHING : inlineImports(readText(path), path));
-  const own = new Set(sheets.flatMap(({ text }) => [...definedClasses(text)]));
-  return { compiler, stylesheet, isOwn: (name) => own.has(name) };
+  const css = path === null ? EVERYTHING : inlineImports(readText(path), path);
+  const files = sourceFiles(cwd, css, path);
+  // Packages named with @source bring stylesheets of their own.
+  const own = new Set([...sheets.map(({ text }) => text), ...files.styles.map(readText)].flatMap((text) => [...definedClasses(text)]));
+  return { compiler: compile(css), stylesheet, isOwn: (name) => own.has(name), files };
 }

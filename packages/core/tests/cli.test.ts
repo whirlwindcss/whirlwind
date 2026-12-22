@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -62,6 +62,43 @@ describe("cli: --watch", () => {
     expect(css).toContain(".p-2 ");
     expect(css).not.toContain(".p-1 ");
     expect(css).not.toContain(".p-7 ");
+  }, 15_000);
+
+  test("follows a folder outside the project once @source names it", async () => {
+    const ui = mkdtempSync(join(tmpdir(), "whirlwind-ui-"));
+    cleanups.push(() => rmSync(ui, { recursive: true, force: true, maxRetries: 5 }));
+    writeFileSync(join(ui, "button.html"), '<p class="p-21">');
+    const { save, until } = await watched(START);
+    save("app.css", `@import "@whirlwindcss/core";\n@source "${ui.replaceAll("\\", "/")}";`);
+    expect(await until((text) => text.includes(".p-21 "))).toContain(".p-21 ");
+    await Bun.sleep(300);
+    writeFileSync(join(ui, "button.html"), '<p class="p-22">');
+    expect(await until((text) => text.includes(".p-22 "))).toContain(".p-22 ");
+  }, 15_000);
+
+  test("follows a linked package", async () => {
+    const ui = mkdtempSync(join(tmpdir(), "whirlwind-ui-"));
+    cleanups.push(() => rmSync(ui, { recursive: true, force: true, maxRetries: 5 }));
+    writeFileSync(join(ui, "button.html"), '<p class="p-21">');
+    const { dir, save, until } = await watched(START);
+    mkdirSync(join(dir, "node_modules/@acme"), { recursive: true });
+    symlinkSync(ui, join(dir, "node_modules/@acme/ui"), "junction");
+    save("app.css", '@import "@whirlwindcss/core";\n@source "./node_modules/@acme/ui";');
+    expect(await until((text) => text.includes(".p-21 "))).toContain(".p-21 ");
+    await Bun.sleep(300);
+    writeFileSync(join(ui, "button.html"), '<p class="p-22">');
+    expect(await until((text) => text.includes(".p-22 "))).toContain(".p-22 ");
+  }, 15_000);
+
+  test("finds a folder that is made after it starts", async () => {
+    const root = mkdtempSync(join(tmpdir(), "whirlwind-later-"));
+    cleanups.push(() => rmSync(root, { recursive: true, force: true, maxRetries: 5 }));
+    const later = join(root, "packages/later");
+    const { until } = await watched({ ...START, "app.css": `@import "@whirlwindcss/core";\n@source "${later.replaceAll("\\", "/")}";` });
+    mkdirSync(later, { recursive: true });
+    await Bun.sleep(300);
+    writeFileSync(join(later, "l.html"), '<p class="p-23">');
+    expect(await until((text) => text.includes(".p-23 "))).toContain(".p-23 ");
   }, 15_000);
 
   test("keeps the last good stylesheet while the input has a mistake", async () => {

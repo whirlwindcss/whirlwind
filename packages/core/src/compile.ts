@@ -7,6 +7,7 @@ import { expandGroup } from "./group";
 import { mask, replaceRule } from "./mask";
 import preflightCss from "./preflight.css" with { type: "text" };
 import PROPERTY_ORDER from "./property-order";
+import { extractSources } from "./sources";
 import { suggest } from "./suggest";
 import { extractTheme, stripComments, type Theme } from "./theme";
 import defaultThemeCss from "./theme.css" with { type: "text" };
@@ -26,7 +27,7 @@ const UTILITIES_MARKER = /@(?:whirlwind|tailwind)\s+utilities\s*;/;
 /** An @import with its quoted or url() target, which may hold semicolons. */
 const IMPORT = /@import\s+(?:url\((?:"[^"]*"|'[^']*'|[^)]*)\)|"[^"]*"|'[^']*')[^;]*;/g;
 const LAYER_STATEMENT = /@layer\s+[^{};]+;/g;
-export const FRAMEWORK_IMPORT = /@import\s+["']@whirlwindcss\/core["']\s*;/;
+export const FRAMEWORK_IMPORT = /@import\s+["']@whirlwindcss\/core["'](?:\s+source\((?:"[^"]*"|'[^']*'|[^"')])*\))?\s*;/;
 const COMPONENTS_IMPORT = /@import\s+["']@whirlwindcss\/core\/components(?:\.css)?["']\s*;/g;
 export const THEME_IMPORT = /@import\s+["']@whirlwindcss\/core\/theme(\.css)?["']\s*;/;
 
@@ -62,8 +63,10 @@ type Entry = {
  * generated classes go.
  */
 export function compile(input: string): Compiler {
-  const usesFramework = FRAMEWORK_IMPORT.test(mask(input, { keepStrings: true }));
-  let css = input;
+  const { rest: written, sources } = extractSources(input);
+  const never = new Set(sources.never);
+  const usesFramework = FRAMEWORK_IMPORT.test(mask(written, { keepStrings: true }));
+  let css = written;
   let preflight = "";
   if (usesFramework) {
     css = replaceRule(css, FRAMEWORK_IMPORT, `${THEME_CSS}\n@whirlwind utilities;`);
@@ -166,7 +169,7 @@ export function compile(input: string): Compiler {
         });
     },
     build(candidates) {
-      const all = [...new Set(candidates)].flatMap(entries);
+      const all = [...new Set([...candidates, ...sources.always])].filter((name) => !never.has(name)).flatMap(entries);
       const sorted = withVariantOrder(all, variants);
       sorted.sort(compareEntries);
       const nodes = mergeAtRules(sorted.flatMap((e) => e.nodes));

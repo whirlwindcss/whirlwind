@@ -53,6 +53,8 @@ Files ending in `html`, `js`, `jsx`, `ts`, `tsx`, `vue`, `svelte`, `astro`, `md`
 
 Whirlwind skips `node_modules`, `dist`, `build`, `out`, `coverage` and any folder whose name starts with a dot. It also skips notes for AI tools, such as `AGENTS.md`.
 
+To read other folders too, such as a package next to yours, see [Where classes are found](/docs/sources/).
+
 ## More than one stylesheet
 
 `@import "./buttons.css";` brings in another file from your project, and `@apply` and `@theme` work inside it. The file has to exist, or the build stops with an error.

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { build, createServer, type InlineConfig } from "vite";
@@ -181,6 +181,30 @@ describe("vite dev", () => {
     save("src/partial.html", '<p class="p-11">');
     expect(await until(".p-11 ")).toContain(".p-11 ");
     expect(sent).toContain("update");
+  }, 20_000);
+
+  test("follows a neighboring package named with @source", async () => {
+    const ui = realpathSync.native(mkdtempSync(join(tmpdir(), "whirlwind-ui-")));
+    cleanups.push(() => rmSync(ui, { recursive: true, force: true, maxRetries: 5 }));
+    writeFileSync(join(ui, "button.js"), 'export default "p-21";');
+    const { css, until } = await served({ "src/app.css": `@import "@whirlwindcss/core";\n@source "${ui.replaceAll("\\", "/")}";` });
+    expect(await css()).toContain(".p-21 ");
+    writeFileSync(join(ui, "button.js"), 'export default "p-22";');
+    expect(await until(".p-22 ")).toContain(".p-22 ");
+  }, 20_000);
+
+  test("follows a linked package named by its place in node_modules", async () => {
+    const ui = realpathSync.native(mkdtempSync(join(tmpdir(), "whirlwind-ui-")));
+    cleanups.push(() => rmSync(ui, { recursive: true, force: true, maxRetries: 5 }));
+    writeFileSync(join(ui, "button.js"), 'export default "p-21";');
+    const { server, save, until } = await served();
+    mkdirSync(join(server.config.root, "node_modules/@acme"), { recursive: true });
+    symlinkSync(ui, join(server.config.root, "node_modules/@acme/ui"), "junction");
+    save("src/app.css", '@import "@whirlwindcss/core";\n@source "../node_modules/@acme/*";');
+    expect(await until(".p-21 ")).toContain(".p-21 ");
+    await Bun.sleep(300); // Vite starts watching the folder just after it is named
+    writeFileSync(join(ui, "button.js"), 'export default "p-22";');
+    expect(await until(".p-22 ")).toContain(".p-22 ");
   }, 20_000);
 
   test("ignores files the scan never reads", async () => {

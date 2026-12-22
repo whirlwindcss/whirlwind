@@ -8,7 +8,8 @@ import { type Page, searchPages } from "../src/cli/docs";
 import guide from "../src/cli/guide.md" with { type: "text" };
 import { answer, answerLine, tools } from "../src/cli/mcp";
 import { compile } from "../src/compile";
-import { isScanned, scan } from "../src/scan";
+import { scan } from "../src/scan";
+import { sourceFiles } from "../src/source-files";
 
 const folders: string[] = [];
 afterEach(() => {
@@ -64,10 +65,10 @@ describe("whirlwind check", () => {
 describe("whirlwind agents", () => {
   test("a build never reads the notes, or every class they explain would end up in the CSS", () => {
     const folder = project({ "AGENTS.md": "btn-primary", "docs/CLAUDE.md": "btn-danger", "a.html": '<p class="p-1">' });
-    const { candidates, files } = scan(folder);
+    const { candidates, files } = scan(sourceFiles(folder).files);
     expect(files).toHaveLength(1);
     expect(candidates.has("btn-primary")).toBe(false);
-    expect(isScanned(join(folder, "AGENTS.md"), folder)).toBe(false);
+    expect(sourceFiles(folder).has(join(folder, "AGENTS.md"))).toBe(false);
   });
   test("every class the guide names is real", () => {
     const compiler = compile('@import "@whirlwindcss/core";\n@import "@whirlwindcss/core/components";\n@themes light, dark;');

@@ -1,11 +1,12 @@
 import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { dirname, resolve } from "node:path";
 import type { Plugin, ResolvedConfig, ViteDevServer } from "vite";
 import { compile, FRAMEWORK_IMPORT, THEME_IMPORT } from "./compile";
 import { extractCandidates } from "./extract";
 import { inlineImports } from "./imports";
 import { mask } from "./mask";
-import { isInside, isScanned, scan } from "./scan";
+import { isInside, scan } from "./scan";
+import { type SourceFiles, sourceFiles } from "./source-files";
 
 /** `?raw`, `?url` and workers want the file as it is. */
 const AS_IS = /[?&](?:raw|url|worker|sharedworker)\b/;
@@ -24,6 +25,8 @@ type Sheet = {
   seen: Set<string>;
   /** The files it imports, when it could not be built. Any of them may be the fix. */
   waitingFor: Set<string>;
+  /** Where its class names come from. */
+  sources: SourceFiles;
 };
 
 const slashes = (path: string) => path.replaceAll("\\", "/");
@@ -36,15 +39,16 @@ const slashes = (path: string) => path.replaceAll("\\", "/");
 export default function whirlwind(): Plugin {
   let config: ResolvedConfig;
   const sheets = new Map<string, Sheet>();
+  let watcher: ViteDevServer["watcher"] | undefined;
 
   const outDir = () => resolve(config.root, config.build.outDir);
 
   /** The ids of the stylesheets that a change to `file` leaves out of date. */
   const outdated = (environment: string | null, file: string, source: string): string[] => {
-    const found = isScanned(file, config.root) && !isInside(file, outDir()) ? [...extractCandidates(source)] : [];
+    const found = isInside(file, outDir()) ? [] : [...extractCandidates(source)];
     return [...sheets.values()]
       .filter((sheet) => environment === null || sheet.environment === environment)
-      .filter((sheet) => sheet.waitingFor.has(slashes(file)) || found.some((name) => !sheet.seen.has(name)))
+      .filter((sheet) => sheet.waitingFor.has(slashes(file)) || (sheet.sources.has(file) && found.some((name) => !sheet.seen.has(name))))
       .map((sheet) => sheet.id);
   };
 
@@ -57,6 +61,7 @@ export default function whirlwind(): Plugin {
     },
 
     configureServer(server) {
+      watcher = server.watcher;
       // Vite 5 does not tell plugins about new files, and one may hold new classes.
       if (hasEnvironments(server)) return;
       server.watcher.on("add", (path) => {
@@ -116,19 +121,34 @@ export default function whirlwind(): Plugin {
           }
           return;
         }
-        const { candidates, files } = scan(config.root, [outDir()]);
+        const sources = sourceFiles(config.root, css, file);
+        for (const path of sources.empty) {
+          this.warn(`@source "${path}" finds no files. Paths start from the folder of the stylesheet.`);
+        }
+        watcher?.add(outsideOf(config.root, sources));
+        const { candidates, files } = scan(sources.files, [outDir()]);
         const code = compile(css).build(candidates);
-        sheets.set(key, { id, environment, seen: candidates, waitingFor: new Set() });
+        sheets.set(key, { id, environment, seen: candidates, waitingFor: new Set(), sources });
         if (config.command === "build" && this.meta.watchMode) for (const path of files) this.addWatchFile(path);
         return { code, map: { mappings: "" } };
       } catch (error) {
         // Not ours, so Vite says what is wrong with it.
         if (!isRoot(source)) return;
-        sheets.set(key, { id, environment, seen: sheets.get(key)?.seen ?? new Set(), waitingFor: imported });
+        const last = sheets.get(key);
+        const sources = last?.sources ?? sourceFiles(config.root);
+        sheets.set(key, { id, environment, seen: last?.seen ?? new Set(), waitingFor: imported, sources });
         throw error;
       }
     },
   };
+}
+
+/** What to watch besides the project: whole folders, and single files where only those are wanted. */
+function outsideOf(root: string, { folders, files }: SourceFiles): string[] {
+  const outside = folders.filter(({ path }) => !isInside(path, root));
+  const deep = outside.filter(({ isDeep }) => isDeep).map(({ path }) => path);
+  const shallow = outside.filter(({ isDeep }) => !isDeep).map(({ path }) => path);
+  return [...deep, ...files.filter((file) => shallow.some((folder) => dirname(file) === folder))];
 }
 
 /** False in Vite 5, whatever the types say. */

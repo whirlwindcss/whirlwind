@@ -17,13 +17,8 @@ export type ScanResult = { candidates: Set<string>; files: string[] };
 /** Dependencies and build output. Anything starting with a dot is skipped too. */
 const SKIP_DIRS = new Set(["node_modules", "dist", "build", "out", "coverage"]);
 /** Notes for AI tools. They name classes to explain them, and nobody visits them. */
-const SKIP_FILES = new Set(["AGENTS.md", "CLAUDE.md", "GEMINI.md", "SKILL.md"]);
-const isSkipped = (name: string) => name.startsWith(".") || SKIP_DIRS.has(name) || SKIP_FILES.has(name);
-
-/** Whether a scan of `root` would read this file. */
-export function isScanned(file: string, root: string): boolean {
-  return isSource(file) && isInside(file, root) && !relative(root, file).split(/[\\/]/).some(isSkipped);
-}
+export const SOURCE_NOTES = new Set(["AGENTS.md", "CLAUDE.md", "GEMINI.md", "SKILL.md"]);
+export const isSkipped = (name: string) => name.startsWith(".") || SKIP_DIRS.has(name) || SOURCE_NOTES.has(name);
 
 /** Every file under `dir`, never entering dependency or build folders. */
 function* walk(dir: string, root: string): Generator<string> {
@@ -44,13 +39,11 @@ function* walk(dir: string, root: string): Generator<string> {
 /** Every file under `cwd` that is not a dependency, build output or hidden. Paths are relative, with forward slashes, in the same order on every system. */
 export const listFiles = (cwd: string): string[] => [...walk(cwd, cwd)].sort();
 
-/** Reads every source file under `cwd`, skipping dependencies, build output and the files or folders in `exclude`. */
-export function scan(cwd: string, exclude: string[] = []): ScanResult {
+/** Reads the class names in `paths`, skipping the files or folders in `exclude`. */
+export function scan(paths: string[], exclude: string[] = []): ScanResult {
   const candidates = new Set<string>();
   const files: string[] = [];
-  for (const file of walk(cwd, cwd)) {
-    if (!isSource(file)) continue;
-    const path = join(cwd, file);
+  for (const path of paths) {
     if (exclude.some((skip) => skip && isInside(path, skip))) continue;
     try {
       extractCandidates(readFileSync(path, "utf8"), candidates);
