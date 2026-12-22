@@ -7,6 +7,10 @@
   transition:
     scale 120ms var(--ease-out-quint),
     background-color 200ms ease;
+  /* The background stops at the border, so fading it leaves the border as it was. Colors of your own still fill the button. */
+  &:where(:not([class*="bg-"], [class*="border-"])) {
+    background-clip: padding-box;
+  }
   @media (prefers-reduced-motion: no-preference) {
     /* Its own layer from the start, so the text does not jump as the press starts and ends. */
     will-change: scale;
@@ -45,7 +49,7 @@
   }
 }
 @utility btn-primary {
-  @apply border-transparent bg-primary text-on-primary;
+  @apply border-transparent bg-clip-border bg-primary text-on-primary;
   @media (hover: hover) {
     &:where(:hover) {
       background-color: color-mix(in oklab, var(--color-primary) 88%, var(--color-ink));
@@ -53,7 +57,7 @@
   }
 }
 @utility btn-danger {
-  @apply border-transparent bg-danger text-on-danger;
+  @apply border-transparent bg-clip-border bg-danger text-on-danger;
   @media (hover: hover) {
     &:where(:hover) {
       background-color: color-mix(in oklab, var(--color-danger) 88%, var(--color-ink));
@@ -61,7 +65,7 @@
   }
 }
 @utility btn-ghost {
-  @apply border-transparent bg-transparent text-ink;
+  @apply border-transparent bg-clip-border bg-transparent text-ink;
   @media (hover: hover) {
     &:where(:hover) {
       @apply bg-ink/8;

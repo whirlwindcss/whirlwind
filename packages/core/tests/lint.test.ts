@@ -27,6 +27,10 @@ describe("lint: finding class lists", () => {
     expect(texts('<!-- <a class="nope"> --><a class="p-1">')).toEqual(["p-1"]);
     expect(texts('const subclass = "x"; data-class="y"')).toEqual([]);
   });
+  test("not a regular expression that looks for classes", () => {
+    for (const pattern of ['([^"]*)', "(.*?)", "(?:p-1)", "(\\w+)"]) expect(texts(`html.match(/class="${pattern}"/g)`)).toEqual([]);
+    expect(texts('html.match(/class="([^"]*)"/g); a = \'<a class="p-1">\'')).toEqual(["p-1"]);
+  });
   test("comments in code", () => {
     expect(texts('cn(\n  "p-4", // don\'t\n  /* it\'s "old" */\n  // "older"\n  "m-1",\n)')).toEqual(["p-4", "m-1"]);
     expect(texts('// cn("old")\n * className="old"\ncn("p-1")')).toEqual(["p-1"]);
