@@ -13,7 +13,7 @@ List the themes you want. The first is the default.
 @themes light, dark;
 ```
 
-Visitors whose device prefers the other scheme get the first theme on your list that has it. Write `@themes all;` for every built-in theme. Besides `light` and `dark` there are twelve, each named after a real wind.
+Visitors whose device prefers the other scheme get the first theme on your list that has it. Write `@themes all;` for every built-in theme. Besides `light` and `dark` there are twenty, each named after a real wind.
 
 ## Use the colors
 
@@ -81,7 +81,7 @@ Each built-in theme has its own pace. `bora` is short and crisp, `sirocco` drift
 
 ## Make your own
 
-One color is enough. Whirlwind works out the rest.
+One color is enough. Whirlwind works out the rest. Pick one on the [theme page](/themes/) and copy the CSS, or write it yourself.
 
 ```css
 @theme "brand" {

@@ -35,6 +35,9 @@ describe("the theme menu", () => {
   test("offers every theme once, plus following the device", () => {
     expect([...themeMenu.matchAll(/type="radio" name="theme" value="([^"]*)"/g)].map((match) => match[1])).toEqual(["", ...THEMES]);
   });
+  test("ends with a way to make your own", () => {
+    expect(themeMenu.lastIndexOf('href="/themes/"')).toBeGreaterThan(themeMenu.lastIndexOf('type="radio"'));
+  });
   test("a saved theme is only used when it is one of ours", () => {
     expect(page({ title: "T", description: "D", body: "" })).toContain(`if(${JSON.stringify(THEMES)}.includes(t))`);
   });

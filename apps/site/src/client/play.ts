@@ -78,6 +78,7 @@ function update(isFresh = false): void {
     }
   }
   if (compiler) {
+    offerThemes(compiler.themes.names);
     const written = compiler.build([...extractCandidates(html.read()), ...PAGE.split(" ")]);
     out.write(utilitiesOf(compiler.build(extractCandidates(html.read()))) || "/* Nothing yet. Add a class to the HTML. */");
     show(written, isFresh);
@@ -93,6 +94,15 @@ function update(isFresh = false): void {
       return line;
     }),
   );
+}
+
+/** Themes written in the CSS tab join ours in the list. */
+function offerThemes(names: string[]): void {
+  const listed = [...theme.options].map(({ value }) => value);
+  if (names.length === listed.length && names.every((name) => listed.includes(name))) return;
+  const chosen = theme.value;
+  theme.replaceChildren(...names.map((name) => new Option(`Theme: ${name}`, name)));
+  theme.value = names.includes(chosen) ? chosen : names[0];
 }
 
 /** What `whirlwind check` would say about the HTML. */
@@ -111,8 +121,11 @@ function load(work: Work): void {
   html.write(work.html.trimEnd());
   css.write(work.css);
   clearTimeout(timer);
-  if ([...theme.options].some((option) => option.value === work.theme)) theme.value = work.theme;
   update(true);
+  // Only now are the themes in its CSS known.
+  if (theme.value === work.theme || ![...theme.options].some((option) => option.value === work.theme)) return;
+  theme.value = work.theme;
+  update();
 }
 
 function startTabs(): void {

@@ -9,6 +9,7 @@ import { sectionOf } from "./src/header";
 import { homeBody } from "./src/home";
 import { docUrl, page } from "./src/html";
 import { llmsFiles } from "./src/llms";
+import { themesBody } from "./src/make-theme";
 import { renderDoc } from "./src/markdown";
 import { playBody } from "./src/play";
 import { buildReference } from "./src/reference";
@@ -57,6 +58,18 @@ async function renderPages(): Promise<{ pages: Map<string, string>; guides: Map<
     }),
   );
   search.push({ t: "Playground", u: "/play/", k: "Page" });
+
+  pages.set(
+    "themes/index.html",
+    page({
+      title: "Make a theme · Whirlwind CSS",
+      description: "Pick a color and get a light and a dark theme that go together, with text that is easy to read.",
+      body: themesBody,
+      section: "themes",
+      script: "/themes.js",
+    }),
+  );
+  search.push({ t: "Make a theme", u: "/themes/", k: "Page" });
 
   for (const { slug } of GUIDES.flatMap((group) => group.items)) {
     const source = await readFile(join(root, "content", `${slug}.md`), "utf8");
@@ -171,7 +184,7 @@ async function build(): Promise<void> {
   const { pages, guides, search } = await renderPages();
   checkLinks(pages);
   const { css, home } = await buildCss(pages);
-  const scripts = { "site.js": await bundle("site.ts"), "play.js": await bundle("play.ts") };
+  const scripts = { "site.js": await bundle("site.ts"), "play.js": await bundle("play.ts"), "themes.js": await bundle("make-theme.ts") };
 
   await rm(out, { recursive: true, force: true });
   for (const [path, text] of new Map([...pages, ...guides, ...llmsFiles(guides), ["index.html", home]])) {

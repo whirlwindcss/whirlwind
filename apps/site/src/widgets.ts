@@ -112,7 +112,9 @@ const themesDemo = (): string =>
   `<div class="grid grid-cols-[repeat(auto-fill,minmax(9.5rem,1fr))] gap-3">${THEMES.map(
     (name) =>
       `<div data-theme="${name}" class="rounded-xl bg-page p-3.5 text-ink shadow-hairline"><p class="text-sm font-semibold">${name}</p><p class="mt-0.5 text-xs text-muted">Quieter text</p><div class="mt-3 flex gap-1.5 text-xs font-medium"><span class="rounded-md bg-primary px-2 py-1 text-on-primary">Primary</span><span class="rounded-md bg-accent px-2 py-1 text-on-accent">Accent</span></div></div>`,
-  ).join("")}</div>`;
+  ).join(
+    "",
+  )}<a href="/themes/" class="flex min-h-28 flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-line-strong text-sm font-medium text-ink hover:bg-tint">${icon("plus", "size-5")}Make your own</a></div>`;
 
 /** The demos guides can place with {{name}}. */
 export const widgets = (): Record<string, string> => ({

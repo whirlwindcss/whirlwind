@@ -21,6 +21,7 @@ const FOOTER = [
     title: "More",
     links: [
       ["/docs/themes/", "Themes"],
+      ["/themes/", "Make a theme"],
       ["/docs/theme/", "Theme variables and CSS"],
       ["/docs/cli/", "Command line"],
       ["/docs/ai/", "AI tools"],
