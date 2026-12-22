@@ -1,3 +1,4 @@
+import { startMotionPickers } from "./motion-picker";
 import { replay } from "./replay";
 import { startSearch } from "./search";
 import { startThemeMenu } from "./theme";
@@ -41,24 +42,6 @@ function startCopyButtons(): void {
   }
 }
 
-/** Buttons that show and hide an element through `hidden`, which exit-* classes animate. */
-function startToggles(): void {
-  for (const button of document.querySelectorAll<HTMLButtonElement>("[data-toggle]")) {
-    const target = document.getElementById(button.dataset.toggle ?? "");
-    target?.addEventListener("click", (event) => {
-      if ((event.target as HTMLElement).closest("[data-dismiss]")) {
-        button.click();
-        button.focus({ preventScroll: true });
-      }
-    });
-    button.addEventListener("click", () => {
-      if (!target) return;
-      target.hidden = !target.hidden;
-      button.setAttribute("aria-expanded", String(!target.hidden));
-    });
-  }
-}
-
 function startReplays(): void {
   for (const button of document.querySelectorAll<HTMLButtonElement>("[data-replay]")) {
     button.addEventListener("click", () => {
@@ -84,8 +67,8 @@ function startShortcutLabels(): void {
 }
 
 startCopyButtons();
-startToggles();
 startReplays();
+startMotionPickers();
 startPressed();
 startThemeMenu();
 startShortcutLabels();

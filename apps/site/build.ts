@@ -21,8 +21,9 @@ type SearchEntry = { t: string; u: string; k: string };
 const unescapeHtml = (text: string) =>
   text.replaceAll("&quot;", '"').replaceAll("&lt;", "<").replaceAll("&gt;", ">").replaceAll("&amp;", "&");
 
+/** Classes in use, with the ones the motion demo swaps in later. */
 function classesIn(html: string): string[] {
-  return [...html.matchAll(/\sclass="([^"]*)"/g)].flatMap((match) => unescapeHtml(match[1]).split(/\s+/)).filter(Boolean);
+  return [...html.matchAll(/\s(?:class|data-motion)="([^"]*)"/g)].flatMap((match) => unescapeHtml(match[1]).split(/\s+/)).filter(Boolean);
 }
 
 /** Every page as path → HTML, each guide as Markdown, and the search index. */

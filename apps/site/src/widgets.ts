@@ -35,21 +35,6 @@ const board = (demo: string, classes: string) =>
     `${demo}<p class="mt-6 font-mono text-xs/5 text-link">${classes.replace(/\S+/g, (name) => `<span class="inline-block">${name}</span>`)}</p>`,
   );
 
-function toastDemo(): string {
-  const id = nextId("toast");
-  return board(
-    `<div class="flex h-40 flex-col justify-between">
-    <div class="h-20"><div id="${id}" class="flex max-w-sm items-center gap-3 rounded-2xl bg-raised p-3 pl-4 shadow-float enter-fade enter-fall exit-fade exit-to-right exit-distance-6">
-      <span class="grid size-6 shrink-0 place-items-center rounded-full bg-primary text-on-primary">${icon("check", "size-3.5")}</span>
-      <span class="min-w-0 flex-1 text-sm font-medium">Changes saved</span>
-      <button type="button" data-dismiss aria-label="Dismiss" class="relative grid size-8 place-items-center rounded-lg text-muted press after:(absolute,-inset-1.5) hover:(bg-tint,text-ink)">${icon("close")}</button>
-    </div></div>
-    <button type="button" data-toggle="${id}" aria-expanded="true" aria-controls="${id}" class="${SECONDARY} self-start">Toggle toast</button>
-  </div>`,
-    "enter-fade enter-fall exit-fade exit-to-right",
-  );
-}
-
 function pressDemo(): string {
   return board(
     `<div class="grid h-40 place-items-center"><div class="flex flex-wrap justify-center gap-3"><button type="button" class="${PRIMARY}">Press me</button><button type="button" class="${SECONDARY}">Me too</button></div></div>`,
@@ -70,17 +55,36 @@ function staggerDemo(): string {
   );
 }
 
-/** Each entrance alone, so the differences can be compared. */
-function entrancesDemo(): string {
-  const id = nextId("entrances");
-  const names = ["enter-fade", "enter-rise", "enter-fall", "enter-from-left", "enter-from-right", "enter-scale", "enter-blur"];
-  return demoBoard(`  <div id="${id}" class="flex flex-wrap gap-3">${names
-    .map((name) => {
-      const alone = name === "enter-fade" ? name : `enter-fade ${name}`;
-      return `<div class="grid h-20 grow basis-34 place-items-center rounded-2xl bg-raised px-2 shadow-control ${alone} enter-distance-4"><code class="font-mono text-xs">${name}</code></div>`;
-    })
-    .join("")}</div>
-  <button type="button" data-replay="${id}" class="${SECONDARY} mt-5">Play again</button>`);
+/** Each entrance with the exit that undoes it. */
+const MOTIONS = [
+  ["Rise", "enter-fade enter-rise exit-fade exit-fall"],
+  ["Fall", "enter-fade enter-fall exit-fade exit-rise"],
+  ["Left", "enter-fade enter-from-left exit-fade exit-to-left"],
+  ["Right", "enter-fade enter-from-right exit-fade exit-to-right"],
+  ["Scale", "enter-fade enter-scale exit-fade exit-scale"],
+  ["Blur", "enter-fade enter-blur exit-fade exit-blur"],
+  ["Fade", "enter-fade exit-fade"],
+];
+
+/** One card that leaves and comes back the way you pick, so one motion plays at a time. */
+function motionDemo(): string {
+  const [, first] = MOTIONS[0];
+  const options = MOTIONS.map(
+    ([label, classes], index) =>
+      `<button type="button" data-motion="${classes}" aria-pressed="${index === 0}" class="h-11 rounded-full px-4 text-sm font-medium text-muted press hover:text-ink aria-pressed:(bg-raised,text-ink,shadow-control)">${label}</button>`,
+  ).join("");
+  return `<div data-motion-picker class="${DOTS}">
+  <div class="grid h-52 place-items-center px-5 sm:h-64">
+    <div data-card class="flex w-full max-w-xs items-center gap-3.5 rounded-2xl bg-raised p-4 shadow-float enter-distance-4 exit-distance-4 ${first}">
+      <span class="grid size-9 shrink-0 place-items-center rounded-full bg-primary text-on-primary">${icon("check", "size-4.5")}</span>
+      <div class="min-w-0"><p class="text-sm font-semibold">Changes saved</p><p class="text-sm text-muted">Your site is up to date.</p></div>
+    </div>
+  </div>
+  <div class="flex flex-col items-center gap-4 px-4 pb-5">
+    <div data-needs-script role="group" aria-label="Motion" class="flex flex-wrap justify-center gap-1">${options}</div>
+    <div class="flex max-w-full items-center gap-2 rounded-2xl bg-raised py-1.5 pr-2 pl-4 shadow-control"><code data-class class="min-w-0 font-mono text-xs/5 text-link">${first}</code>${copyIcon(first)}</div>
+  </div>
+</div>`;
 }
 
 /** Three toggles. Each only flips aria-pressed, and the icons follow. */
@@ -105,8 +109,7 @@ export const widgets = (): Record<string, string> => ({
   tuner: tuner(),
   themes: themesDemo(),
   morphs: morphsDemo(),
-  entrances: entrancesDemo(),
-  toast: toastDemo(),
+  motion: motionDemo(),
   press: pressDemo(),
   stagger: staggerDemo(),
 });
