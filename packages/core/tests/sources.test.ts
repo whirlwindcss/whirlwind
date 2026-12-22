@@ -3,10 +3,10 @@ import { mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync, writeFileSyn
 import { tmpdir } from "node:os";
 import { dirname, join, relative } from "node:path";
 import { checkProject } from "../src/cli/check";
-import { compile } from "../src/compile";
+import { compile, FRAMEWORK_IMPORT } from "../src/compile";
 import { inlineImports } from "../src/imports";
 import { sourceFiles } from "../src/source-files";
-import { expandBraces } from "../src/sources";
+import { expandBraces, extractSources } from "../src/sources";
 
 const cleanups: Array<() => void> = [];
 afterEach(() => {
@@ -39,9 +39,7 @@ const REPO = {
 function found(css: string, files: Record<string, string> = REPO): string[] {
   const root = repo(files);
   const cwd = join(root, "apps/web");
-  return sourceFiles(cwd, css, join(cwd, "src/app.css"))
-    .list()
-    .map((file) => relative(root, file).replaceAll("\\", "/"));
+  return sourceFiles(cwd, css, join(cwd, "src/app.css")).files.map((file) => relative(root, file).replaceAll("\\", "/"));
 }
 
 const IMPORT = '@import "@whirlwindcss/core";';
@@ -83,15 +81,68 @@ describe("@source: which files are read", () => {
     mkdirSync(join(cwd, "node_modules/@acme"), { recursive: true });
     symlinkSync(join(root, "packages/ui"), join(cwd, "node_modules/@acme/ui"), "junction");
     const files = sourceFiles(cwd, `${IMPORT} @source "../node_modules/@acme/ui";`, join(cwd, "src/app.css"));
-    expect(files.list()).toHaveLength(4);
+    expect(files.files).toHaveLength(5);
     expect(files.has(join(root, "packages/ui/src/button.tsx"))).toBe(true);
     expect(files.has(join(root, "packages/icons/src/icon.tsx"))).toBe(false);
+  });
+  test("what a package ships, even in a folder that is normally skipped", () => {
+    const files = {
+      "apps/web/node_modules/@acme/kit/dist/index.js": "",
+      "apps/web/node_modules/@acme/kit/node_modules/dep/a.js": "",
+      "apps/web/node_modules/@acme/kit/.cache/a.js": "",
+    };
+    const shipped = ["apps/web/node_modules/@acme/kit/dist/index.js"];
+    expect(found(`${IMPORT} @source "../node_modules/@acme/kit";`, files)).toEqual(shipped);
+    expect(found(`${IMPORT} @source "../node_modules/@acme/*";`, files)).toEqual(shipped);
+  });
+  test("a linked package found by a wildcard, once, even when a link goes in circles", () => {
+    const root = repo(REPO);
+    const cwd = join(root, "apps/web");
+    mkdirSync(join(cwd, "node_modules/@acme"), { recursive: true });
+    symlinkSync(join(root, "packages/ui"), join(cwd, "node_modules/@acme/ui"), "junction");
+    symlinkSync(join(root, "packages/ui"), join(root, "packages/ui/src/again"), "junction");
+    for (const path of ["../node_modules/@acme/*/src/*.tsx", "../node_modules/@acme/*"]) {
+      const files = sourceFiles(cwd, `${IMPORT} @source "${path}";`, join(cwd, "src/app.css"));
+      expect(files.files.filter((file) => file.endsWith("button.tsx"))).toHaveLength(1);
+    }
+  });
+  test("a linked package is watched where it really is", () => {
+    const root = repo(REPO);
+    const cwd = join(root, "apps/web");
+    mkdirSync(join(cwd, "node_modules/@acme"), { recursive: true });
+    symlinkSync(join(root, "packages/ui"), join(cwd, "node_modules/@acme/ui"), "junction");
+    const files = sourceFiles(cwd, `${IMPORT} @source "../node_modules/@acme/ui";`, join(cwd, "src/app.css"));
+    expect(files.folders.map(({ path }) => path)).toContain(join(root, "packages/ui"));
+  });
+  test("leaving a folder out leaves out every kind of file", () => {
+    const css = '@import "@whirlwindcss/core" source(none); @source "../../../packages/ui/src/*.txt"; @source not "../../../packages/ui";';
+    expect(found(css)).toEqual([]);
+  });
+  test("a folder whose name has brackets, as routes do", () => {
+    const files = { "apps/web/app/[slug]/p.tsx": "", "apps/web/app/(shop)/q.tsx": "", "apps/web/app/x/r.tsx": "" };
+    const only = '@import "@whirlwindcss/core" source(none);';
+    expect(found(`${only} @source "../app/[slug]";`, files)).toEqual(["apps/web/app/[slug]/p.tsx"]);
+    expect(found(`${only} @source "../app/[slug]/*.tsx";`, files)).toEqual(["apps/web/app/[slug]/p.tsx"]);
+    expect(found('@import "@whirlwindcss/core" source("../app/(shop)");', files)).toEqual(["apps/web/app/(shop)/q.tsx"]);
+  });
+  test("one file is only that file, and a short pattern does not go deep", () => {
+    const root = repo({ ...REPO, "shared.html": "", "deep/er/a.html": "" });
+    const cwd = join(root, "apps/web");
+    const read = (path: string) =>
+      sourceFiles(cwd, `@import "@whirlwindcss/core" source(none); @source "${path}";`, join(cwd, "src/app.css"));
+    expect(read("../../../shared.html").folders).toEqual([{ path: root, isDeep: false }]);
+    expect(read("../../../*.html").folders).toEqual([{ path: root, isDeep: false }]);
+    expect(read("../../../*.html").files).toEqual([join(root, "shared.html")]);
   });
   test("says when a path finds nothing", () => {
     const root = repo(REPO);
     const cwd = join(root, "apps/web");
     const files = sourceFiles(cwd, `${IMPORT} @source "../../packages/ui"; @source "../index.html";`, join(cwd, "src/app.css"));
-    expect(files.empty()).toEqual(["../../packages/ui"]);
+    expect(files.empty).toEqual(["../../packages/ui"]);
+  });
+  test("images in an imported stylesheet still move with it", () => {
+    const root = repo({ "sub/b.css": '@source "../x";\n.a { background: url("./i.png") }', "app.css": "" });
+    expect(inlineImports('@import "./sub/b.css";', join(root, "app.css"))).toBe('@source "x";\n.a { background: url("./sub/i.png") }');
   });
   test("paths in an imported stylesheet start from that stylesheet", () => {
     const root = repo({ ...REPO, "packages/ui/theme.css": '@source "./src";' });
@@ -115,6 +166,20 @@ describe("@source: what the compiler does with it", () => {
     for (const name of [".underline {", ".hover\\:underline:hover {", ".bg-red-50 {", ".bg-red-200 {", ".bg-red-300 {", ".p-3 {"])
       expect(css).toContain(name);
     for (const name of [".p-1 {", ".bg-red-400 {"]) expect(css).not.toContain(name);
+  });
+  test("a folder with parentheses in its name, and one without quotes", () => {
+    expect(compile('@import "@whirlwindcss/core" source("./(app)");').build(["p-1"])).toContain(".p-1 {");
+    expect(FRAMEWORK_IMPORT.test('@import "@whirlwindcss/core" source("./(app)");')).toBe(true);
+    expect(() => compile('@import "@whirlwindcss/core" source(../src);')).toThrow(
+      'source(../src): put the path in quotes, like source("../src")',
+    );
+  });
+  test("a string that mentions it does not hide the next one", () => {
+    const { sources } = extractSources('.a { content: "@source" } @source "../ui";');
+    expect(sources.include).toEqual(["../ui"]);
+  });
+  test("a set of letters that makes no sense says where it is", () => {
+    expect(() => sourceFiles(".", '@source "../[z-a]*";')).toThrow("@source ../[z-a]*");
   });
   test("a line it cannot read is an error, not silence", () => {
     expect(() => compile(`${IMPORT} @source ../ui;`)).toThrow('@source ../ui: put the path in quotes, like @source "../ui";');
@@ -143,4 +208,13 @@ test("check reads the other package too, and knows the classes its stylesheet de
   expect(files.map(({ file, problems }) => [file, problems.map(({ message }) => message.split(" ")[0])])).toEqual([
     ["../../packages/ui/button.html", ["fade-in"]],
   ]);
+});
+
+test("check knows the classes an installed package defines", () => {
+  const root = repo({
+    "app.css": `${IMPORT} @source "./node_modules/@acme/ui";`,
+    "node_modules/@acme/ui/dist/b.html": '<p class="mine">',
+    "node_modules/@acme/ui/dist/b.css": ".mine { color: red }",
+  });
+  expect(checkProject({ cwd: root, paths: [], ignore: [] }).files).toEqual([]);
 });

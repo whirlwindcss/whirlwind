@@ -72,5 +72,6 @@ If the path is right, look for names put together from pieces. Whirlwind reads y
 
 ### Good to know
 
-- These lines are written the way Tailwind writes them, so existing ones keep working.
-- `.gitignore` is not read. Whirlwind skips `node_modules`, `dist`, `build`, `out`, `coverage` and folders whose name starts with a dot, unless a path names them.
+- These lines are written the way Tailwind writes them.
+- For a folder, only common source files are read, such as `html`, `tsx`, `vue` and `php`. Name other kinds in a pattern, like `*.hbs`.
+- `.gitignore` is not read. Whirlwind skips `node_modules`, `dist`, `build`, `out`, `coverage` and folders whose name starts with a dot, unless a path names them. In a package from `node_modules`, `dist` and `build` are read too.

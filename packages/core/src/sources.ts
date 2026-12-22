@@ -13,7 +13,8 @@ export type Sources = {
 
 const TEXT = `(?:"([^"]*)"|'([^']*)')`;
 const OPTION = new RegExp(`(@import\\s+["']@whirlwindcss/core["']\\s+)source\\(\\s*(?:none|${TEXT})\\s*\\)`);
-const LINE = /@source(?![\w-])([^;]*)(?:;|$)/g;
+const LINE = /@source(?![\w-])([^;{}]*)(?:;|(?=\})|$)/g;
+const BARE_OPTION = /@import\s+["']@whirlwindcss\/core["']\s+source\(\s*([^)]*?)\s*\)/;
 const RULE = new RegExp(`^\\s*(not\\s+)?(?:(inline)\\(\\s*${TEXT}\\s*\\)|${TEXT})\\s*$`);
 const MAX_EXPANSIONS = 10_000;
 
@@ -22,19 +23,20 @@ export function extractSources(css: string): { rest: string; sources: Sources } 
   const sources: Sources = { base: null, include: [], exclude: [], always: [], never: [] };
   const option = OPTION.exec(mask(css, { keepStrings: true }));
   let text = css;
+  const unread = option ? null : BARE_OPTION.exec(mask(css, { keepStrings: true }));
+  if (unread) throw new Error(`source(${unread[1]}): put the path in quotes, like source("${unread[1].replace(/["']/g, "") || "../src"}")`);
   if (option) {
     sources.base = option[2] ?? option[3] ?? false;
     text = css.slice(0, option.index) + option[1].trimEnd() + css.slice(option.index + option[0].length);
   }
   let rest = "";
   let index = 0;
-  const bare = mask(text);
-  for (const match of mask(text, { keepStrings: true }).matchAll(LINE)) {
-    // Inside a string, such as `content: "@source"`.
-    if (!bare.startsWith("@source", match.index)) continue;
-    const rule = RULE.exec(match[1]);
+  const readable = mask(text, { keepStrings: true });
+  for (const match of mask(text).matchAll(LINE)) {
+    const start = match.index + "@source".length;
+    const written = readable.slice(start, start + match[1].length).trim();
+    const rule = RULE.exec(written);
     if (!rule) {
-      const written = match[1].trim();
       throw new Error(`@source ${written}: put the path in quotes, like @source "${/[^\s"'();]+/.exec(written)?.[0] ?? "../ui"}";`);
     }
     const [, not, inline] = rule;

@@ -12,7 +12,7 @@ import { rulesOnly } from "./parity";
  *   bun tests/whole.ts path/to/project
  */
 const input = `${readFileSync(Bun.resolveSync("tailwindcss/theme.css", import.meta.dir), "utf8")}\n@tailwind utilities;`;
-const { candidates } = scan(sourceFiles(process.argv[2] ?? ".").list());
+const { candidates } = scan(sourceFiles(process.argv[2] ?? ".").files);
 const matched: string[] = [];
 for (const c of candidates) {
   const expected = rulesOnly((await tailwindCompile(input)).build([c]));

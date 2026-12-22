@@ -65,7 +65,7 @@ describe("whirlwind check", () => {
 describe("whirlwind agents", () => {
   test("a build never reads the notes, or every class they explain would end up in the CSS", () => {
     const folder = project({ "AGENTS.md": "btn-primary", "docs/CLAUDE.md": "btn-danger", "a.html": '<p class="p-1">' });
-    const { candidates, files } = scan(sourceFiles(folder).list());
+    const { candidates, files } = scan(sourceFiles(folder).files);
     expect(files).toHaveLength(1);
     expect(candidates.has("btn-primary")).toBe(false);
     expect(sourceFiles(folder).has(join(folder, "AGENTS.md"))).toBe(false);

@@ -17,11 +17,11 @@ export type ScanResult = { candidates: Set<string>; files: string[] };
 /** Dependencies and build output. Anything starting with a dot is skipped too. */
 const SKIP_DIRS = new Set(["node_modules", "dist", "build", "out", "coverage"]);
 /** Notes for AI tools. They name classes to explain them, and nobody visits them. */
-const SKIP_FILES = new Set(["AGENTS.md", "CLAUDE.md", "GEMINI.md", "SKILL.md"]);
-export const isSkipped = (name: string) => name.startsWith(".") || SKIP_DIRS.has(name) || SKIP_FILES.has(name);
+export const SOURCE_NOTES = new Set(["AGENTS.md", "CLAUDE.md", "GEMINI.md", "SKILL.md"]);
+export const isSkipped = (name: string) => name.startsWith(".") || SKIP_DIRS.has(name) || SOURCE_NOTES.has(name);
 
-/** Every file under `dir`, never entering dependency or build folders. `enters` can make exceptions, by name. */
-export function* walk(dir: string, root: string, enters = (name: string) => !isSkipped(name)): Generator<string> {
+/** Every file under `dir`, never entering dependency or build folders. */
+function* walk(dir: string, root: string): Generator<string> {
   let entries: Dirent[];
   try {
     entries = readdirSync(dir, { withFileTypes: true });
@@ -31,8 +31,8 @@ export function* walk(dir: string, root: string, enters = (name: string) => !isS
   for (const entry of entries) {
     const path = join(dir, entry.name);
     if (entry.isDirectory()) {
-      if (enters(entry.name)) yield* walk(path, root, enters);
-    } else if (entry.isFile() && enters(entry.name)) yield relative(root, path).replaceAll("\\", "/");
+      if (!isSkipped(entry.name)) yield* walk(path, root);
+    } else if (entry.isFile() && !isSkipped(entry.name)) yield relative(root, path).replaceAll("\\", "/");
   }
 }
 

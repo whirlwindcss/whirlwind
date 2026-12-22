@@ -27,7 +27,7 @@ const UTILITIES_MARKER = /@(?:whirlwind|tailwind)\s+utilities\s*;/;
 /** An @import with its quoted or url() target, which may hold semicolons. */
 const IMPORT = /@import\s+(?:url\((?:"[^"]*"|'[^']*'|[^)]*)\)|"[^"]*"|'[^']*')[^;]*;/g;
 const LAYER_STATEMENT = /@layer\s+[^{};]+;/g;
-export const FRAMEWORK_IMPORT = /@import\s+["']@whirlwindcss\/core["'](?:\s+source\([^)]*\))?\s*;/;
+export const FRAMEWORK_IMPORT = /@import\s+["']@whirlwindcss\/core["'](?:\s+source\((?:"[^"]*"|'[^']*'|[^"')])*\))?\s*;/;
 const COMPONENTS_IMPORT = /@import\s+["']@whirlwindcss\/core\/components(?:\.css)?["']\s*;/g;
 export const THEME_IMPORT = /@import\s+["']@whirlwindcss\/core\/theme(\.css)?["']\s*;/;
 

@@ -1,11 +1,11 @@
 import { existsSync, type FSWatcher, watch } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
-import { dirname, resolve } from "node:path";
+import { dirname, relative, resolve } from "node:path";
 import { type Compiler, compile } from "../compile";
 import { inlineImports } from "../imports";
 import { minify } from "../minify";
 import { isInside, scan } from "../scan";
-import { sourceFiles } from "../source-files";
+import { type Folder, sourceFiles } from "../source-files";
 import { fail, readText } from "./shared";
 
 export type BuildOptions = { input?: string; output?: string; watch?: boolean; minify?: boolean; cwd: string };
@@ -13,6 +13,13 @@ export type BuildOptions = { input?: string; output?: string; watch?: boolean; m
 /** How long to wait after a save, so files saved together are read together. */
 const SETTLE_MS = 30;
 const DEFAULT_INPUT = '@import "@whirlwindcss/core";';
+
+/** The folder, or the nearest one above it that exists, so a folder made later is noticed. */
+function orAbove({ path, isDeep }: Folder): Folder {
+  let folder = path;
+  while (!existsSync(folder) && dirname(folder) !== folder) folder = dirname(folder);
+  return { path: folder, isDeep: isDeep && folder === path };
+}
 
 /** Compiles once, then again on every change when watching. */
 export async function build(options: BuildOptions): Promise<void> {
@@ -23,9 +30,9 @@ export async function build(options: BuildOptions): Promise<void> {
 
   let source = readInput();
   let sources = sourceFiles(cwd, source, inputPath);
-  const scanSources = () => scan(sources.list(), [outputPath ?? ""]);
+  const scanSources = () => scan(sources.files, [outputPath ?? ""]);
   const warnEmpty = () => {
-    for (const path of sources.empty()) {
+    for (const path of sources.empty) {
       console.error(`whirlwind  warning  @source "${path}" finds no files. Paths start from the folder of the stylesheet.`);
     }
   };
@@ -48,14 +55,24 @@ export async function build(options: BuildOptions): Promise<void> {
   };
   /** The project, and the folders outside it that `@source` names now. */
   function watchFolders(): void {
-    const outside = sources.folders.filter((folder) => !isInside(folder, cwd) && existsSync(folder));
-    const wanted = new Set([cwd, ...outside]);
-    for (const [folder, watcher] of watchers) {
-      if (wanted.has(folder)) continue;
+    const outside = sources.folders.filter(({ path }) => !isInside(path, cwd) || /[\\/]node_modules[\\/]/.test(relative(cwd, path)));
+    const wanted = new Map([{ path: cwd, isDeep: true }, ...outside.map(orAbove)].map((folder) => [JSON.stringify(folder), folder]));
+    for (const [key, watcher] of watchers) {
+      if (wanted.has(key)) continue;
       watcher.close();
-      watchers.delete(folder);
+      watchers.delete(key);
     }
-    for (const folder of wanted) if (!watchers.has(folder)) watchers.set(folder, watch(folder, { recursive: true }, onChange));
+    for (const [key, { path, isDeep }] of wanted) {
+      if (watchers.has(key)) continue;
+      const watcher = watch(path, { recursive: isDeep }, onChange);
+      // A watched folder can be deleted. The next change finds what is there then.
+      watcher.on("error", () => {
+        watcher.close();
+        watchers.delete(key);
+        onChange();
+      });
+      watchers.set(key, watcher);
+    }
   }
 
   /** Misspelt classes inside groups. Only warnings with a fix print: code like `fn:(a,b)` is not CSS. */
@@ -90,6 +107,7 @@ export async function build(options: BuildOptions): Promise<void> {
       const nextSource = readInput();
       const nextSources = sourceFiles(cwd, nextSource, inputPath);
       sources = nextSources;
+      if (options.watch) watchFolders();
       const next = scanSources().candidates;
       const edited = nextSource !== source;
       if (!edited && next.size === candidates.size && [...next].every((name) => candidates.has(name))) return;
@@ -101,7 +119,6 @@ export async function build(options: BuildOptions): Promise<void> {
         compiler = compile(source);
         broken = false;
         warnEmpty();
-        watchFolders();
       }
       if (!broken) await write();
     } catch (error) {

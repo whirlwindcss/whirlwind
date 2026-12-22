@@ -1,5 +1,5 @@
 import { statSync } from "node:fs";
-import { join, relative, resolve } from "node:path";
+import { relative, resolve } from "node:path";
 import { lint, type Problem } from "../lint/index";
 import { isSource } from "../scan";
 import { readProject } from "./project";
@@ -8,9 +8,9 @@ import { readText } from "./shared";
 export type CheckOptions = { cwd: string; input?: string; paths: string[]; ignore: string[]; json: boolean };
 export type FileProblems = { file: string; problems: Problem[] };
 
-/** Prose is full of class names that nobody means to use. */
 /** Bigger than any file written by hand. */
 const MAX_SIZE = 1_000_000;
+/** Prose is full of class names that nobody means to use. */
 const PROSE = /\.(?:md|mdx)$/;
 
 /** `lucide-*,swiper` as a test for names. */
@@ -28,17 +28,16 @@ export function checkProject({ cwd, input, paths, ignore }: Omit<CheckOptions, "
   const { compiler, stylesheet, isOwn, files: sources } = readProject(cwd, input);
   const isIgnored = ignorer(ignore);
   const wanted = paths.map((path) => relative(cwd, resolve(cwd, path)).replaceAll("\\", "/"));
-  const all = sources
-    .list()
+  const all = sources.files
     .map((file) => relative(cwd, file).replaceAll("\\", "/"))
-    .filter((file) => isSource(file) && !PROSE.test(file) && statSync(join(cwd, file)).size <= MAX_SIZE);
+    .filter((file) => isSource(file) && !PROSE.test(file) && statSync(resolve(cwd, file)).size <= MAX_SIZE);
   const missing = wanted.find((path) => path !== "" && !all.some((file) => file === path || file.startsWith(`${path}/`)));
   if (missing) throw new Error(`Nothing to check at ${missing}`);
   const chosen = wanted.length
     ? all.filter((file) => wanted.some((path) => path === "" || file === path || file.startsWith(`${path}/`)))
     : all;
   const files = chosen
-    .map((file) => ({ file, problems: lint(readText(join(cwd, file)), compiler, (name) => isOwn(name) || isIgnored(name)) }))
+    .map((file) => ({ file, problems: lint(readText(resolve(cwd, file)), compiler, (name) => isOwn(name) || isIgnored(name)) }))
     .filter(({ problems }) => problems.length > 0);
   return { stylesheet, count: chosen.length, files };
 }

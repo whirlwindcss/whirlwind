@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { dirname, resolve } from "node:path";
 import type { Plugin, ResolvedConfig, ViteDevServer } from "vite";
 import { compile, FRAMEWORK_IMPORT, THEME_IMPORT } from "./compile";
 import { extractCandidates } from "./extract";
@@ -122,12 +122,11 @@ export default function whirlwind(): Plugin {
           return;
         }
         const sources = sourceFiles(config.root, css, file);
-        for (const path of sources.empty()) {
+        for (const path of sources.empty) {
           this.warn(`@source "${path}" finds no files. Paths start from the folder of the stylesheet.`);
         }
-        const outside = sources.folders.filter((folder) => !isInside(folder, config.root));
-        if (outside.length) watcher?.add(outside);
-        const { candidates, files } = scan(sources.list(), [outDir()]);
+        watcher?.add(outsideOf(config.root, sources));
+        const { candidates, files } = scan(sources.files, [outDir()]);
         const code = compile(css).build(candidates);
         sheets.set(key, { id, environment, seen: candidates, waitingFor: new Set(), sources });
         if (config.command === "build" && this.meta.watchMode) for (const path of files) this.addWatchFile(path);
@@ -142,6 +141,14 @@ export default function whirlwind(): Plugin {
       }
     },
   };
+}
+
+/** What to watch besides the project: whole folders, and single files where only those are wanted. */
+function outsideOf(root: string, { folders, files }: SourceFiles): string[] {
+  const outside = folders.filter(({ path }) => !isInside(path, root));
+  const deep = outside.filter(({ isDeep }) => isDeep).map(({ path }) => path);
+  const shallow = outside.filter(({ isDeep }) => !isDeep).map(({ path }) => path);
+  return [...deep, ...files.filter((file) => shallow.some((folder) => dirname(file) === folder))];
 }
 
 /** False in Vite 5, whatever the types say. */
