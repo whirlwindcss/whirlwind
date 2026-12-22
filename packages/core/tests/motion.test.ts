@@ -104,6 +104,39 @@ describe("motion: morph", () => {
   });
 });
 
+describe("motion: cycle", () => {
+  test("each line gets the same turn, and only the first shows without animation", () => {
+    const out = css(["cycle-4000"]);
+    expect(out).toContain("--ww-cycle-turn: 4000ms;");
+    expect(css(["cycle"])).toContain("--ww-cycle-turn: 3000ms;");
+    expect(out).toMatch(/> :nth-child\(n \+ 2\) \{\s*opacity: 0;/);
+    expect(out).toContain(":nth-child(3):last-child) > *");
+    expect(out).toMatch(/animation-name: ww-cycle-3;\s*animation-duration: calc\(var\(--ww-cycle-turn\) \* 3\);/);
+    // The shorthand would reset the delays and the pause.
+    expect(out.split("@layer utilities")[1]).not.toMatch(/\sanimation: /);
+  });
+  test("one line leaves while the next arrives, whatever the count", () => {
+    const out = css(["cycle"]);
+    for (let count = 2; count <= 6; count++) {
+      const frames = out.slice(out.indexOf(`@keyframes ww-cycle-${count} {`));
+      const [shown, leaves, gone] = [...frames.matchAll(/([\d.]+)%/g)].slice(1, 4).map((match) => Number(match[1]));
+      expect(leaves).toBeCloseTo(100 / count, 2);
+      expect(gone - leaves).toBeCloseTo(shown, 2);
+    }
+  });
+  test("stops while someone is reading it, and only fades with reduced motion", () => {
+    const out = css(["cycle"]);
+    expect(out).toMatch(/:is\(:hover, :focus-within\) > \* \{\s*animation-play-state: paused;/);
+    const [before, inside] = out.split("@layer utilities")[1].split("@media (prefers-reduced-motion: no-preference)");
+    expect(before).not.toMatch(/--ww-cycle-(distance|blur):/);
+    expect(inside).toContain("--ww-cycle-distance: 0.5em;");
+  });
+  test("nothing is added when it is not used, and odd values are not classes", () => {
+    expect(css(["press"])).not.toContain("ww-cycle");
+    expect(css(["cycle-fast"])).not.toContain("ww-cycle");
+  });
+});
+
 describe("motion: press, stagger, springs", () => {
   test("press scales to 0.97 and is off with reduced motion", () => {
     const out = css(["press"]);

@@ -522,7 +522,7 @@ function cssUsesAnimation(css: string, name: string, theme: Theme): boolean {
 function usesAnimation(nodes: Node[], name: string, theme: Theme): boolean {
   let hit = false;
   walkDecls(nodes, (decl) => {
-    if (decl.property !== "animation") return;
+    if (decl.property !== "animation" && decl.property !== "animation-name") return;
     const value = decl.value.replace(/var\((--[\w-]+)\)/g, (match, variable) => theme.get(variable) ?? match);
     if (new RegExp(`(^|\\s)${name}(\\s|$)`).test(value)) hit = true;
   });
