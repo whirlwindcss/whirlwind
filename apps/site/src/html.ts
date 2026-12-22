@@ -60,7 +60,7 @@ const searchDialog = `<dialog data-search aria-label="Search the docs" class="mx
 /** Runs before the first paint, so a saved theme never flashes the other one. */
 const SAVED_THEME = `try{const t=localStorage.getItem("theme");if(${JSON.stringify(THEMES)}.includes(t))document.documentElement.dataset.theme=t}catch{}`;
 
-export type Page = { title: string; description: string; body: string; footer?: boolean; section?: Section };
+export type Page = { title: string; description: string; body: string; footer?: boolean; section?: Section; script?: string };
 
 /** The picture shown when a page is shared. */
 const previewImage = SITE.url
@@ -71,7 +71,7 @@ const previewImage = SITE.url
 <meta name="twitter:card" content="summary_large_image" />`
   : "";
 
-export function page({ title, description, body, footer: hasFooter = true, section }: Page): string {
+export function page({ title, description, body, footer: hasFooter = true, section, script }: Page): string {
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -88,7 +88,7 @@ ${previewImage}
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 <link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="stylesheet" href="/site.css" />
-<script type="module" src="/site.js"></script>
+<script type="module" src="/site.js"></script>${script ? `\n<script type="module" src="${script}"></script>` : ""}
 </head>
 <body class="overflow-x-clip bg-page font-sans text-ink antialiased">
 <a href="#main" class="sr-only focus:(not-sr-only,fixed,top-2,left-2,z-30,rounded-xl,bg-ink,px-4,py-3,text-page)">Skip to content</a>
