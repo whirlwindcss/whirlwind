@@ -4,7 +4,7 @@ A CSS framework built for Bun. It reads Tailwind CSS v4 class names and prints t
 
 ```css
 /* app.css */
-@import "whirlwindcss";
+@import "@whirlwindcss/core";
 ```
 
 ```sh
@@ -58,7 +58,7 @@ What CSS cannot do, so you know before you reach for it: an element a framework 
 ### Themes
 
 ```css
-@import "whirlwindcss";
+@import "@whirlwindcss/core";
 @themes light, dark, brand; /* or: @themes all; */
 
 @theme "brand" {

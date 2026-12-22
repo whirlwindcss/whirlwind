@@ -1,7 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import { compile } from "../src/compile";
 
-const build = (after: string, classes: string[] = [], before = "") => compile(`${before}@import "whirlwindcss";\n${after}`).build(classes);
+const build = (after: string, classes: string[] = [], before = "") =>
+  compile(`${before}@import "@whirlwindcss/core";\n${after}`).build(classes);
 
 describe("CSS written next to the framework import", () => {
   test("is kept, after the utilities", () => {
@@ -56,7 +57,7 @@ describe("CSS written next to the framework import", () => {
       expect(out).toContain(`${note}\n.mine { color: red; }\n.two { color: blue; }`);
       expect(build("", ["p-4"], `${note}\n`)).toContain(".p-4 {");
     }
-    expect(compile('/* @import "whirlwindcss"; */\n.mine { color: red; }').build(["p-4"])).not.toContain("@layer theme");
+    expect(compile('/* @import "@whirlwindcss/core"; */\n.mine { color: red; }').build(["p-4"])).not.toContain("@layer theme");
   });
 
   test("the author's keyframes win over the theme's", () => {

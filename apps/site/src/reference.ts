@@ -121,7 +121,7 @@ function examples(root: string, utilities: Utilities): ReferenceRow[] {
   return rows;
 }
 
-export function buildReference(theme: Theme = compile('@import "whirlwindcss";').theme): ReferencePage[] {
+export function buildReference(theme: Theme = compile('@import "@whirlwindcss/core";').theme): ReferencePage[] {
   return FAMILIES.map(({ slug, title, intro, register }) => {
     const utilities = new Utilities();
     register(createKit(theme, utilities));

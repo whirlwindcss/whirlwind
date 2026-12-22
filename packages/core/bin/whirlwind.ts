@@ -13,7 +13,7 @@ Usage
   whirlwind -i app.css -o dist/app.css [--watch] [--minify]
 
 Options
-  -i, --input    Stylesheet to compile. Default: a file holding @import "whirlwindcss";
+  -i, --input    Stylesheet to compile. Default: a file holding @import "@whirlwindcss/core";
   -o, --output   Where to write the CSS. Default: print to stdout
   -w, --watch    Rebuild when sources change
   -m, --minify   Minify the output
@@ -42,7 +42,7 @@ const inputPath = values.input ? resolve(values.input) : null;
 const outputPath = values.output ? resolve(values.output) : null;
 
 async function readInput(): Promise<string> {
-  return inputPath ? readFile(inputPath, "utf8") : '@import "whirlwindcss";';
+  return inputPath ? readFile(inputPath, "utf8") : '@import "@whirlwindcss/core";';
 }
 
 /** Compiles the stylesheet, or says what is wrong with it. */

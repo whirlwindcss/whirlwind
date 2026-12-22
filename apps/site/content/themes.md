@@ -9,7 +9,7 @@ Write your colours once, then change the whole site with one attribute.
 List the themes you want. The first is the default.
 
 ```css
-@import "whirlwindcss";
+@import "@whirlwindcss/core";
 @themes light, dark;
 ```
 

@@ -40,8 +40,8 @@ const tone = color === "red" ? "bg-red-500" : "bg-sky-500";
 The compiler is a function, for use in your own Bun scripts.
 
 ```js
-import { compile } from "whirlwindcss";
+import { compile } from "@whirlwindcss/core";
 
-const { build } = compile('@import "whirlwindcss";');
+const { build } = compile('@import "@whirlwindcss/core";');
 const css = build(["p-4", "hover:(underline,text-sky-600)"]);
 ```

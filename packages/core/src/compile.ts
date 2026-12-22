@@ -22,8 +22,8 @@ const UTILITIES_MARKER = /@(?:whirlwind|tailwind)\s+utilities\s*;/;
 /** An @import with its quoted or url() target, which may hold semicolons. */
 const IMPORT = /@import\s+(?:url\((?:"[^"]*"|'[^']*'|[^)]*)\)|"[^"]*"|'[^']*')[^;]*;/g;
 const LAYER_STATEMENT = /@layer\s+[^{};]+;/g;
-const FRAMEWORK_IMPORT = /@import\s+["']whirlwindcss["']\s*;/;
-const THEME_IMPORT = /@import\s+["']whirlwindcss\/theme(\.css)?["']\s*;/;
+const FRAMEWORK_IMPORT = /@import\s+["']@whirlwindcss\/core["']\s*;/;
+const THEME_IMPORT = /@import\s+["']@whirlwindcss\/core\/theme(\.css)?["']\s*;/;
 
 export type Compiler = {
   /** CSS for exactly these classes, plus whatever the stylesheet already held. */
@@ -47,7 +47,7 @@ type Entry = {
 };
 
 /**
- * Compiles a stylesheet. `@import "whirlwindcss"` pulls in the theme,
+ * Compiles a stylesheet. `@import "@whirlwindcss/core"` pulls in the theme,
  * preflight and utilities; `@theme { }` adds or overrides tokens; the
  * `@whirlwind utilities` marker (or Tailwind's `@tailwind utilities`) is where
  * generated classes go.

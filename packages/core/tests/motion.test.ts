@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { compile } from "../src/compile";
 import { SPRINGS, springEasing } from "../src/motion/spring";
 
-const css = (classes: string[]) => compile('@import "whirlwindcss";').build(classes);
+const css = (classes: string[]) => compile('@import "@whirlwindcss/core";').build(classes);
 
 describe("motion: entrances", () => {
   test("movement starts in @starting-style, only without reduced motion", () => {
@@ -100,7 +100,7 @@ describe("motion: press, stagger, springs", () => {
     for (const bad of ["spring-nope", "spring-[2,1s]", "spring-bouncy/abc"]) expect(css([bad])).not.toContain("linear(");
   });
   test("spring presets come from the theme", () => {
-    const themed = compile('@import "whirlwindcss";\n@theme { --spring-wobbly: 0.5; --spring-wobbly--duration: 450ms; }').build([
+    const themed = compile('@import "@whirlwindcss/core";\n@theme { --spring-wobbly: 0.5; --spring-wobbly--duration: 450ms; }').build([
       "spring-wobbly",
     ]);
     expect(themed).toContain("transition-duration: 450ms;");

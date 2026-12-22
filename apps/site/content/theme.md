@@ -7,7 +7,7 @@ Add your own colours, fonts and sizes, and write plain CSS beside them.
 Variables in `@theme` become classes.
 
 ```css
-@import "whirlwindcss";
+@import "@whirlwindcss/core";
 
 @theme {
   --color-brand: oklch(0.72 0.19 48);
@@ -35,7 +35,7 @@ Set a whole group to `initial` to clear it, then add your own.
 Anything else in the file is kept and placed after the generated classes. Theme variables are there to use.
 
 ```css
-@import "whirlwindcss";
+@import "@whirlwindcss/core";
 
 .article a {
   color: var(--color-sky-600);

@@ -2,9 +2,9 @@ import { describe, expect, test } from "bun:test";
 import { parseCandidate } from "../src/candidate";
 import { compile } from "../src/compile";
 
-const css = (classes: string[], input = '@import "whirlwindcss";') => compile(input).build(classes);
+const css = (classes: string[], input = '@import "@whirlwindcss/core";') => compile(input).build(classes);
 
-describe('@import "whirlwindcss"', () => {
+describe('@import "@whirlwindcss/core"', () => {
   test("emits layers, only the theme variables used, and the utilities", () => {
     const out = css(["p-4", "bg-red-500"]);
     expect(out).toContain("@layer theme, base, components, utilities;");
@@ -15,13 +15,13 @@ describe('@import "whirlwindcss"', () => {
   });
 
   test("@theme adds tokens that classes can use", () => {
-    const out = css(["bg-brand"], '@import "whirlwindcss";\n@theme { --color-brand: oklch(60% 0.2 250); }');
+    const out = css(["bg-brand"], '@import "@whirlwindcss/core";\n@theme { --color-brand: oklch(60% 0.2 250); }');
     expect(out).toContain("--color-brand: oklch(60% 0.2 250);");
     expect(out).toContain("background-color: var(--color-brand);");
   });
 
   test("base styles use the theme's fonts, with nothing left for the browser to reject", () => {
-    const out = css([], '@import "whirlwindcss";\n@theme { --font-sans: "Geist"; }');
+    const out = css([], '@import "@whirlwindcss/core";\n@theme { --font-sans: "Geist"; }');
     expect(out).not.toContain("--theme(");
     expect(out).toMatch(/font-family: var\(\s*--default-font-family/);
     expect(out).toContain('--font-sans: "Geist";');

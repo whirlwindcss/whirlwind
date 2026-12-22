@@ -1,5 +1,5 @@
 {
-  "name": "whirlwindcss",
+  "name": "@whirlwindcss/core",
   "version": "0.0.1",
   "description": "A Tailwind-compatible CSS framework for Bun with motion and themes built in.",
   "license": "MIT",

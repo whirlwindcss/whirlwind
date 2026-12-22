@@ -5,7 +5,7 @@ Add Whirlwind to a project and build your first stylesheet. You need Bun 1.3 or 
 ## Install the package
 
 ```sh
-bun add -d whirlwindcss
+bun add -d @whirlwindcss/core
 ```
 
 ## Import it in your CSS
@@ -13,7 +13,7 @@ bun add -d whirlwindcss
 Create `app.css`. This one line brings in the theme, the base styles and every class.
 
 ```css
-@import "whirlwindcss";
+@import "@whirlwindcss/core";
 ```
 
 ## Build
@@ -49,7 +49,7 @@ bun link
 Then link it into your own project.
 
 ```sh
-bun link whirlwindcss
+bun link @whirlwindcss/core
 ```
 
 The import and build steps above work the same from there.

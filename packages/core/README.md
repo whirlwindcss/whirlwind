@@ -4,7 +4,7 @@ The CSS framework with motion built in. It reads the Tailwind CSS v4 classes you
 
 ```css
 /* app.css */
-@import "whirlwindcss";
+@import "@whirlwindcss/core";
 @themes light, dark;
 ```
 

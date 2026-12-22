@@ -4,7 +4,7 @@ import { compile } from "../src/compile";
 import { BUILT_IN } from "../src/themes/built-in";
 import { TOKENS } from "../src/themes/derive";
 
-const build = (css: string, classes: string[]) => compile(`@import "whirlwindcss";\n${css}`).build(classes);
+const build = (css: string, classes: string[]) => compile(`@import "@whirlwindcss/core";\n${css}`).build(classes);
 /** The declarations of the first rule with exactly this selector. */
 const block = (css: string, selector: string) => css.split(`${selector} {`)[1]?.split("}")[0] ?? "";
 

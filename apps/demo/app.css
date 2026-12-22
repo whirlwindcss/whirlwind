@@ -1,4 +1,4 @@
-@import "whirlwindcss";
+@import "@whirlwindcss/core";
 
 @theme {
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;

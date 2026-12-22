@@ -19,7 +19,7 @@ If that finds nothing, go ahead. If it finds something, read [Compatibility](/do
 @import "tailwindcss";
 
 /* after */
-@import "whirlwindcss";
+@import "@whirlwindcss/core";
 ```
 
 Your `@theme` block and the rest of your CSS stay as they are.

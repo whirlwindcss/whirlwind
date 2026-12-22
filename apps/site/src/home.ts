@@ -1,6 +1,6 @@
 import { COPY_ICONS, movingArrow, PRIMARY, SECONDARY } from "./ui";
 
-const INSTALL = "bun add -d whirlwindcss";
+const INSTALL = "bun add -d @whirlwindcss/core";
 
 /** The whole homepage. It arrives with the classes it is about. */
 export const homeBody = `<main id="main" class="grid min-h-[calc(100svh-3.5rem)] place-items-center px-4 pt-10 pb-24 text-center sm:px-6">
