@@ -30,7 +30,7 @@
     },
     "packages/core": {
       "name": "@whirlwindcss/core",
-      "version": "0.0.2",
+      "version": "0.0.3",
       "bin": {
         "whirlwind": "bin/whirlwind.ts",
       },
