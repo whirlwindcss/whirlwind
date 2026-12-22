@@ -74,7 +74,7 @@ function startFolds(): void {
 
 /** Examples are for looking at, so their forms and links lead nowhere. Closing a dialog still works. */
 function startExamples(): void {
-  for (const example of document.querySelectorAll("[data-example]")) {
+  for (const example of document.querySelectorAll("[data-piece]")) {
     example.addEventListener("submit", (event) => {
       if ((event.target as HTMLFormElement).getAttribute("method") !== "dialog") event.preventDefault();
     });

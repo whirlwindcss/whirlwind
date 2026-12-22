@@ -43,6 +43,9 @@ const PLAY_CSS = "/* Add @theme or your own CSS here. Whirlwind is already impor
 const source = async (slug: string) =>
   (await readFile(join(import.meta.dir, "../examples", `${slug}.html`), "utf8")).replaceAll("\r\n", "\n");
 
+/** On this page a piece sits under its own title, so its headings go one level down. Classes decide how they look. */
+const belowTitle = (html: string) => html.replace(/<(\/?)h[1-6]\b/g, "<$1h4");
+
 async function piece({ slug, title, text }: Piece): Promise<string> {
   const html = await source(slug);
   // An empty theme keeps the one the visitor already uses.
@@ -50,10 +53,10 @@ async function piece({ slug, title, text }: Piece): Promise<string> {
   return `<section aria-labelledby="${slug}" class="min-w-0">
     <div class="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
       <div class="max-w-xl"><h3 id="${slug}" class="font-semibold">${esc(title)}</h3><p class="mt-0.5 text-sm text-pretty text-muted">${esc(text)}</p></div>
-      <div class="flex items-center gap-2"><a href="/play/#${hash}" class="${SECONDARY}">Open in playground<span class="sr-only">, ${esc(title)}</span></a>${copyIcon(html)}</div>
+      <div class="flex items-center gap-2"><a href="/play/#${hash}" class="${SECONDARY}">Open in playground<span class="sr-only">, ${esc(title)}</span></a>${copyIcon(html, `Copy, ${title}`)}</div>
     </div>
-    <div data-example class="mt-4 flex flex-col items-center justify-center p-4 sm:p-10 rounded-xl bg-surface shadow-hairline">${html}</div>
-    <details class="mt-2"><summary class="w-fit cursor-pointer py-2.5 text-sm font-medium text-muted hover:text-ink">Show the code</summary>${codePanel(highlight(html), "HTML")}</details>
+    <div data-piece class="mt-4 flex flex-col items-center justify-center p-4 sm:p-10 rounded-xl bg-surface shadow-hairline">${belowTitle(html)}</div>
+    <details class="mt-2"><summary class="w-fit cursor-pointer py-2.5 text-sm font-medium text-muted hover:text-ink">Show the code</summary>${codePanel(highlight(html), "HTML", `Copy the code, ${title}`)}</details>
   </section>`;
 }
 
