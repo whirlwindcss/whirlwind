@@ -3,10 +3,13 @@
  *   bun run build && node tests/vite-node.mjs
  */
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
+import { fileURLToPath } from "node:url";
 import { build, createServer } from "vite";
 import { compile } from "../dist/index.js";
 import whirlwind from "../dist/vite.js";
@@ -46,6 +49,18 @@ try {
       assert.ok((await read(copy)).includes(name), `${copy.join(" ")} is missing ${name}`);
     }
   }
+  // The command is JavaScript too, so it needs no Bun.
+  save("index.html", '<p class="p-1 fade-in">');
+  const command = (...args) =>
+    spawnSync(process.execPath, [fileURLToPath(new URL("../dist/cli/index.js", import.meta.url)), ...args], {
+      cwd: root,
+      encoding: "utf8",
+    });
+  assert.match(command("-i", "src/app.css").stdout, /\.p-1 \{/);
+  const checked = command("check", "index.html");
+  assert.equal(checked.status, 1);
+  assert.match(checked.stdout, /fade-in is not a class\. Use enter-fade\./);
+  assert.match(command("agents").stdout, /Created AGENTS\.md/);
   process.stdout.write(`Works in Node ${process.version}\n`);
 } finally {
   await server?.close();

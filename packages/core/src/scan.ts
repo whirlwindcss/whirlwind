@@ -3,7 +3,7 @@ import { isAbsolute, join, relative, sep } from "node:path";
 
 /** Files worth reading for class names when no @source says otherwise. */
 const SOURCE = /\.(?:html|htm|js|jsx|mjs|cjs|ts|tsx|mts|vue|svelte|astro|md|mdx|php|erb|liquid|twig|rs|py)$/;
-const isSource = (path: string): boolean => SOURCE.test(path);
+export const isSource = (path: string): boolean => SOURCE.test(path);
 
 /**
  * Every string in `source` that could be a class name. Over-collecting is
@@ -43,7 +43,9 @@ export type ScanResult = { candidates: Set<string>; files: string[] };
 
 /** Dependencies and build output. Anything starting with a dot is skipped too. */
 const SKIP_DIRS = new Set(["node_modules", "dist", "build", "out", "coverage"]);
-const isSkipped = (name: string) => name.startsWith(".") || SKIP_DIRS.has(name);
+/** Notes for AI tools. They name classes to explain them, and nobody visits them. */
+const SKIP_FILES = new Set(["AGENTS.md", "CLAUDE.md", "GEMINI.md", "SKILL.md"]);
+const isSkipped = (name: string) => name.startsWith(".") || SKIP_DIRS.has(name) || SKIP_FILES.has(name);
 
 /** Whether a scan of `root` would read this file. */
 export function isScanned(file: string, root: string): boolean {
@@ -62,9 +64,12 @@ function* walk(dir: string, root: string): Generator<string> {
     const path = join(dir, entry.name);
     if (entry.isDirectory()) {
       if (!isSkipped(entry.name)) yield* walk(path, root);
-    } else if (entry.isFile() && !entry.name.startsWith(".")) yield relative(root, path).replaceAll("\\", "/");
+    } else if (entry.isFile() && !isSkipped(entry.name)) yield relative(root, path).replaceAll("\\", "/");
   }
 }
+
+/** Every file under `cwd` that is not a dependency, build output or hidden. Paths are relative, with forward slashes. */
+export const listFiles = (cwd: string): string[] => [...walk(cwd, cwd)];
 
 /** Reads every source file under `cwd`, skipping dependencies, build output and the files or folders in `exclude`. */
 export function scan(cwd: string, exclude: string[] = []): ScanResult {

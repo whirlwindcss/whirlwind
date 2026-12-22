@@ -10,10 +10,10 @@ Whirlwind is early. This is version 0.0.3, so expect gaps and changes.
 
 ## Install
 
-You need [Bun](https://bun.com/docs/installation) 1.3 or later. Using Vite? Follow the [Vite guide](https://whirlwindcss.com/docs/vite/), which works without Bun.
+Works with Node 20.19 or Bun 1.3, and later. Using Vite? Follow the [Vite guide](https://whirlwindcss.com/docs/vite/).
 
 ```sh
-bun add -d @whirlwindcss/core
+npm install -D @whirlwindcss/core
 ```
 
 ```css
@@ -23,7 +23,7 @@ bun add -d @whirlwindcss/core
 ```
 
 ```sh
-bunx whirlwind -i app.css -o dist/app.css --watch
+npx @whirlwindcss/core -i app.css -o dist/app.css --watch
 ```
 
 ## Use it
@@ -45,6 +45,14 @@ bunx whirlwind -i app.css -o dist/app.css --watch
 <div class="transition-transform spring-bouncy hover:scale-110">Hover me</div>
 ```
 
+## Help for AI tools
+
+```sh
+npx @whirlwindcss/core agents   # teaches your tools the right class names, in AGENTS.md
+npx @whirlwindcss/core check    # finds classes that do nothing, poor contrast and slow motion
+npx @whirlwindcss/core mcp      # an MCP server with both, and the docs
+```
+
 ## Compatibility
 
 All 23,286 classes in Tailwind CSS 4.3.5's class list, and all 359 variants, compile to the same rules as Tailwind.
@@ -63,6 +71,7 @@ All 23,286 classes in Tailwind CSS 4.3.5's class list, and all 359 variants, com
 - [Variant grouping](https://whirlwindcss.com/docs/grouping/)
 - [Moving from Tailwind](https://whirlwindcss.com/docs/moving-from-tailwind/)
 - [Command line](https://whirlwindcss.com/docs/cli/)
+- [AI tools](https://whirlwindcss.com/docs/ai/)
 
 ## License
 

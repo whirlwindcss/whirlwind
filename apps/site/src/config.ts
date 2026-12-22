@@ -42,6 +42,7 @@ export const GUIDES: NavGroup[] = [
     items: [
       { slug: "theme", title: "Theme variables and CSS" },
       { slug: "cli", title: "Command line" },
+      { slug: "ai", title: "AI tools" },
     ],
   },
 ];

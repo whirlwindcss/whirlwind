@@ -1,14 +1,14 @@
 # Installation
 
-Three steps from an empty folder to a page that moves. You need Bun 1.3 or later. Using Vite? Follow the [Vite guide](/docs/vite/) instead.
+Three steps from an empty folder to a page that moves. Works with Node 20.19 or Bun 1.3, and later. Using Vite? Follow the [Vite guide](/docs/vite/) instead.
 
 ## 1. Install the package
 
-New to Bun? [Install it](https://bun.com/docs/installation) first.
-
 ```sh
-bun add -d @whirlwindcss/core
+npm install -D @whirlwindcss/core
 ```
+
+With Bun, that is `bun add -d @whirlwindcss/core`.
 
 ## 2. Create your stylesheet
 
@@ -43,7 +43,7 @@ Save this as `index.html`.
 Build the CSS, then open the page and press the button.
 
 ```sh
-bunx whirlwind -i app.css -o dist/app.css --watch
+npx @whirlwindcss/core -i app.css -o dist/app.css --watch
 ```
 
 ## How it works
@@ -53,12 +53,13 @@ Whirlwind looks through the files in your project, finds the classes you use, an
 For production, drop `--watch` and add `--minify`.
 
 ```sh
-bunx whirlwind -i app.css -o dist/app.css --minify
+npx @whirlwindcss/core -i app.css -o dist/app.css --minify
 ```
 
 ## Where to go next
 
 - [Enter and exit](/docs/enter-and-exit/) to animate things in and out
 - [Themes](/docs/themes/) to change every color at once
+- [AI tools](/docs/ai/) so your coding assistant gets the class names right
 - [Variant grouping](/docs/grouping/) to write shorter class names
 - [Moving from Tailwind](/docs/moving-from-tailwind/) if you already have a project

@@ -23,6 +23,7 @@ const FOOTER = [
       ["/docs/themes/", "Themes"],
       ["/docs/theme/", "Theme variables and CSS"],
       ["/docs/cli/", "Command line"],
+      ["/docs/ai/", "AI tools"],
       ["/docs/classes/", "Class reference"],
       [SITE.repo, "GitHub"],
     ],

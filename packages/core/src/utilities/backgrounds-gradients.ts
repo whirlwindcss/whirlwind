@@ -67,7 +67,7 @@ function linear({ u }: Kit): void {
       return c.negative ? null : arbitraryGradient("linear-gradient", c.value.value);
     }
     let value = c.value.value;
-    if (!c.negative && value in LINEAR_DIRECTIONS) value = LINEAR_DIRECTIONS[value];
+    if (!c.negative && Object.hasOwn(LINEAR_DIRECTIONS, value)) value = LINEAR_DIRECTIONS[value];
     else if (isPositiveInteger(value)) value = c.negative ? `calc(${value}deg * -1)` : `${value}deg`;
     else return null;
     return [

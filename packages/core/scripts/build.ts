@@ -1,6 +1,7 @@
 import { existsSync } from "node:fs";
-import { readFile, rm, writeFile } from "node:fs/promises";
-import { dirname, join } from "node:path";
+import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
+import { basename, dirname, join } from "node:path";
+import { guideMarkdown } from "../../../apps/site/src/guide-markdown";
 
 /** Compiles the engine and the Vite plugin to JavaScript, because Node cannot run TypeScript from node_modules. */
 const root = join(import.meta.dir, "..");
@@ -8,8 +9,26 @@ const dist = join(root, "dist");
 await rm(dist, { recursive: true, force: true });
 
 const entrypoints = ["index.ts", "vite.ts"].map((file) => join(root, "src", file));
-const built = await Bun.build({ entrypoints, outdir: dist, target: "node", format: "esm", splitting: true });
+const command = join(root, "src/cli/index.ts");
+const built = await Bun.build({
+  entrypoints: [...entrypoints, command],
+  root: join(root, "src"),
+  outdir: dist,
+  target: "node",
+  format: "esm",
+  splitting: true,
+});
 if (!built.success) throw new AggregateError(built.logs, "The JavaScript build failed");
+
+// The guides travel with the package, so AI tools and the MCP server read the ones for this version.
+const docs = join(root, "docs");
+const guides = join(root, "../../apps/site/content");
+await rm(docs, { recursive: true, force: true });
+await mkdir(docs, { recursive: true });
+for (const file of await readdir(guides)) {
+  const text = guideMarkdown(await readFile(join(guides, file), "utf8"));
+  await writeFile(join(docs, basename(file)), text.replace(/\]\(\/docs\/([\w-]+)\/(#[\w-]+)?\)/g, "](./$1.md$2)"));
+}
 
 const types = Bun.spawnSync(
   [

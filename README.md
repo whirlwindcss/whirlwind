@@ -22,10 +22,10 @@
 
 ## Install
 
-You need [Bun](https://bun.com/docs/installation) 1.3 or later. Using Vite? Follow the [Vite guide](https://whirlwindcss.com/docs/vite/), which works without Bun.
+Works with Node 20.19 or Bun 1.3, and later. Using Vite? Follow the [Vite guide](https://whirlwindcss.com/docs/vite/).
 
 ```sh
-bun add -d @whirlwindcss/core
+npm install -D @whirlwindcss/core
 ```
 
 Create `app.css`. The second line turns on a light and a dark theme.
@@ -38,7 +38,7 @@ Create `app.css`. The second line turns on a light and a dark theme.
 Build it, then link `dist/app.css` from your page.
 
 ```sh
-bunx whirlwind -i app.css -o dist/app.css --watch
+npx @whirlwindcss/core -i app.css -o dist/app.css --watch
 ```
 
 For production, swap `--watch` for `--minify`. The [installation guide](https://whirlwindcss.com/docs/installation/) has a full page to start from.
@@ -94,6 +94,18 @@ Buttons, dialogs, menus and more as single classes. They are off until you impor
 ```
 
 See all [ten components](https://whirlwindcss.com/docs/components/).
+
+### Help for AI tools
+
+AI coding tools know Tailwind, but they guess at anything newer. These are free and need no account.
+
+```sh
+npx @whirlwindcss/core agents   # teaches your tools the right class names, in AGENTS.md
+npx @whirlwindcss/core check    # finds classes that do nothing, poor contrast and slow motion
+npx @whirlwindcss/core mcp      # an MCP server with both, and the docs
+```
+
+Read more about [AI tools](https://whirlwindcss.com/docs/ai/).
 
 ### Themes
 
@@ -197,7 +209,7 @@ apps/demo           a small demo page
 - An optional JavaScript package for springs you can interrupt and exits for removed elements
 - Fluid type and spacing, and image utilities
 - A Bun bundler plugin and faster rebuilds
-- A linter, a migration command and an editor extension
+- A migration command and an editor extension
 
 ## License
 

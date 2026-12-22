@@ -1,6 +1,6 @@
 {
   "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
-  "files": { "includes": ["**", "!**/dist", "!**/vendor", "!**/property-order.ts", "!**/*.css", "!**/.coverage.txt"] },
+  "files": { "includes": ["**", "!**/dist", "!**/vendor", "!**/property-order.ts", "!**/*.css", "!**/*.md", "!**/.coverage.txt"] },
   "formatter": { "indentStyle": "space", "lineWidth": 140 },
   "linter": {
     "rules": {

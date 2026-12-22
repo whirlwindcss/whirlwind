@@ -35,6 +35,10 @@ export type Compiler = {
   build(candidates: Iterable<string>): string;
   /** Why a grouped class produced nothing, with a suggested fix. Empty when it is fine or not a group. */
   check(raw: string): string[];
+  /** Whether this class makes any CSS. */
+  knows(raw: string): boolean;
+  /** The closest class that works, for a misspelt one. */
+  suggest(raw: string): string | null;
   theme: Theme;
   /** The named themes this stylesheet turned on, the default first. */
   themes: Themes;
@@ -108,6 +112,9 @@ export function compile(input: string): Compiler {
   const own = splitUserCss(userCss);
   const ownRules = mask(userCss, { keepStrings: true });
   const cache = new Map<string, Entry[]>();
+  const suggestions = new Map<string, string | null>();
+  /** Looking for the closest name is slow, and nobody reads this many. */
+  const MAX_SUGGESTIONS = 500;
 
   /** A class's rules. A group yields one entry per member, all under the group's selector. */
   function entries(raw: string): Entry[] {
@@ -137,6 +144,15 @@ export function compile(input: string): Compiler {
     themes,
     utilities,
     variants,
+    knows: (raw) => entries(raw).length > 0,
+    suggest(raw) {
+      const hit = suggestions.get(raw);
+      if (hit !== undefined) return hit;
+      if (suggestions.size >= MAX_SUGGESTIONS) return null;
+      const found = suggest(raw, utilities.names(), (candidate) => entries(candidate).length > 0);
+      suggestions.set(raw, found);
+      return found;
+    },
     check(raw) {
       const members = expandGroup(raw);
       if (members === null || entries(raw).length > 0) return [];
@@ -145,7 +161,7 @@ export function compile(input: string): Compiler {
       return members
         .filter((member) => !works(member))
         .map((member) => {
-          const fix = suggest(member, utilities.names(), works);
+          const fix = this.suggest(member);
           return `${raw}: unknown class "${member}"${fix ? `, did you mean "${fix}"?` : ""}`;
         });
     },
