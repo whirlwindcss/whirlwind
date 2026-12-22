@@ -53,7 +53,9 @@ function textOn(fill: Color): Color {
   const dark = { l: 0.17, c: Math.min(fill.c, 0.03), h: fill.h, a: 1 };
   const light = { l: 0.99, c: Math.min(fill.c, 0.01), h: fill.h, a: 1 };
   const best = contrast(light, fill) >= contrast(dark, fill) ? light : dark;
-  return contrast(best, fill) >= READABLE ? best : { ...best, l: best === light ? 1 : 0, c: 0 };
+  if (contrast(best, fill) >= READABLE) return best;
+  // On a mid-tone, pure black can win where the tinted one lost, so compare again.
+  return contrast(WHITE, fill) >= contrast(BLACK, fill) ? WHITE : BLACK;
 }
 
 type Lookup = (variable: string) => string | undefined;

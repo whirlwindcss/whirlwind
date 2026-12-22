@@ -2,8 +2,7 @@ import { type Dirent, readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 
 /** Files worth reading for class names when no @source says otherwise. */
-export const DEFAULT_SOURCES = "**/*.{html,htm,js,jsx,mjs,cjs,ts,tsx,mts,vue,svelte,astro,md,mdx,php,erb,liquid,twig,rs,py}";
-const IGNORED = /(^|[\\/])(node_modules|\.git|\.next|\.svelte-kit|\.turbo|\.vercel|dist|build|out|coverage)([\\/]|$)/;
+const DEFAULT_SOURCES = "**/*.{html,htm,js,jsx,mjs,cjs,ts,tsx,mts,vue,svelte,astro,md,mdx,php,erb,liquid,twig,rs,py}";
 
 /**
  * Every string in `source` that could be a class name. Over-collecting is
@@ -35,7 +34,9 @@ function add(token: string, into: Set<string>): void {
 
 export type ScanResult = { candidates: Set<string>; files: string[] };
 
-const SKIP_DIRS = new Set(["node_modules", ".git", ".next", ".svelte-kit", ".turbo", ".vercel", "dist", "build", "out", "coverage"]);
+/** Dependencies and build output. Anything starting with a dot is skipped too. */
+const SKIP_DIRS = new Set(["node_modules", "dist", "build", "out", "coverage"]);
+const isSkipped = (name: string) => name.startsWith(".") || SKIP_DIRS.has(name);
 
 /** Every file under `dir`, never entering dependency or build folders. */
 function* walk(dir: string, root: string): Generator<string> {
@@ -46,11 +47,10 @@ function* walk(dir: string, root: string): Generator<string> {
     return; // unreadable folder: nothing to scan there
   }
   for (const entry of entries) {
-    if (entry.name.startsWith(".") && entry.name !== ".") continue;
     const path = join(dir, entry.name);
     if (entry.isDirectory()) {
-      if (!SKIP_DIRS.has(entry.name)) yield* walk(path, root);
-    } else if (entry.isFile()) yield relative(root, path).replaceAll("\\", "/");
+      if (!isSkipped(entry.name)) yield* walk(path, root);
+    } else if (entry.isFile() && !entry.name.startsWith(".")) yield relative(root, path).replaceAll("\\", "/");
   }
 }
 
@@ -63,12 +63,12 @@ export function scan(cwd: string, patterns: string[] = [DEFAULT_SOURCES], exclud
     if (!globs.some((glob) => glob.match(file))) continue;
     const path = join(cwd, file);
     if (exclude.some((skip) => skip && relative(skip, path) === "")) continue;
-    files.push(path);
-    extractCandidates(readFileSync(path, "utf8"), candidates);
+    try {
+      extractCandidates(readFileSync(path, "utf8"), candidates);
+      files.push(path);
+    } catch {
+      // Deleted or locked since the folder was listed: nothing to read.
+    }
   }
   return { candidates, files };
-}
-
-export function isScannable(file: string): boolean {
-  return !IGNORED.test(file) && new Bun.Glob(DEFAULT_SOURCES).match(file.replaceAll("\\", "/"));
 }

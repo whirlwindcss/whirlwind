@@ -23,6 +23,17 @@ describe("color", () => {
   });
 });
 
+const contrastOf = (css: string, front: string, back: string) => {
+  const color = (token: string) => parseColor(new RegExp(`--color-${token}: ([^;]+)`).exec(css)![1])!;
+  return contrast(color(front), color(back));
+};
+
+/** How well text on the primary color reads. */
+function onPrimary(primary: string): number {
+  const css = block(build(`@theme "x" { --color-primary: ${primary}; }`, ["bg-primary", "text-on-primary"]), '[data-theme="x"]');
+  return contrastOf(css, "on-primary", "primary");
+}
+
 describe("@themes", () => {
   test("the first is the default, and the other scheme follows the system", () => {
     const out = build("@themes light, dark;", ["bg-page"]);
@@ -125,11 +136,6 @@ describe("dark: follows the themes", () => {
 });
 
 describe("mistakes and edge cases", () => {
-  const contrastOf = (css: string, front: string, back: string) => {
-    const color = (token: string) => parseColor(new RegExp(`--color-${token}: ([^;]+)`).exec(css)![1])!;
-    return contrast(color(front), color(back));
-  };
-
   test("a list at the end of the file needs no semicolon, and one before a rule says it does", () => {
     expect(build("@themes light, dark", ["bg-page"])).toContain('[data-theme="dark"]');
     expect(() => build("@themes light, dark\n.keep { color: red; }", [])).toThrow("@themes needs a list");
@@ -169,6 +175,12 @@ describe("mistakes and edge cases", () => {
         }
       }
     }
+  });
+  test("text on a mid-tone falls back to black or white, whichever reads better", () => {
+    expect(onPrimary("#188a41")).toBeGreaterThanOrEqual(4.5);
+    for (let r = 0; r < 256; r += 51)
+      for (let g = 0; g < 256; g += 51)
+        for (let b = 0; b < 256; b += 51) expect(onPrimary(`rgb(${r} ${g} ${b})`)).toBeGreaterThanOrEqual(4.5);
   });
   test("a color can point at one that is worked out, but not at itself", () => {
     const css = '@theme "x" { --color-page: #000; --color-accent: var(--color-primary); }';
