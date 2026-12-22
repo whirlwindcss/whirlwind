@@ -64,6 +64,18 @@ describe("cli: --watch", () => {
     expect(css).not.toContain(".p-7 ");
   }, 15_000);
 
+  test("follows a folder outside the project once @source names it", async () => {
+    const ui = mkdtempSync(join(tmpdir(), "whirlwind-ui-"));
+    cleanups.push(() => rmSync(ui, { recursive: true, force: true, maxRetries: 5 }));
+    writeFileSync(join(ui, "button.html"), '<p class="p-21">');
+    const { save, until } = await watched(START);
+    save("app.css", `@import "@whirlwindcss/core";\n@source "${ui.replaceAll("\\", "/")}";`);
+    expect(await until((text) => text.includes(".p-21 "))).toContain(".p-21 ");
+    await Bun.sleep(300);
+    writeFileSync(join(ui, "button.html"), '<p class="p-22">');
+    expect(await until((text) => text.includes(".p-22 "))).toContain(".p-22 ");
+  }, 15_000);
+
   test("keeps the last good stylesheet while the input has a mistake", async () => {
     const { save, until } = await watched(START);
     save("app.css", '@import "@whirlwindcss/core";\n@themes nowhere;');

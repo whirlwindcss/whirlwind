@@ -66,11 +66,20 @@ function wrap(css: string, conditions: string): string {
   return blocks.reduceRight((inner, block) => `${block} {\n${inner}\n}`, css);
 }
 
+const SOURCE_PATH = /(@source\s+(?:not\s+)?|\bsource\(\s*)(["'])([^"']*)\2/g;
+
+/** `@source` paths start from the file they are written in too. */
+function rebaseSources(css: string, real: string, folder: string, root: string): string {
+  return css.replace(SOURCE_PATH, (match, before: string, quote: string, path: string, at: number) =>
+    real[at] === " " ? match : `${before}${quote}${relative(root, resolve(folder, path)).replaceAll("\\", "/") || "."}${quote}`,
+  );
+}
+
 /** Images and fonts named in an imported file are found from that file, so their paths change with it. */
 function rebase(css: string, folder: string, root: string): string {
   if (folder === root) return css;
   const real = mask(css);
-  return css.replace(URL, (match, quote: string, url: string, at: number) => {
+  return rebaseSources(css, real, folder, root).replace(URL, (match, quote: string, url: string, at: number) => {
     if (!real.startsWith("url(", at) || ELSEWHERE.test(url)) return match;
     const target = resolve(folder, url);
     // `img/a.png` can also be an alias from the Vite config, so it has to exist.

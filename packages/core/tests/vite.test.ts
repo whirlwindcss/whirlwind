@@ -183,6 +183,16 @@ describe("vite dev", () => {
     expect(sent).toContain("update");
   }, 20_000);
 
+  test("follows a neighboring package named with @source", async () => {
+    const ui = realpathSync.native(mkdtempSync(join(tmpdir(), "whirlwind-ui-")));
+    cleanups.push(() => rmSync(ui, { recursive: true, force: true, maxRetries: 5 }));
+    writeFileSync(join(ui, "button.js"), 'export default "p-21";');
+    const { css, until } = await served({ "src/app.css": `@import "@whirlwindcss/core";\n@source "${ui.replaceAll("\\", "/")}";` });
+    expect(await css()).toContain(".p-21 ");
+    writeFileSync(join(ui, "button.js"), 'export default "p-22";');
+    expect(await until(".p-22 ")).toContain(".p-22 ");
+  }, 20_000);
+
   test("ignores files the scan never reads", async () => {
     const { server, save } = await served({ "build/gen.js": "", ".cache/a.js": "" });
     const module = [...(server.moduleGraph.getModulesByFile(join(server.config.root, "src/app.css").replaceAll("\\", "/")) ?? [])][0];

@@ -1,7 +1,7 @@
 import { statSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 import { lint, type Problem } from "../lint/index";
-import { isSource, listFiles } from "../scan";
+import { isSource } from "../scan";
 import { readProject } from "./project";
 import { readText } from "./shared";
 
@@ -25,10 +25,13 @@ export function checkProject({ cwd, input, paths, ignore }: Omit<CheckOptions, "
   count: number;
   files: FileProblems[];
 } {
-  const { compiler, stylesheet, isOwn } = readProject(cwd, input);
+  const { compiler, stylesheet, isOwn, files: sources } = readProject(cwd, input);
   const isIgnored = ignorer(ignore);
   const wanted = paths.map((path) => relative(cwd, resolve(cwd, path)).replaceAll("\\", "/"));
-  const all = listFiles(cwd).filter((file) => isSource(file) && !PROSE.test(file) && statSync(join(cwd, file)).size <= MAX_SIZE);
+  const all = sources
+    .list()
+    .map((file) => relative(cwd, file).replaceAll("\\", "/"))
+    .filter((file) => isSource(file) && !PROSE.test(file) && statSync(join(cwd, file)).size <= MAX_SIZE);
   const missing = wanted.find((path) => path !== "" && !all.some((file) => file === path || file.startsWith(`${path}/`)));
   if (missing) throw new Error(`Nothing to check at ${missing}`);
   const chosen = wanted.length

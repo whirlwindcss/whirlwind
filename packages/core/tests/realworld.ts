@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { compile as tailwindCompile } from "tailwindcss";
 import { compile } from "../src/index";
 import { scan } from "../src/scan";
+import { sourceFiles } from "../src/source-files";
 import { rulesOnly } from "./parity";
 
 /**
@@ -14,7 +15,7 @@ if (!dir) throw new Error("Pass a project folder");
 const input = `${readFileSync(Bun.resolveSync("tailwindcss/theme.css", import.meta.dir), "utf8")}\n@tailwind utilities;`;
 
 const t0 = performance.now();
-const { candidates, files } = scan(dir);
+const { candidates, files } = scan(sourceFiles(dir).list());
 const t1 = performance.now();
 const tw = await tailwindCompile(input);
 const twCss = tw.build([...candidates]);

@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { compile as tailwindCompile } from "tailwindcss";
 import { compile } from "../src/index";
 import { scan } from "../src/scan";
+import { sourceFiles } from "../src/source-files";
 import { rulesOnly } from "./parity";
 
 /**
@@ -11,7 +12,7 @@ import { rulesOnly } from "./parity";
  *   bun tests/whole.ts path/to/project
  */
 const input = `${readFileSync(Bun.resolveSync("tailwindcss/theme.css", import.meta.dir), "utf8")}\n@tailwind utilities;`;
-const { candidates } = scan(process.argv[2] ?? ".");
+const { candidates } = scan(sourceFiles(process.argv[2] ?? ".").list());
 const matched: string[] = [];
 for (const c of candidates) {
   const expected = rulesOnly((await tailwindCompile(input)).build([c]));

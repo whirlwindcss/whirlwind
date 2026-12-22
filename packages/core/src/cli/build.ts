@@ -1,10 +1,11 @@
-import { watch } from "node:fs";
+import { existsSync, type FSWatcher, watch } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { type Compiler, compile } from "../compile";
 import { inlineImports } from "../imports";
 import { minify } from "../minify";
-import { scan } from "../scan";
+import { isInside, scan } from "../scan";
+import { sourceFiles } from "../source-files";
 import { fail, readText } from "./shared";
 
 export type BuildOptions = { input?: string; output?: string; watch?: boolean; minify?: boolean; cwd: string };
@@ -19,15 +20,43 @@ export async function build(options: BuildOptions): Promise<void> {
   const inputPath = options.input ? resolve(options.input) : null;
   const outputPath = options.output ? resolve(options.output) : null;
   const readInput = () => (inputPath ? inlineImports(readText(inputPath), inputPath) : DEFAULT_INPUT);
-  const scanSources = () => scan(cwd, [outputPath ?? ""]);
 
   let source = readInput();
+  let sources = sourceFiles(cwd, source, inputPath);
+  const scanSources = () => scan(sources.list(), [outputPath ?? ""]);
+  const warnEmpty = () => {
+    for (const path of sources.empty()) {
+      console.error(`whirlwind  warning  @source "${path}" finds no files. Paths start from the folder of the stylesheet.`);
+    }
+  };
   let compiler: Compiler = compile(source);
   const { files, ...scanned } = scanSources();
   let candidates = scanned.candidates;
   /** True while the input has a mistake that has already been reported. */
   let broken = false;
   const warned = new Set<string>();
+
+  const watchers = new Map<string, FSWatcher>();
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let running = Promise.resolve();
+  const onChange = () => {
+    if (timer) return;
+    timer = setTimeout(() => {
+      timer = undefined;
+      running = running.then(refresh);
+    }, SETTLE_MS);
+  };
+  /** The project, and the folders outside it that `@source` names now. */
+  function watchFolders(): void {
+    const outside = sources.folders.filter((folder) => !isInside(folder, cwd) && existsSync(folder));
+    const wanted = new Set([cwd, ...outside]);
+    for (const [folder, watcher] of watchers) {
+      if (wanted.has(folder)) continue;
+      watcher.close();
+      watchers.delete(folder);
+    }
+    for (const folder of wanted) if (!watchers.has(folder)) watchers.set(folder, watch(folder, { recursive: true }, onChange));
+  }
 
   /** Misspelt classes inside groups. Only warnings with a fix print: code like `fn:(a,b)` is not CSS. */
   function warn(): void {
@@ -59,6 +88,8 @@ export async function build(options: BuildOptions): Promise<void> {
   async function refresh(): Promise<void> {
     try {
       const nextSource = readInput();
+      const nextSources = sourceFiles(cwd, nextSource, inputPath);
+      sources = nextSources;
       const next = scanSources().candidates;
       const edited = nextSource !== source;
       if (!edited && next.size === candidates.size && [...next].every((name) => candidates.has(name))) return;
@@ -69,6 +100,8 @@ export async function build(options: BuildOptions): Promise<void> {
         broken = true;
         compiler = compile(source);
         broken = false;
+        warnEmpty();
+        watchFolders();
       }
       if (!broken) await write();
     } catch (error) {
@@ -77,17 +110,10 @@ export async function build(options: BuildOptions): Promise<void> {
   }
 
   await write();
+  warnEmpty();
   if (outputPath) console.error(`whirlwind  scanned ${files.length} files, ${candidates.size} tokens`);
   if (!options.watch) return;
 
   console.error("whirlwind  watching for changes");
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  let running = Promise.resolve();
-  watch(cwd, { recursive: true }, () => {
-    if (timer) return;
-    timer = setTimeout(() => {
-      timer = undefined;
-      running = running.then(refresh);
-    }, SETTLE_MS);
-  });
+  watchFolders();
 }

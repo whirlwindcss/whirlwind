@@ -36,7 +36,7 @@ Start your dev server and use any class.
 
 The plugin reads the files in your project and writes only the CSS for the classes you use. When you save a file with a new class, the page gets the new CSS without reloading. `vite build` makes the final stylesheet and minifies it.
 
-It looks in your Vite project’s root folder only. In a monorepo, classes used in a sibling package are not found yet. `vite build --watch` picks up a brand new file the next time you change an existing one.
+It looks in your Vite project’s root folder. For a sibling package in a monorepo, add [`@source`](/docs/sources/). `vite build --watch` picks up a brand new file the next time you change an existing one.
 
 ## More than one stylesheet
 
