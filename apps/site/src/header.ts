@@ -34,9 +34,9 @@ const smallMenu = (current: Section | undefined) => `<div class="lg:hidden">
       </div>`;
 
 export const header = (current?: Section) => `<header class="sticky top-0 z-20 bg-page">
-  <div class="flex h-14 items-center justify-between px-4 sm:px-6 lg:(grid,grid-cols-[1fr_auto_1fr])">
+  <div class="relative flex h-14 items-center justify-between px-4 sm:px-6">
     <div class="flex items-center"><a href="/" class="flex h-11 items-center gap-2 text-lg font-semibold tracking-tight">${logo}whirlwindcss</a><span class="ml-2.5 rounded-full bg-tint px-2 py-0.5 text-xs/4 font-medium text-muted tabular-nums max-sm:hidden">${SITE.version}</span></div>
-    <nav aria-label="Main" class="hidden lg:flex">${links(current, "flex h-11 items-center px-3.5 text-sm font-medium", "text-ink", "text-muted hover:text-ink")}</nav>
+    <nav aria-label="Main" class="absolute left-1/2 hidden -translate-x-1/2 lg:flex">${links(current, "flex h-11 items-center px-3.5 text-sm font-medium", "text-ink", "text-muted hover:text-ink")}</nav>
     <div class="flex items-center justify-end">
       <button type="button" data-search-open aria-label="Search" class="group flex h-11 items-center gap-2 rounded-full px-3 text-sm text-muted press hover:(bg-tint,text-ink)">${icon("search", "size-4 transition-[scale] duration-150 ease-out motion-safe:group-hover:scale-115")}<kbd data-mod class="font-sans text-xs max-sm:hidden">Ctrl K</kbd></button>
       ${themeMenu}
