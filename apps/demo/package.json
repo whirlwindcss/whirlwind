@@ -6,6 +6,6 @@
     "dev": "whirlwind -i app.css -o dist/app.css --watch"
   },
   "dependencies": {
-    "@whirlwindcss/core": "workspace:*"
+    "whirlwindcss": "workspace:*"
   }
 }

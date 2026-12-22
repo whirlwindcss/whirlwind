@@ -1,0 +1,31 @@
+# Compatibility
+
+What matches Tailwind, how that is checked, and what is missing.
+
+## What matches
+
+Whirlwind compiles each class with its own engine and with Tailwind 4.3.5, then compares the rules byte for byte. This runs on every pull request.
+
+| Check                      | Result                     |
+| -------------------------- | -------------------------- |
+| Tailwind's full class list | 23,286 of 23,286 identical |
+| Every variant              | 359 of 359 identical       |
+
+Arbitrary values such as `w-[calc(100%-2rem)]`, modifiers such as `bg-sky-500/50`, and stacked variants such as `dark:md:hover:` work too.
+
+## What is missing
+
+| Feature                                   | What happens today                                                                      |
+| ----------------------------------------- | --------------------------------------------------------------------------------------- |
+| `@apply`                                  | Left in the output as written. Browsers ignore it.                                      |
+| `@utility`, `@custom-variant`, `@variant` | Left in the output as written. The classes and variants they define do not exist.       |
+| `@source`                                 | Left in the output. Whirlwind scans the folder you run it in. Change that with `--cwd`. |
+| `@plugin`, `@config`                      | Left in the output. JavaScript plugins and config files are not loaded.                 |
+| `theme()`, `--spacing()`                  | Not evaluated. Use `var(--color-sky-500)` and `calc(var(--spacing) * 4)`.               |
+| Options on `@theme`, such as `inline`     | Accepted, but treated as a plain `@theme`.                                              |
+| Options on the import, such as `prefix()` | Not recognised. Use the import exactly as shown.                                        |
+| Vite and PostCSS plugins                  | Not available. Use the [command line](/docs/cli/).                                      |
+
+## Dark mode
+
+`dark:` follows the system setting, as it does in Tailwind. Turn on [themes](/docs/themes/) and it follows the chosen theme instead. Switching it with a class of your own needs `@custom-variant`, which is not possible yet.

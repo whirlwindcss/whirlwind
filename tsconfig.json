@@ -8,7 +8,8 @@
     "skipLibCheck": true,
     "noEmit": true,
     "types": ["bun"],
-    "lib": ["ES2023", "DOM"]
+    "lib": ["ES2023", "DOM", "DOM.Iterable"]
   },
-  "include": ["packages/*/src", "packages/*/tests", "packages/*/bin"]
+  "include": ["packages/*/src", "packages/*/tests", "packages/*/bin", "apps/site"],
+  "exclude": ["**/dist", "**/node_modules"]
 }
