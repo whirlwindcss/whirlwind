@@ -1,6 +1,6 @@
 # Scroll motion
 
-Two classes that follow the scroll position, without a script watching it.
+Classes that follow the scroll position, without a script watching it. The homepage is made with them.
 
 ## Reveal
 
@@ -27,8 +27,50 @@ Once or twice on a page that tells a story. On every section, it makes people wa
 ### Good to know
 
 - Don’t add an `enter-*` or `animate-*` class to the same element.
-- An element with a link or field that has focus is always shown in full, and so is everything in print.
+- Reach a link or field inside with the keyboard and it is shown in full. So is everything in print. The same goes for `scroll-highlight` and `scroll-away`.
 - It follows the nearest part of the page that scrolls. An `overflow-hidden` around it counts as one and stops it, so use `overflow-clip` there.
+
+## Highlight
+
+`scroll-highlight` starts dim and lights up as it nears the middle of the screen. Put it on each line of a large heading, so they light up one after another.
+
+```html
+<h2 class="grid gap-6 text-5xl font-bold *:scroll-highlight">
+  <span>Your site works.</span>
+  <span>It looks good.</span>
+  <span>It just doesn’t move.</span>
+</h2>
+```
+
+It needs more page below it. At the very end of a page it never gets far enough up to light. Keep it to a few large lines. Text people came to read should not start out dim. Change how dim with `[--ww-highlight-from:0.3]`.
+
+## Drift
+
+`scroll-drift-8` gives a page depth, also known as parallax. It passes a little faster than the page around it. A minus in front, as in `-scroll-drift-8`, makes it pass more slowly.
+
+```html
+<div class="grid grid-cols-2 gap-6">
+  <div class="lg:scroll-drift-16">…</div>
+  <div class="lg:-scroll-drift-10">…</div>
+</div>
+```
+
+The number is the distance from the spacing scale, and any length works in square brackets. Everything is in its usual place when it is in the middle of the screen, so leave that much room above and below. At the very top or bottom of a page it may not get there.
+
+It suits pictures and cards on larger screens. Leave out text people read as they scroll, and menus that open beside a button.
+
+## Away
+
+`scroll-away` sinks and fades as it leaves at the top, so the next part can pass over it. It is made for the first screen of a landing page.
+
+```html
+<section class="min-h-svh scroll-away">…</section>
+<section class="relative">…</section>
+```
+
+Put `relative` on the next part. It keeps it in front, so its links can always be clicked.
+
+Change how far it sinks with `[--ww-away-distance:3rem]`. The default is 6rem.
 
 ## Reading progress
 
@@ -44,10 +86,14 @@ Once or twice on a page that tells a story. On every section, it makes people wa
 
 It suits long articles. In right-to-left pages it grows from the right.
 
+## One at a time
+
+Each of these is an animation, so use one per element. A class for something it animates, such as `translate-*` or `opacity-*`, does nothing on the same element. Put that on a wrapper.
+
 ## Older browsers
 
 These need scroll-driven animations. Where a browser lacks them, everything is shown from the start and the progress bar stays hidden.
 
 ## Reduced motion
 
-With reduced motion turned on, `scroll-reveal` only fades. The progress bar still grows, because it follows your own scrolling.
+With reduced motion turned on, `scroll-reveal`, `scroll-highlight` and `scroll-away` only fade, and `scroll-drift-*` stays still. The progress bar still grows, because it follows your own scrolling.

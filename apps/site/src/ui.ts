@@ -42,7 +42,7 @@ export const menuBars = (on: string) =>
 const BUTTON =
   "inline-flex h-11 items-center justify-center gap-2 rounded-full px-4.5 text-sm font-semibold whitespace-nowrap select-none press";
 export const PRIMARY = `${BUTTON} bg-primary text-on-primary hover:bg-primary/88`;
-export const SECONDARY = `${BUTTON} bg-raised text-ink shadow-control hover:bg-tint`;
+export const SECONDARY = `${BUTTON} bg-raised text-ink shadow-control hover:bg-hover`;
 
 /** The dotted board demos sit on. */
 export const DOTS =

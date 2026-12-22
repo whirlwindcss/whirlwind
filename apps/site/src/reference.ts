@@ -137,7 +137,11 @@ const SAMPLES = [
   "[0.3,400ms]",
 ];
 /** Roots whose usual values the general samples would misrepresent. */
-const SAMPLES_FOR: Record<string, string[]> = { stagger: ["30", "50", "[80ms]"], cycle: ["2000", "5000"] };
+const SAMPLES_FOR: Record<string, string[]> = {
+  stagger: ["30", "50", "[80ms]"],
+  cycle: ["2000", "5000"],
+  "scroll-drift": ["4", "8", "[10vh]"],
+};
 const EXAMPLES_PER_ROOT = 4;
 const SPRING_CURVE = /linear\(([^)]{40})[^)]*\)/g;
 

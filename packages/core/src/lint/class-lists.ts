@@ -17,6 +17,8 @@ const CALL = /(?<![\w$.])(cn|cx|clsx|cva|tv|twMerge|twJoin|classNames|classnames
 const VARIANTS = /^(?:cva|tv)$/;
 /** `'<a class="' + name + '">'`: the part between the quotes is code. */
 const JOINED = /(['"`])\s*\+[\s\S]*?\+\s*\1/g;
+/** `/class="([^"]*)"/` looks for classes and holds none. No class starts with a bracket like these. */
+const PATTERN = /^\((?:\[|\.[*+]|\?|\\)/;
 /** A file with this many brackets that never close is broken, or not code at all. */
 const MAX_UNCLOSED = 50;
 
@@ -44,7 +46,7 @@ export function classLists(source: string): ClassList[] {
     else {
       const list = attribute(text, open, quote);
       unclosed += list?.unclosed ?? 1;
-      if (list)
+      if (list && !PATTERN.test(list.text))
         addOnce({
           text: list.text,
           index: list.index,

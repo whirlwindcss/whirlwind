@@ -33,7 +33,7 @@ Whirlwind has no `animate-in`, `fade-in` or `slide-in-from-*`. Do not write keyf
 - Buttons: `press`
 - Lists: `stagger-30` on the parent, `enter-*` on the children
 - Open and close to the height of the content: `fold`, with one plain element inside it. It fades by itself, so no `enter-*` or `exit-*` beside it
-- On scroll: `scroll-reveal` on one or two sections of a landing page, never in an app. `scroll-progress` for a reading bar
+- On scroll: `scroll-reveal` on one or two sections of a landing page, never in an app. `scroll-highlight` on each line of a large heading, `scroll-drift-8` or `-scroll-drift-8` for parallax on pictures and cards, `scroll-away` on the first screen. `scroll-progress` for a reading bar
 - Icons: `morph` swaps the two icons inside it. `morph-menu` and `morph-plus` draw their own, on an empty `<span>`. All follow `aria-expanded` and `aria-pressed` on the button around them
 - Lines of text that take turns: `cycle`
 - Springs: `spring`, `spring-soft`, `spring-snappy`, `spring-bouncy`, beside a `transition-*` class

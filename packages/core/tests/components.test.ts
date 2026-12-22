@@ -28,6 +28,11 @@ describe("components", () => {
     expect(build(["btn"]).replace(/\s+/g, " ")).toMatch(/transition: scale 120ms [^;]+, background-color 200ms ease;/);
   });
 
+  test("a button's border keeps its color while the background fades", () => {
+    expect(build(["btn"])).toMatch(/:where\(:not\(\[class\*="bg-"\], \[class\*="border-"\]\)\) \{\s*background-clip: padding-box;/);
+    for (const name of ["btn-primary", "btn-danger", "btn-ghost"]) expect(build([name])).toContain("background-clip: border-box;");
+  });
+
   test("any other class comes after them, so it wins", () => {
     const others = ["sr-only", "size-20", "container", "rounded-full", "p-1", "bg-red-500", "m-2", "inset-0", "scale-100", "my-own"];
     const css = build([...others, ...COMPONENTS, ...Object.values(VARIATIONS).flat()], `${START}\n@utility my-own { position: static; }`);

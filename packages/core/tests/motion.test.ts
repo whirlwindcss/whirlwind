@@ -245,13 +245,35 @@ describe("motion: scroll", () => {
     const out = css(["scroll-reveal"]);
     expect(out).toMatch(/\.scroll-reveal \{\s*@supports \(animation-timeline: view\(\)\) \{\s*@media screen \{/);
     expect(out).toContain("@keyframes ww-reveal");
-    expect(out).toContain("&:focus-within");
+    expect(out).toContain("&:is(:focus-visible, :has(:focus-visible))");
   });
   test("progress grows from the start of the line", () => {
     const out = css(["scroll-progress"]);
     expect(out).toContain("animation-timeline: scroll(root);");
     expect(out).toContain(".scroll-progress:dir(rtl)");
     expect(out).toContain("@keyframes ww-progress");
+  });
+  test("highlight and away show everything where scroll timelines are missing, in print and with focus", () => {
+    for (const name of ["scroll-highlight", "scroll-away"]) {
+      const out = css([name]);
+      expect(out).toMatch(new RegExp(`\\.${name} \\{\\s*@supports \\(animation-timeline: view\\(\\)\\) \\{\\s*@media screen \\{`));
+      expect(out).toContain("&:is(:focus-visible, :has(:focus-visible))");
+    }
+  });
+  test("each class covers its own part of the way across the screen", () => {
+    expect(css(["scroll-highlight"])).toContain("animation-range: cover 15% cover 40%;");
+    expect(css(["scroll-away"])).toContain("animation-range: exit 0% exit 90%;");
+    expect(css(["scroll-drift-8"])).toMatch(
+      /from \{\s*translate: 0 var\(--ww-drift\);\s*\}\s*to \{\s*translate: 0 calc\(var\(--ww-drift\) \* -1\);/,
+    );
+  });
+  test("drift takes a distance either way, and stays still with reduced motion", () => {
+    expect(css(["scroll-drift-8"])).toContain("--ww-drift: calc(var(--spacing) * 8);");
+    expect(css(["-scroll-drift-8"])).toContain("--ww-drift: calc(var(--spacing) * -8);");
+    expect(css(["scroll-drift-[10vh]"])).toContain("--ww-drift: 10vh;");
+    expect(css(["scroll-drift-8"])).toMatch(/@media screen \{\s*@media \(prefers-reduced-motion: no-preference\) \{\s*--ww-drift/);
+    expect(css(["scroll-drift-8"])).toContain("@keyframes ww-drift");
+    for (const bad of ["scroll-drift", "scroll-drift-x"]) expect(css([bad])).not.toContain("ww-drift");
   });
   test("keyframes are written only when used", () => expect(css(["fold"])).not.toContain("ww-reveal"));
 });

@@ -15,3 +15,9 @@ export function componentSource(name: string): string {
     .map(([block]) => block);
   return [...blocks, ...keyframes].join("\n\n");
 }
+
+/** Every component, without its variations. The guide shows the source of each. */
+export function componentNames(): string[] {
+  const guide = readFileSync(join(import.meta.dir, "../content/components.md"), "utf8");
+  return [...guide.matchAll(/^\{\{source-([\w-]+)\}\}/gm)].map(([, name]) => name);
+}
