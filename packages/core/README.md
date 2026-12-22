@@ -6,7 +6,7 @@
 
 Use the Tailwind CSS v4 classes you know, then add entrances, exits, springs, themes and variant grouping. It all stays in your HTML. Read the docs at [whirlwindcss.com](https://whirlwindcss.com).
 
-Whirlwind is early. This is version 0.0.2, so expect gaps and changes.
+Whirlwind is early. This is version 0.0.3, so expect gaps and changes.
 
 ## Install
 
@@ -54,9 +54,11 @@ All 23,286 classes in Tailwind CSS 4.3.5's class list, and all 359 variants, com
 ## Docs
 
 - [Installation](https://whirlwindcss.com/docs/installation/)
+- [Vite](https://whirlwindcss.com/docs/vite/)
 - [Enter and exit](https://whirlwindcss.com/docs/enter-and-exit/)
 - [Icon morphs](https://whirlwindcss.com/docs/icon-morphs/)
 - [Springs](https://whirlwindcss.com/docs/springs/)
+- [Components](https://whirlwindcss.com/docs/components/)
 - [Themes](https://whirlwindcss.com/docs/themes/)
 - [Variant grouping](https://whirlwindcss.com/docs/grouping/)
 - [Moving from Tailwind](https://whirlwindcss.com/docs/moving-from-tailwind/)

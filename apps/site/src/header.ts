@@ -26,8 +26,8 @@ const links = (current: Section | undefined, classes: string, active: string, id
 
 /** The same links for screens too narrow to show them in a row. */
 const smallMenu = (current: Section | undefined) => `<div class="group/menu lg:hidden">
-        <button type="button" popovertarget="menu" aria-label="Menu" class="${ICON_LINK} press">${menuBars("group-has-open/menu")}</button>
-        <nav popover id="menu" aria-label="Menu" class="fixed top-14 right-4 bottom-auto left-auto m-0 w-52 origin-top-right rounded-2xl bg-raised p-1.5 text-ink shadow-float enter-fade enter-scale exit-fade exit-scale">
+        <button type="button" popovertarget="site-menu" aria-label="Menu" class="${ICON_LINK} press">${menuBars("group-has-open/menu")}</button>
+        <nav popover id="site-menu" aria-label="Menu" class="fixed top-14 right-4 bottom-auto left-auto m-0 w-52 origin-top-right rounded-2xl bg-raised p-1.5 text-ink shadow-float enter-fade enter-scale exit-fade exit-scale">
           ${links(current, "flex min-h-11 items-center rounded-[0.625rem] px-3 text-sm font-medium hover:bg-tint", "bg-tint", "")}
           <a href="${SITE.repo}" class="flex min-h-11 items-center rounded-[0.625rem] px-3 text-sm font-medium hover:bg-tint sm:hidden">GitHub</a>
         </nav>

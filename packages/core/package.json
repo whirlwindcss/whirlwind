@@ -1,6 +1,6 @@
 {
   "name": "@whirlwindcss/core",
-  "version": "0.0.2",
+  "version": "0.0.3",
   "description": "A Tailwind-compatible CSS framework for Bun and Vite with motion and themes built in.",
   "license": "MIT",
   "homepage": "https://whirlwindcss.com",
@@ -48,6 +48,7 @@
       "default": "./dist/vite.js"
     },
     "./theme.css": "./src/theme.css",
+    "./components.css": "./src/components.css",
     "./preflight.css": "./src/preflight.css"
   },
   "scripts": {

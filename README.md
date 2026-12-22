@@ -18,7 +18,7 @@
 </p>
 
 > [!NOTE]
-> Whirlwind is early. This is version 0.0.2, so expect gaps and changes. See [what is not supported yet](#compatibility).
+> Whirlwind is early. This is version 0.0.3, so expect gaps and changes. See [what is not supported yet](#compatibility).
 
 ## Install
 
@@ -75,6 +75,25 @@ Entrances, exits, press feedback, icon morphs, stagger and springs are all class
 With reduced motion turned on, fades stay and movement stops.
 
 Read more about [enter and exit](https://whirlwindcss.com/docs/enter-and-exit/), [press and stagger](https://whirlwindcss.com/docs/press-and-stagger/), [icon morphs](https://whirlwindcss.com/docs/icon-morphs/) and [springs](https://whirlwindcss.com/docs/springs/).
+
+### Components
+
+Buttons, dialogs, menus and more as single classes. They are off until you import them, and they need no JavaScript.
+
+```css
+@import "@whirlwindcss/core";
+@import "@whirlwindcss/core/components";
+@themes light, dark;
+```
+
+```html
+<button class="btn btn-primary">Save</button>
+
+<!-- Any other class wins, so nothing is hard to restyle -->
+<button class="btn btn-primary rounded-full px-8">Save</button>
+```
+
+See all [ten components](https://whirlwindcss.com/docs/components/).
 
 ### Themes
 
@@ -173,7 +192,7 @@ apps/demo           a small demo page
 ## Roadmap
 
 - The Tailwind directives and functions still missing
-- Ready-made classes such as `btn` and `card`, with motion and themes built in
+- More components, and a playground to try them in
 - Scroll-driven animations and view transitions
 - An optional JavaScript package for springs you can interrupt and exits for removed elements
 - Fluid type and spacing, and image utilities

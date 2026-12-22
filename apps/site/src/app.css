@@ -1,4 +1,5 @@
 @import "@whirlwindcss/core";
+@import "@whirlwindcss/core/components";
 
 @themes all;
 
@@ -180,7 +181,7 @@ pre.shiki {
 .prose > * + * {
   margin-top: 1.15rem;
 }
-.prose h2 {
+.prose > h2 {
   margin-top: 3rem;
   font-size: 1.25rem;
   line-height: 1.4;
@@ -188,17 +189,17 @@ pre.shiki {
   letter-spacing: -0.015em;
   text-wrap: balance;
 }
-.prose h3 {
+.prose > h3 {
   margin-top: 2rem;
   font-weight: 600;
 }
-.prose :is(h2, h3) + * {
+.prose > :is(h2, h3) + * {
   margin-top: 0.75rem;
 }
-.prose :is(h2, h3) a {
+.prose > :is(h2, h3) a {
   text-decoration: none;
 }
-.prose :is(h2, h3) a:hover {
+.prose > :is(h2, h3) a:hover {
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 4px;
@@ -252,4 +253,23 @@ pre.shiki {
 }
 .prose th {
   font-weight: 600;
+}
+
+/* A component's demo sits on its code. Its source stays folded away until asked for. */
+.prose > [data-demo] + [data-code] {
+  margin-top: 0.5rem;
+}
+.prose > [data-source] > summary {
+  cursor: pointer;
+  width: fit-content;
+  padding-block: 0.625rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--color-muted);
+}
+.prose > [data-source] > summary:hover {
+  color: var(--color-ink);
+}
+.prose > [data-code] + [data-source] {
+  margin-top: 0.25rem;
 }
