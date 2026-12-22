@@ -213,6 +213,49 @@ describe("motion: exits", () => {
   });
 });
 
+describe("motion: fold", () => {
+  test("goes between 0fr and 1fr, and is instant with reduced motion", () => {
+    const out = css(["fold"]);
+    expect(out).toMatch(
+      /@media \(prefers-reduced-motion: no-preference\) \{\s*transition-property: grid-template-rows, opacity, display, overlay;/,
+    );
+    expect(out).toContain('[data-state="closed"]');
+    expect(out).toContain("@keyframes ww-exit");
+    expect(out.match(/grid-template-rows: 0fr;/g)).toHaveLength(3);
+  });
+});
+
+describe("motion: scroll", () => {
+  test("reveal hides nothing where scroll timelines are missing, or in print", () => {
+    const out = css(["scroll-reveal"]);
+    expect(out).toMatch(/\.scroll-reveal \{\s*@supports \(animation-timeline: view\(\)\) \{\s*@media screen \{/);
+    expect(out).toContain("@keyframes ww-reveal");
+    expect(out).toContain("&:focus-within");
+  });
+  test("progress grows from the start of the line", () => {
+    const out = css(["scroll-progress"]);
+    expect(out).toContain("animation-timeline: scroll(root);");
+    expect(out).toContain(".scroll-progress:dir(rtl)");
+    expect(out).toContain("@keyframes ww-progress");
+  });
+  test("keyframes are written only when used", () => expect(css(["fold"])).not.toContain("ww-reveal"));
+});
+
+describe("motion: drawn icons", () => {
+  test("follow the button like morph does, and can be set by hand", () => {
+    for (const name of ["morph-menu", "morph-plus"]) {
+      const out = css([name, "morph-on"]);
+      expect(out).toContain('[aria-expanded="true"]');
+      expect(out.indexOf(".morph-on")).toBeGreaterThan(0);
+      expect(out).toMatch(/no-preference\) \{\s*transition-property: translate, rotate;/);
+    }
+  });
+  test("spin wins over the transition morph sets", () => {
+    const out = css(["morph", "morph-spin"]);
+    expect(out.indexOf("scale, filter, rotate")).toBeGreaterThan(out.indexOf("opacity, scale, filter;"));
+  });
+});
+
 describe("motion: easing curves", () => {
   const CURVES: Record<string, string> = {
     "ease-out-quad": "0.25, 0.46, 0.45, 0.94",

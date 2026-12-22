@@ -1,6 +1,6 @@
 import { CURVE, curvePath } from "./curve";
 import { THEMES } from "./theme-menu";
-import { copyIcon, DOTS, demoBoard, type IconName, icon, menuBars, PRIMARY, SECONDARY } from "./ui";
+import { copyIcon, DOTS, demoBoard, type IconName, icon, PRIMARY, SECONDARY } from "./ui";
 
 let count = 0;
 const nextId = (name: string) => `${name}-${++count}`;
@@ -87,13 +87,23 @@ function motionDemo(): string {
 </div>`;
 }
 
-/** Three toggles. Each only flips aria-pressed, and the icons follow. */
+/** Four toggles. Each only flips aria-pressed, and the icons follow. */
 function morphsDemo(): string {
   const toggle = (label: string, content: string) =>
-    `<button type="button" data-press aria-pressed="false" aria-label="${label}" class="group grid size-14 place-items-center rounded-2xl bg-raised text-ink shadow-control press hover:bg-tint">${content}</button>`;
+    `<button type="button" data-press aria-pressed="false" aria-label="${label}" class="group grid size-14 place-items-center rounded-2xl bg-raised text-ink shadow-control press">${content}</button>`;
   const pair = (off: IconName, on: IconName) => `<span class="morph">${icon(off, "size-6")}${icon(on, "size-6")}</span>`;
   return demoBoard(
-    `<div class="flex h-24 items-center justify-center gap-4">${toggle("Play", pair("play", "pause"))}${toggle("Dark mode", pair("sun", "moon"))}${toggle("Menu", menuBars("group-aria-pressed"))}</div>`,
+    `<div class="flex h-24 items-center justify-center gap-4">${toggle("Play", pair("play", "pause"))}${toggle("Dark mode", pair("sun", "moon"))}${toggle("Menu", `<span class="morph-menu"></span>`)}${toggle("More", `<span class="morph-plus"></span>`)}</div>`,
+  );
+}
+
+/** One button that opens and closes text of any length. */
+function foldDemo(): string {
+  const id = nextId("fold");
+  return board(
+    `<div class="mx-auto min-h-40 max-w-sm"><button type="button" data-fold aria-expanded="false" aria-controls="${id}" class="flex min-h-11 w-full items-center justify-between gap-3 rounded-xl bg-raised px-4 text-sm font-medium shadow-control press">Shipping<span class="morph-plus"></span></button>
+    <div id="${id}" class="fold" hidden><div><p class="px-4 pt-3 text-sm text-muted">Orders leave our warehouse within a day. You get an email with a tracking link as soon as yours is on its way.</p></div></div></div>`,
+    "fold morph-plus",
   );
 }
 
@@ -109,6 +119,7 @@ export const widgets = (): Record<string, string> => ({
   tuner: tuner(),
   themes: themesDemo(),
   morphs: morphsDemo(),
+  fold: foldDemo(),
   motion: motionDemo(),
   press: pressDemo(),
   stagger: staggerDemo(),

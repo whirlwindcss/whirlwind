@@ -30,6 +30,8 @@ export const GUIDES: NavGroup[] = [
       { slug: "easing", title: "Easing" },
       { slug: "springs", title: "Springs" },
       { slug: "enter-and-exit", title: "Enter and exit" },
+      { slug: "fold", title: "Open and close" },
+      { slug: "scroll", title: "Scroll motion" },
       { slug: "press-and-stagger", title: "Press and stagger" },
       { slug: "icon-morphs", title: "Icon morphs" },
       { slug: "cycle", title: "Cycling text" },

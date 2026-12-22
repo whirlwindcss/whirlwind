@@ -51,32 +51,36 @@ For any other state, put `morph-on` behind a variant. This one follows a popover
 
 `morph-off` does the opposite.
 
-## Menu to close
+## Spin
 
-Two lines can turn into an X by moving, which looks better than a swap. The menu button on this site works like this on a phone.
+Add `morph-spin` to turn the icons a quarter as they swap. It suits round icons, like a sun and a moon.
 
 ```html
-<div class="group">
-  <button popovertarget="menu" aria-label="Menu">
-    <span aria-hidden="true" class="grid size-5 content-center gap-1.5">
-      <span class="h-0.5 rounded-full bg-current
-                   transition-[translate,rotate] duration-200 ease-in-out-cubic
-                   motion-reduce:transition-none
-                   group-has-open:(translate-y-1,rotate-45)"></span>
-      <span class="h-0.5 rounded-full bg-current
-                   transition-[translate,rotate] duration-200 ease-in-out-cubic
-                   motion-reduce:transition-none
-                   group-has-open:(-translate-y-1,-rotate-45)"></span>
-    </span>
-  </button>
-  <nav popover id="menu">…</nav>
-</div>
+<span class="morph morph-spin">
+  <svg><!-- sun --></svg>
+  <svg><!-- moon --></svg>
+</span>
 ```
+
+## Menu and plus
+
+These two draw the icon for you, so there is no SVG to add. The lines themselves move, which looks better than a swap.
+
+- `morph-menu` crosses two lines into an X
+- `morph-plus` turns a plus into a minus
+
+```html
+<button aria-label="Menu" aria-expanded="false">
+  <span class="morph-menu"></span>
+</button>
+```
+
+They take the text color and are 20 pixels wide. Change that with `size-*`, and the lines with `[--ww-line:1.5px]`.
 
 ## Timing
 
-A morph takes 150ms. Change it with `[--ww-morph-duration:250ms]`.
+A swap takes 150ms, and moving lines take 200ms. Change it with `[--ww-morph-duration:250ms]`.
 
 ## Reduced motion
 
-With reduced motion turned on, `morph` only fades, and the two lines switch without moving.
+With reduced motion turned on, `morph` only fades, and `morph-menu` and `morph-plus` switch at once.

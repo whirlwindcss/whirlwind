@@ -2,6 +2,9 @@ import type { Value } from "../candidate";
 import { atRule, decl, type Node, rule } from "../css";
 import { parseBounce, parseDuration, SPRINGS, type Spring, springEasing } from "../motion/spring";
 import type { Kit } from "./kit";
+import { whirlwindFold } from "./whirlwind-fold";
+import { whirlwindIcons } from "./whirlwind-icons";
+import { whirlwindScroll } from "./whirlwind-scroll";
 
 /**
  * Whirlwind's own motion utilities, beyond Tailwind. The rules they follow:
@@ -10,9 +13,9 @@ import type { Kit } from "./kit";
  * fades and drops everything that moves, scales or blurs.
  */
 
-const EASE_OUT = "cubic-bezier(0.23, 1, 0.32, 1)";
+export const EASE_OUT = "cubic-bezier(0.23, 1, 0.32, 1)";
 const REDUCED = "(prefers-reduced-motion: reduce)";
-const SAFE = "(prefers-reduced-motion: no-preference)";
+export const SAFE = "(prefers-reduced-motion: no-preference)";
 
 /** What each entrance starts from. Combine them: `enter-fade enter-rise`. */
 const ENTRANCES: Record<string, Array<[string, string]>> = {
@@ -49,7 +52,7 @@ const CLOSED_STATES = [
   // Headless UI sets data-closed on the first frame of an entrance too.
   "[data-closed]:not([data-enter])",
 ].join(", ");
-const CLOSED = `&:is(${CLOSED_STATES})`;
+export const CLOSED = `&:is(${CLOSED_STATES})`;
 
 /**
  * Radix keeps a closing element on the page only while an animation runs, and
@@ -58,7 +61,8 @@ const CLOSED = `&:is(${CLOSED_STATES})`;
  */
 const EXIT_KEYFRAMES = "@keyframes ww-exit {\n  to {\n    --ww-exit: 1;\n  }\n}";
 const EXIT_DURATION = "var(--ww-exit-duration, 120ms)";
-const holdOnPage = rule('&[data-state="closed"]', [decl("animation", `ww-exit var(--tw-duration, ${EXIT_DURATION})`)]);
+export const holdOnPage = (duration: string): Node =>
+  rule('&[data-state="closed"]', [decl("animation", `ww-exit var(--tw-duration, ${duration})`)]);
 
 /** The most lines `cycle` can take turns with. Each count needs its own keyframes. */
 const CYCLE_MAX = 6;
@@ -81,6 +85,16 @@ const ON_STATES = [
   ...["open", "checked", "on"].map((state) => `[data-state="${state}"]`),
   "details[open] > summary",
 ].join(", ");
+
+/**
+ * Sets --ww-morph from the button's state. No specificity, so morph-on and
+ * morph-off always win. Starting at 0 keeps an outer morph out of this one.
+ */
+export const followsButton = (): Node[] => [
+  rule(":where(&)", [decl("--ww-morph", "0")]),
+  rule(`:where(&):where(${ON_STATES})`, [decl("--ww-morph", "1")]),
+  rule(`:where(${ON_STATES}) > :where(&)`, [decl("--ww-morph", "1")]),
+];
 
 /**
  * Every Whirlwind motion class transitions the same properties, so combining
@@ -130,7 +144,7 @@ export function whirlwindMotion(kit: Kit): void {
           to.map(([p, v]) => decl(p, v)),
         ),
       ]),
-      ...unlessReduced(name, [holdOnPage]),
+      ...unlessReduced(name, [holdOnPage(EXIT_DURATION)]),
     ]);
   }
 
@@ -152,10 +166,7 @@ export function whirlwindMotion(kit: Kit): void {
     ]),
     rule("& > :first-child", [decl("opacity", "calc(1 - var(--ww-morph, 0))")]),
     rule("& > :nth-child(2)", [decl("opacity", "var(--ww-morph, 0)")]),
-    // No specificity, so morph-on and morph-off always win. Starting at 0 keeps an outer morph out of this one.
-    rule(":where(&)", [decl("--ww-morph", "0")]),
-    rule(`:where(&):where(${ON_STATES})`, [decl("--ww-morph", "1")]),
-    rule(`:where(${ON_STATES}) > :where(&)`, [decl("--ww-morph", "1")]),
+    ...followsButton(),
     atRule("media", SAFE, [
       rule("& > :first-child", [
         decl("scale", "calc(1 - var(--ww-morph, 0) * 0.5)"),
@@ -167,6 +178,9 @@ export function whirlwindMotion(kit: Kit): void {
       ]),
     ]),
   ]);
+  whirlwindIcons(kit);
+  whirlwindFold(kit);
+  whirlwindScroll(kit);
   u.static("morph-on", () => [decl("--ww-morph", "1")]);
   u.static("morph-off", () => [decl("--ww-morph", "0")]);
 
