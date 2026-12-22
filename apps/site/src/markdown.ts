@@ -31,6 +31,8 @@ export function highlight(code: string, lang = "html"): string {
   });
 }
 
+const LONGEST_UNBROKEN = 24;
+
 export type Heading = { id: string; text: string; depth: number };
 export type Doc = { title: string; description: string; html: string; headings: Heading[] };
 
@@ -49,6 +51,8 @@ export function renderDoc(source: string, widgets: Record<string, string> = {}):
   const marked = new Marked({
     renderer: {
       code: ({ text, lang }) => codePanel(highlight(text, lang), LABELS[lang ?? ""]),
+      // Short code stays on one line, so an option like --watch never breaks after its dashes.
+      codespan: ({ text }) => `<code${text.length <= LONGEST_UNBROKEN ? ' class="whitespace-nowrap"' : ""}>${esc(text)}</code>`,
       heading({ tokens, depth }) {
         const inner = this.parser.parseInline(tokens);
         const text = inner.replace(/<[^>]+>/g, "");

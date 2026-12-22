@@ -1,55 +1,64 @@
 # Installation
 
-Add Whirlwind to a project and build your first stylesheet. You need Bun 1.3 or later.
+Three steps from an empty folder to a page that moves. You need Bun 1.3 or later.
 
-## Install the package
+## 1. Install the package
+
+New to Bun? [Install it](https://bun.com/docs/installation) first.
 
 ```sh
 bun add -d @whirlwindcss/core
 ```
 
-## Import it in your CSS
+## 2. Create your stylesheet
 
-Create `app.css`. This one line brings in the theme, the base styles and every class.
+Save this as `app.css`. The import brings in every class, and the second line turns on a light and a dark theme.
 
 ```css
 @import "@whirlwindcss/core";
+@themes light, dark;
 ```
 
-## Build
+## 3. Use it on a page
+
+Save this as `index.html`.
+
+```html
+<!doctype html>
+<html lang="en">
+  <head>
+    <link rel="stylesheet" href="dist/app.css" />
+  </head>
+  <body class="grid min-h-screen place-items-center bg-page">
+    <button
+      class="rounded-lg bg-primary px-4 py-2
+             text-on-primary press"
+    >
+      Press me
+    </button>
+  </body>
+</html>
+```
+
+Build the CSS, then open the page and press the button.
 
 ```sh
 bunx whirlwind -i app.css -o dist/app.css --watch
 ```
 
-Whirlwind reads the HTML, JavaScript, TypeScript, Vue, Svelte, Astro, Markdown and template files under the current folder, finds the classes you use, and writes only their CSS. Leave out `--watch` for a single build, and add `--minify` for production.
+## How it works
 
-## Use it
+Whirlwind looks through the files in your project, finds the classes you use, and writes only their CSS. With `--watch` it does that again each time you save.
 
-```html
-<link rel="stylesheet" href="dist/app.css" />
-
-<button class="rounded-lg bg-sky-600 px-4 py-2 text-white press hover:(bg-sky-700,shadow-lg)">
-  Save
-</button>
-```
-
-## Install from source
-
-Clone the repo and link the package once.
+For production, drop `--watch` and add `--minify`.
 
 ```sh
-git clone https://github.com/whirlwindcss/whirlwind.git
-cd whirlwind
-bun install
-cd packages/core
-bun link
+bunx whirlwind -i app.css -o dist/app.css --minify
 ```
 
-Then link it into your own project.
+## Where to go next
 
-```sh
-bun link @whirlwindcss/core
-```
-
-The import and build steps above work the same from there.
+- [Enter and exit](/docs/enter-and-exit/) to animate things in and out
+- [Themes](/docs/themes/) to change every color at once
+- [Variant grouping](/docs/grouping/) to write shorter class names
+- [Moving from Tailwind](/docs/moving-from-tailwind/) if you already have a project

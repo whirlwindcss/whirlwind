@@ -1,6 +1,6 @@
 # Theme variables and CSS
 
-Add your own colours, fonts and sizes, and write plain CSS beside them.
+Add your own colors, fonts and sizes, and write plain CSS beside them.
 
 ## Add tokens
 
@@ -52,6 +52,6 @@ CSS outside a layer beats every class. Put it in `@layer base` or `@layer compon
 }
 ```
 
-## Dark colours
+## Dark colors
 
-Turn on [themes](/docs/themes/) to get light and dark colours that switch by themselves. For a one-off change, use `dark:`.
+Turn on [themes](/docs/themes/) to get light and dark colors that switch by themselves. For a one-off change, use `dark:`.

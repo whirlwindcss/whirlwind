@@ -1,9 +1,11 @@
 import { describe, expect, test } from "bun:test";
+import { compile } from "../../../packages/core/src/compile";
 import { rank } from "../src/client/search";
 import { curvePath } from "../src/curve";
 import { homeBody } from "../src/home";
 import { page } from "../src/html";
 import { renderDoc } from "../src/markdown";
+import { MOTION_NOTES } from "../src/motion-notes";
 import { buildReference } from "../src/reference";
 import { THEMES, themeMenu } from "../src/theme-menu";
 
@@ -26,7 +28,7 @@ describe("search ranking", () => {
 test("the homepage is one screen with one heading and both ways in", () => {
   expect(homeBody.match(/<h1/g)).toHaveLength(1);
   expect(homeBody).not.toContain("<h2");
-  for (const href of ["/docs/installation/", "/docs/classes/whirlwind-motion/"]) expect(homeBody).toContain(`href="${href}"`);
+  for (const href of ["/docs/installation/", "/docs/classes/"]) expect(homeBody).toContain(`href="${href}"`);
 });
 
 describe("the theme menu", () => {
@@ -53,6 +55,19 @@ describe("docs", () => {
     expect(() => renderDoc("no title")).toThrow("must start with");
     expect(() => renderDoc("# T\n\nAbout.\n\n{{nope}}\n")).toThrow("Unknown widget");
   });
+});
+
+test("every class named in the overview and the motion notes is real", () => {
+  const compiler = compile('@import "@whirlwindcss/core";');
+  const nothing = compiler.build([]);
+  const names = [...buildReference().flatMap((family) => family.samples), ...Object.keys(MOTION_NOTES)];
+  expect(names.filter((name) => compiler.build([name]) === nothing)).toEqual([]);
+});
+
+test("every Whirlwind class in the reference says what it does", () => {
+  const [motion] = buildReference();
+  const names = [...motion.fixed, ...motion.valued.flatMap((group) => group.rows)].map((row) => row.name);
+  expect(names.filter((name) => !(name in MOTION_NOTES))).toEqual([]);
 });
 
 test("the class reference covers every family, with CSS for each row", () => {

@@ -188,13 +188,17 @@ pre.shiki {
   letter-spacing: -0.015em;
   text-wrap: balance;
 }
-.prose h2 + * {
+.prose h3 {
+  margin-top: 2rem;
+  font-weight: 600;
+}
+.prose :is(h2, h3) + * {
   margin-top: 0.75rem;
 }
-.prose h2 a {
+.prose :is(h2, h3) a {
   text-decoration: none;
 }
-.prose h2 a:hover {
+.prose :is(h2, h3) a:hover {
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 4px;

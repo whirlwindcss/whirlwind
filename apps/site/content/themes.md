@@ -1,6 +1,6 @@
 # Themes
 
-Write your colours once, then change the whole site with one attribute.
+Write your colors once, then change the whole site with one attribute.
 
 {{themes}}
 
@@ -15,7 +15,7 @@ List the themes you want. The first is the default.
 
 Visitors whose device prefers the other scheme get the first theme on your list that has it. Write `@themes all;` for every built-in theme. Besides `light` and `dark` there are twelve, each named after a real wind.
 
-## Use the colours
+## Use the colors
 
 Each theme fills in the same names, so one set of classes suits all of them.
 
@@ -26,19 +26,19 @@ Each theme fills in the same names, so one set of classes suits all of them.
 </article>
 ```
 
-| Colour                         | Use it for                         |
-| ------------------------------ | ---------------------------------- |
-| `page`                         | The page background                |
-| `surface`                      | Areas set into the page            |
-| `raised`                       | Menus, dialogs and cards on top    |
-| `ink`, `muted`                 | Main text and quieter text         |
-| `line`                         | Borders and dividers               |
-| `link`                         | The main colour, readable as text  |
-| `primary`, `accent`            | Buttons and highlights             |
-| `success`, `warning`, `danger` | Status                             |
-| `on-primary`, `on-accent`, …   | Text on top of the colour it names |
+| Color                          | Use it for                        |
+| ------------------------------ | --------------------------------- |
+| `page`                         | The page background               |
+| `surface`                      | Areas set into the page           |
+| `raised`                       | Menus, dialogs and cards on top   |
+| `ink`, `muted`                 | Main text and quieter text        |
+| `line`                         | Borders and dividers              |
+| `link`                         | The main color, readable as text  |
+| `primary`, `accent`            | Buttons and highlights            |
+| `success`, `warning`, `danger` | Status                            |
+| `on-primary`, `on-accent`, …   | Text on top of the color it names |
 
-They work in every colour class, with opacity too, as in `bg-primary/20`.
+They work in every color class, with opacity too, as in `bg-primary/20`.
 
 ## Switch theme
 
@@ -48,7 +48,7 @@ Set `data-theme` on the page.
 document.documentElement.dataset.theme = "sirocco";
 ```
 
-Remove the attribute to follow the device again. To keep the choice, save it, then set it from a small script in the `<head>` so the page never flashes the wrong colours.
+Remove the attribute to follow the device again. To keep the choice, save it, then set it from a small script in the `<head>` so the page never flashes the wrong colors.
 
 ```html
 <script>
@@ -81,7 +81,7 @@ Each built-in theme has its own pace. `bora` is short and crisp, `sirocco` drift
 
 ## Make your own
 
-One colour is enough. Whirlwind works out the rest.
+One color is enough. Whirlwind works out the rest.
 
 ```css
 @theme "brand" {
@@ -89,7 +89,7 @@ One colour is enough. Whirlwind works out the rest.
 }
 ```
 
-Add `brand` to the front of your `@themes` list to make it the default. A dark page colour makes a dark theme.
+Add `brand` to the front of your `@themes` list to make it the default. A dark page color makes a dark theme.
 
 ```css
 @themes brand, brand-dark;
@@ -103,7 +103,7 @@ Add `brand` to the front of your `@themes` list to make it the default. A dark p
 }
 ```
 
-Whatever page and main colours you pick, the text colours Whirlwind works out for them have a contrast of at least 4.5 to 1. Colours you set yourself are used exactly as written, so check those. They can be hex, `rgb()`, `hsl()`, `oklch()` or a `var()` that holds one of those.
+Whatever page and main colors you pick, the text colors Whirlwind works out for them have a contrast of at least 4.5 to 1. Colors you set yourself are used exactly as written, so check those. They can be hex, `rgb()`, `hsl()`, `oklch()` or a `var()` that holds one of those.
 
 ## Change a built-in theme
 
@@ -122,4 +122,4 @@ To change something in every theme at once, set it in a plain `@theme` block wit
 
 With `@themes` on, `dark:` follows the theme instead of the device. It applies inside every dark theme, your own included, and `not-dark:` in every light one.
 
-A light section inside a dark one counts as light. If you put a third theme inside that, use the theme colours there instead of `dark:`.
+A light section inside a dark one counts as light. If you put a third theme inside that, use the theme colors there instead of `dark:`.

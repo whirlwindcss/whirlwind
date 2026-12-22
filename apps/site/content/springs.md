@@ -1,6 +1,6 @@
 # Springs
 
-Spring easing in one class. It sets the curve and a duration that suits it, for any transition.
+Make a transition speed up and settle like something real. One class sets both the curve and how long it takes.
 
 {{tuner}}
 

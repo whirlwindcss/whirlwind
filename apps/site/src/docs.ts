@@ -1,7 +1,8 @@
 import { docUrl, NAV } from "./html";
 import type { Heading } from "./markdown";
+import { MOTION_NOTES } from "./motion-notes";
 import type { ReferencePage, ReferenceRow } from "./reference";
-import { COPY_ICONS, esc, KICKER, SECONDARY } from "./ui";
+import { COPY_ICONS, esc, KICKER, movingArrow, SECONDARY } from "./ui";
 
 const nav = (current: string) =>
   NAV.map(
@@ -61,31 +62,53 @@ export function docLayout(
 </div>`;
 }
 
+/** Longer CSS stays folded, so a page of classes can be skimmed. */
+const LINES_SHOWN = 6;
+
+function styles(css: string): string {
+  const pre = `<pre class="font-mono text-xs/5 break-words whitespace-pre-wrap text-ink">${esc(css)}</pre>`;
+  const lines = css.split("\n").length;
+  if (lines <= LINES_SHOWN) return pre;
+  return `<details><summary class="py-0.5 text-xs/5 text-muted hover:text-ink">Show ${lines} lines of CSS</summary><div class="mt-2">${pre}</div></details>`;
+}
+
+const row = ({ name, css }: ReferenceRow) => {
+  const note = MOTION_NOTES[name];
+  return `<tr id="${esc(name)}" class="block border-b border-line py-2.5 target:bg-surface sm:table-row"><td class="block py-0.5 pr-4 align-top font-mono text-xs/5 font-medium break-words text-link sm:(table-cell,w-56,py-2.5)">${esc(name)}</td><td class="block align-top sm:(table-cell,py-2.5)">${note ? `<p class="mb-1 text-sm/5 text-ink">${note}</p>` : ""}${styles(css)}</td></tr>`;
+};
+
 const table = (rows: ReferenceRow[]) =>
-  `<table class="w-full text-left text-sm"><thead class="max-sm:sr-only"><tr class="border-b border-line-strong"><th class="py-3 font-semibold">Class</th><th class="py-3 font-semibold">Styles</th></tr></thead><tbody>${rows
-    .map(
-      (row) =>
-        `<tr id="${esc(row.name)}" class="block border-b border-line py-2.5 target:bg-surface sm:table-row"><td class="block py-0.5 pr-4 align-top font-mono text-xs/5 font-medium break-words text-link sm:(table-cell,w-56,py-2.5)">${esc(row.name)}</td><td class="block align-top sm:(table-cell,py-2.5)"><pre class="font-mono text-xs/5 break-words whitespace-pre-wrap text-ink">${esc(row.css)}</pre></td></tr>`,
-    )
-    .join("")}</tbody></table>`;
+  `<table class="w-full text-left text-sm"><thead class="max-sm:sr-only"><tr class="border-b border-line-strong"><th class="py-3 font-semibold">Class</th><th class="py-3 font-semibold">What it does</th></tr></thead><tbody>${rows.map(row).join("")}</tbody></table>`;
 
 export function referenceContent(ref: ReferencePage): { content: string; headings: Heading[] } {
-  const sections = [
-    {
-      id: "with-a-value",
-      text: "Classes that take a value",
-      rows: ref.valued.flatMap((group) => group.rows),
-      note: "Examples for each class. Other values work the same way, including your own in square brackets.",
-    },
-    { id: "fixed-classes", text: "Fixed classes", rows: ref.fixed, note: "Every class in this family that is written exactly one way." },
-  ].filter((section) => section.rows.length > 0);
+  const valued = {
+    id: "with-a-value",
+    text: "Classes that take a value",
+    rows: ref.valued.flatMap((group) => group.rows),
+    note: "A few examples of each. Other values work the same way, and square brackets take any value of your own.",
+  };
+  const fixed = { id: "fixed-classes", text: "Fixed classes", rows: ref.fixed, note: "These are written exactly one way." };
+  // Entrances and exits are what people come to the motion page for.
+  const order = ref.slug === "whirlwind-motion" ? [fixed, valued] : [valued, fixed];
+  const sections = order.filter((section) => section.rows.length > 0);
   return {
     headings: sections.map(({ id, text }) => ({ id, text, depth: 2 })),
-    content: `<p class="text-sm text-muted">Generated from the engine when this site is built, so it matches what you get.</p>${sections
+    content: sections
       .map(
         (section) =>
           `<section class="mt-10"><h2 id="${section.id}" class="text-xl font-semibold tracking-tight">${section.text}</h2><p class="mt-2 mb-5 text-pretty text-muted">${section.note}</p>${table(section.rows)}</section>`,
       )
-      .join("")}`,
+      .join(""),
   };
 }
+
+const samples = ({ samples: names }: ReferencePage) =>
+  names.map((name) => `<code class="font-mono text-xs/5 text-link">${esc(name)}</code>`).join("");
+
+export const classesOverview = (reference: ReferencePage[]): string =>
+  `<ul class="border-t border-line">${reference
+    .map(
+      (ref) =>
+        `<li class="border-b border-line"><a href="${docUrl(`classes/${ref.slug}`)}" class="group block py-5"><span class="flex items-center gap-2 font-semibold">${ref.title}${movingArrow}</span><span class="mt-1 block text-pretty text-muted">${ref.intro}</span><span class="mt-2.5 flex flex-wrap gap-x-4 gap-y-1">${samples(ref)}</span></a></li>`,
+    )
+    .join("")}</ul>`;

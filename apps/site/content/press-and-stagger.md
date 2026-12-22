@@ -14,7 +14,11 @@ A small response for buttons, and a delay between items in a list.
 <button class="press">Save</button>
 ```
 
-Change the amount with a variable, as in `[--ww-press-scale:0.94]`.
+Change the amount with a variable. Closer to 1 is subtler.
+
+```html
+<button class="press [--ww-press-scale:0.94]">Save</button>
+```
 
 ## Stagger
 
@@ -28,9 +32,12 @@ Change the amount with a variable, as in `[--ww-press-scale:0.94]`.
 </ul>
 ```
 
-Browsers without `sibling-index()` stagger the first ten children, and the rest have no delay.
+Keep the step between 30 and 80 milliseconds. Anything longer soon feels slow.
 
-A child that is hovered, focused, pressed or closed answers straight away. The delay does apply again when that ends, so put hover effects on an element inside the child. Keep the step between 30 and 80 milliseconds, since longer lists soon feel slow.
+### Good to know
+
+- Put hover effects on an element inside each child. On the child itself, the delay also applies when the pointer leaves.
+- Older browsers stagger the first ten children and show the rest without a delay.
 
 ## Reduced motion
 
@@ -44,4 +51,4 @@ With reduced motion turned on, nothing scales, and staggered items fade in toget
 <button class="enter-fade press">Save</button>
 ```
 
-A `transition-*` class on the same element replaces that shared transition, except while an `exit-*` class is closing it. If you also need to animate a colour, write the list yourself, as in `transition-[opacity,translate,scale,background-color]`.
+A `transition-*` class on the same element replaces that shared transition, except while an `exit-*` class is closing it. If you also need to animate a color, write the list yourself, as in `transition-[opacity,translate,scale,background-color]`.

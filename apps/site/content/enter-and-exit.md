@@ -8,9 +8,7 @@ Animate elements as they appear and as they go away, without JavaScript timers.
 
 ## Enter
 
-An entrance runs when an element is first rendered, or when it stops being `display: none`.
-
-For something on screen as the page loads, put its CSS in a `<style>` in the page. With a separate stylesheet the browser sometimes draws first, and then the element simply appears without its entrance.
+An entrance runs when an element first appears on the page, or stops being hidden. Combine as many as you like.
 
 ```html
 <div class="enter-fade enter-rise">
@@ -25,9 +23,13 @@ For something on screen as the page loads, put its CSS in a `<style>` in the pag
 | `enter-scale`                         | 95% size              |
 | `enter-blur`                          | A 4px blur            |
 
+## Entrances on page load
+
+For something on screen as the page loads, put its CSS in a `<style>` in the page. With a separate stylesheet the browser sometimes draws first, and then the element simply appears without its entrance.
+
 ## Exit
 
-An exit runs when an element closes.
+An exit runs when an element closes. Pair it with an entrance, and the element animates both ways.
 
 ```html
 <div popover class="enter-fade enter-scale exit-fade exit-scale">

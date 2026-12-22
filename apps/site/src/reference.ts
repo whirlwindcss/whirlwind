@@ -20,40 +20,92 @@ import { whirlwindMotion } from "../../../packages/core/src/utilities/whirlwind-
  * The class reference, read out of the engine itself: each family registers
  * its utilities, and every class listed is printed by the code that compiles it.
  */
-type Family = { slug: string; title: string; intro: string; register: (kit: Kit) => void };
+type Family = {
+  slug: string;
+  title: string;
+  intro: string /** Everyday classes for the overview. */;
+  samples: string[];
+  register: (kit: Kit) => void;
+};
 
 export const FAMILIES: Family[] = [
   {
     slug: "whirlwind-motion",
     title: "Whirlwind motion",
-    intro: "Springs, entrances, exits, press and stagger. These are Whirlwind's own, and Tailwind does not have them.",
+    intro: "Springs, entrances, exits, press and stagger. These are Whirlwind’s own, and Tailwind does not have them.",
+    samples: ["enter-fade", "exit-scale", "press", "stagger-30", "spring-bouncy"],
     register: whirlwindMotion,
   },
-  { slug: "layout", title: "Layout and sizing", intro: "Display, position, flexbox, grid, spacing and size.", register: layout },
-  { slug: "typography", title: "Typography", intro: "Font, size, weight, spacing, decoration and wrapping.", register: typography },
-  { slug: "backgrounds", title: "Backgrounds", intro: "Background colour, image, position and gradients.", register: backgrounds },
-  { slug: "borders", title: "Borders", intro: "Border width, colour, style and radius, outlines and dividers.", register: borders },
+  {
+    slug: "layout",
+    title: "Layout and sizing",
+    intro: "Display, position, flexbox, grid, spacing and size.",
+    samples: ["flex", "grid-cols-3", "p-4", "w-full", "absolute"],
+    register: layout,
+  },
+  {
+    slug: "typography",
+    title: "Typography",
+    intro: "Font, size, weight, spacing, decoration and wrapping.",
+    samples: ["text-lg", "font-bold", "leading-6", "truncate", "text-sky-500"],
+    register: typography,
+  },
+  {
+    slug: "backgrounds",
+    title: "Backgrounds",
+    intro: "Background color, image, position and gradients.",
+    samples: ["bg-sky-500", "bg-cover", "bg-linear-to-r", "from-sky-500"],
+    register: backgrounds,
+  },
+  {
+    slug: "borders",
+    title: "Borders",
+    intro: "Border width, color, style and radius, outlines and dividers.",
+    samples: ["border", "rounded-lg", "divide-y", "outline-2"],
+    register: borders,
+  },
   {
     slug: "effects",
     title: "Effects and filters",
     intro: "Shadows, rings, opacity, blend modes, filters and backdrop filters.",
+    samples: ["shadow-lg", "opacity-50", "ring-2", "blur-sm"],
     register: effects,
   },
   {
     slug: "transitions",
     title: "Transitions and animation",
     intro: "Transition properties, duration, easing, delay and keyframe animations.",
+    samples: ["transition", "duration-200", "ease-out", "animate-spin"],
     register: motion,
   },
-  { slug: "transforms", title: "Transforms", intro: "Translate, scale, rotate, skew and perspective.", register: transforms },
+  {
+    slug: "transforms",
+    title: "Transforms",
+    intro: "Translate, scale, rotate, skew and perspective.",
+    samples: ["scale-105", "rotate-45", "translate-x-4", "origin-top"],
+    register: transforms,
+  },
   {
     slug: "interactivity",
     title: "Interactivity",
-    intro: "Cursor, selection, pointer events, form accents and SVG colour.",
+    intro: "Cursor, selection, pointer events, form accents and SVG color.",
+    samples: ["cursor-pointer", "select-none", "accent-sky-500", "fill-current"],
     register: interactivity,
   },
-  { slug: "scroll", title: "Scroll", intro: "Scroll snapping, margin, padding and scrollbars.", register: scroll },
-  { slug: "masks", title: "Masks", intro: "Mask images, gradients, position and size.", register: masks },
+  {
+    slug: "scroll",
+    title: "Scroll",
+    intro: "Scroll snapping, margin, padding and scrollbars.",
+    samples: ["snap-x", "scroll-smooth", "scroll-mt-8"],
+    register: scroll,
+  },
+  {
+    slug: "masks",
+    title: "Masks",
+    intro: "Mask images, gradients, position and size.",
+    samples: ["mask-cover", "mask-t-from-50%", "mask-radial-from-50%"],
+    register: masks,
+  },
 ];
 
 /** Values to try on each root, plainest first. Only the ones the engine accepts are listed. */
@@ -94,6 +146,7 @@ export type ReferencePage = {
   slug: string;
   title: string;
   intro: string;
+  samples: string[];
   fixed: ReferenceRow[];
   valued: { root: string; rows: ReferenceRow[] }[];
 };
@@ -122,7 +175,7 @@ function examples(root: string, utilities: Utilities): ReferenceRow[] {
 }
 
 export function buildReference(theme: Theme = compile('@import "@whirlwindcss/core";').theme): ReferencePage[] {
-  return FAMILIES.map(({ slug, title, intro, register }) => {
+  return FAMILIES.map(({ slug, title, intro, samples, register }) => {
     const utilities = new Utilities();
     register(createKit(theme, utilities));
     const { statics, roots } = utilities.names();
@@ -130,6 +183,7 @@ export function buildReference(theme: Theme = compile('@import "@whirlwindcss/co
       slug,
       title,
       intro,
+      samples,
       fixed: statics.map((name) => describe(name, utilities)).filter((row) => row !== null),
       valued: roots.map((root) => ({ root, rows: examples(root, utilities) })).filter(({ rows }) => rows.length > 0),
     };

@@ -1,28 +1,18 @@
 import { GUIDES, type NavGroup, SITE } from "./config";
+import { header, type Section } from "./header";
 import { FAMILIES } from "./reference";
-import { THEMES, themeMenu } from "./theme-menu";
-import { esc, icon, logo, repoLink } from "./ui";
+import { THEMES } from "./theme-menu";
+import { esc, icon } from "./ui";
 
 export const NAV: NavGroup[] = [
   ...GUIDES,
-  { title: "Class reference", items: FAMILIES.map(({ slug, title }) => ({ slug: `classes/${slug}`, title })) },
+  {
+    title: "Class reference",
+    items: [{ slug: "classes", title: "Overview" }, ...FAMILIES.map(({ slug, title }) => ({ slug: `classes/${slug}`, title }))],
+  },
 ];
 
 export const docUrl = (slug: string) => `/docs/${slug}/`;
-
-const ICON_LINK = "grid size-11 shrink-0 place-items-center rounded-full text-muted hover:(bg-tint,text-ink)";
-
-const header = `<header class="sticky top-0 z-20 bg-page">
-  <div class="grid h-14 grid-cols-[1fr_auto_1fr] items-center px-4 sm:px-6">
-    <div class="flex items-center"><a href="/" class="flex h-11 items-center gap-2 text-lg font-semibold tracking-tight">${logo}whirlwindcss</a><span class="ml-2.5 rounded-full bg-tint px-2 py-0.5 text-xs/4 font-medium text-muted tabular-nums max-sm:hidden">${SITE.version}</span></div>
-    <a href="/docs/installation/" class="flex h-11 items-center px-3 text-sm font-medium underline-offset-4 hover:underline">Docs</a>
-    <div class="flex items-center justify-end">
-      <button type="button" data-search-open aria-label="Search" class="group flex h-11 items-center gap-2 rounded-full px-3 text-sm text-muted press hover:(bg-tint,text-ink)">${icon("search", "size-4 transition-[scale] duration-150 ease-out motion-safe:group-hover:scale-115")}<kbd data-mod class="font-sans text-xs max-sm:hidden">Ctrl K</kbd></button>
-      ${themeMenu}
-      ${repoLink(`${ICON_LINK} max-sm:hidden`)}
-    </div>
-  </div>
-</header>`;
 
 const FOOTER = [
   { title: "Start", links: GUIDES[0].items.map(({ slug, title }) => [docUrl(slug), title]) },
@@ -33,7 +23,7 @@ const FOOTER = [
       ["/docs/themes/", "Themes"],
       ["/docs/theme/", "Theme variables and CSS"],
       ["/docs/cli/", "Command line"],
-      ["/docs/classes/whirlwind-motion/", "Class reference"],
+      ["/docs/classes/", "Class reference"],
       [SITE.repo, "GitHub"],
     ],
   },
@@ -70,9 +60,9 @@ const searchDialog = `<dialog data-search aria-label="Search the docs" class="mx
 /** Runs before the first paint, so a saved theme never flashes the other one. */
 const SAVED_THEME = `try{const t=localStorage.getItem("theme");if(${JSON.stringify(THEMES)}.includes(t))document.documentElement.dataset.theme=t}catch{}`;
 
-export type Page = { title: string; description: string; body: string; footer?: boolean };
+export type Page = { title: string; description: string; body: string; footer?: boolean; section?: Section };
 
-export function page({ title, description, body, footer: hasFooter = true }: Page): string {
+export function page({ title, description, body, footer: hasFooter = true, section }: Page): string {
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -90,7 +80,7 @@ export function page({ title, description, body, footer: hasFooter = true }: Pag
 </head>
 <body class="overflow-x-clip bg-page font-sans text-ink antialiased">
 <a href="#main" class="sr-only focus:(not-sr-only,fixed,top-2,left-2,z-30,rounded-xl,bg-ink,px-4,py-3,text-page)">Skip to content</a>
-${header}
+${header(section)}
 ${body}
 ${hasFooter ? footer : ""}
 ${searchDialog}

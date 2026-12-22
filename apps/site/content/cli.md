@@ -21,7 +21,7 @@ bunx whirlwind -i app.css -o dist/app.css [--watch] [--minify]
 
 Files ending in `html`, `js`, `jsx`, `ts`, `tsx`, `vue`, `svelte`, `astro`, `md`, `mdx`, `php`, `erb`, `liquid`, `twig`, `rs` or `py`, and a few close relatives.
 
-These folders are skipped. `node_modules`, `dist`, `build`, `out`, `coverage`, `.git`, and any folder whose name starts with a dot.
+Whirlwind skips `node_modules`, `dist`, `build`, `out`, `coverage` and any folder whose name starts with a dot.
 
 ## Write whole class names
 

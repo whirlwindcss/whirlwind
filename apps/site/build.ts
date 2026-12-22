@@ -3,7 +3,8 @@ import { dirname, join } from "node:path";
 import { compile } from "../../packages/core/src/compile";
 import { minify } from "../../packages/core/src/minify";
 import { GUIDES } from "./src/config";
-import { docLayout, referenceContent } from "./src/docs";
+import { classesOverview, docLayout, referenceContent } from "./src/docs";
+import { sectionOf } from "./src/header";
 import { homeBody } from "./src/home";
 import { docUrl, page } from "./src/html";
 import { renderDoc } from "./src/markdown";
@@ -45,16 +46,35 @@ async function renderPages(): Promise<{ pages: Map<string, string>; guides: Map<
     const doc = renderDoc(source, widgets());
     const body = docLayout(slug, { ...doc, content: `<div class="prose">${doc.html}</div>`, markdown: true });
     guides.set(`docs/${slug}.md`, source.replace(/^\{\{[\w-]+\}\}\r?\n\r?\n/gm, ""));
-    pages.set(`docs/${slug}/index.html`, page({ title: `${doc.title} · Whirlwind CSS`, description: doc.description, body }));
+    pages.set(
+      `docs/${slug}/index.html`,
+      page({ title: `${doc.title} · Whirlwind CSS`, description: doc.description, body, section: sectionOf(slug) }),
+    );
     search.push({ t: doc.title, u: docUrl(slug), k: "Guide" });
     for (const h of doc.headings) search.push({ t: unescapeHtml(h.text), u: `${docUrl(slug)}#${h.id}`, k: doc.title });
   }
 
-  for (const ref of buildReference()) {
+  const reference = buildReference();
+  const overview = {
+    title: "Classes",
+    description: "Pick a family to see its classes and the CSS each one writes, or search for a class by name.",
+  };
+  pages.set(
+    "docs/classes/index.html",
+    page({
+      title: `${overview.title} · Whirlwind CSS`,
+      description: overview.description,
+      body: docLayout("classes", { ...overview, headings: [], content: classesOverview(reference) }),
+      section: "classes",
+    }),
+  );
+  search.push({ t: overview.title, u: docUrl("classes"), k: "Reference" });
+
+  for (const ref of reference) {
     const slug = `classes/${ref.slug}`;
     const { content, headings } = referenceContent(ref);
     const body = docLayout(slug, { title: ref.title, description: ref.intro, headings, content });
-    pages.set(`docs/${slug}/index.html`, page({ title: `${ref.title} · Whirlwind CSS`, description: ref.intro, body }));
+    pages.set(`docs/${slug}/index.html`, page({ title: `${ref.title} · Whirlwind CSS`, description: ref.intro, body, section: "classes" }));
     search.push({ t: ref.title, u: docUrl(slug), k: "Reference" });
     const rows = [...ref.valued.flatMap((group) => group.rows), ...ref.fixed];
     for (const row of rows) search.push({ t: row.name, u: `${docUrl(slug)}#${encodeURIComponent(row.name)}`, k: "Class" });

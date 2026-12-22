@@ -12,7 +12,7 @@ Write a variant once and put everything it applies to in parentheses.
 <button class="hover:(bg-sky-600,text-white,scale-105)">
 ```
 
-Separate members with commas and leave out spaces. The group is one class, so it survives anywhere a class name does. The CSS is the same as writing each class out, in the same order.
+Separate members with commas and leave out spaces. The CSS is the same as writing each class out.
 
 ## Stack and nest
 

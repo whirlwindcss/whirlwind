@@ -10,7 +10,7 @@ export const homeBody = `<main id="main" class="grid min-h-[calc(100svh-3.5rem)]
     <p class="mt-7 max-w-xl text-lg/7 text-balance text-muted">Use the Tailwind classes you know, then add entrances, exits, springs and themes. It all stays in your HTML.</p>
     <div class="mt-10 flex gap-3 max-sm:(w-full,flex-col) sm:*:w-52">
       <a href="/docs/installation/" class="group ${PRIMARY}">Get started${movingArrow}</a>
-      <a href="/docs/classes/whirlwind-motion/" class="${SECONDARY}">Browse the classes</a>
+      <a href="/docs/classes/" class="${SECONDARY}">Browse the classes</a>
     </div>
   </div>
 </main>`;
