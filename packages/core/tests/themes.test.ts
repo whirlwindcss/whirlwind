@@ -143,7 +143,7 @@ describe("mistakes and edge cases", () => {
   });
   test("a name without quotes, or with spaces in them, is refused", () => {
     for (const name of ["brand", '"my brand"']) expect(() => build(`@theme ${name} { --color-primary: red; }`, [])).toThrow("in quotes");
-    expect(build("@theme inline static { --color-x: red; }", ["bg-x"])).toContain("--color-x: red;");
+    expect(build("@theme inline static { --color-x: red; }", ["bg-x"])).toContain("background-color: red;");
   });
   test("a plain @theme block changes every theme, and a named one has the last word", () => {
     const out = build('@themes light, dark;\n@theme { --color-primary: #ff0000; }\n@theme "dark" { --color-primary: #00ff00; }', [

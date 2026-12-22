@@ -8,8 +8,18 @@ export class Theme {
   readonly values = new Map<string, string>();
   readonly keyframes = new Map<string, string>();
 
-  set(name: string, value: string): void {
+  /** Tokens from `@theme inline`: classes use the value itself, so it is worked out on the element, not on :root. */
+  private readonly inline = new Set<string>();
+
+  set(name: string, value: string, inline = false): void {
     this.values.set(name, value);
+    if (inline) this.inline.add(name);
+    else this.inline.delete(name);
+  }
+
+  /** How a class refers to a token that exists. */
+  reference(name: string): string {
+    return (this.inline.has(name) && this.values.get(name)) || `var(${name})`;
   }
 
   get(name: string): string | undefined {
@@ -24,7 +34,7 @@ export class Theme {
   resolve(key: string | null, namespaces: string[]): string | null {
     for (const namespace of namespaces) {
       const name = key === null ? namespace : `${namespace}-${escapeKey(key)}`;
-      if (this.values.has(name)) return `var(${name})`;
+      if (this.values.has(name)) return this.reference(name);
     }
     return null;
   }
@@ -41,7 +51,7 @@ export class Theme {
   /** A companion value such as `--text-lg--line-height`. */
   companion(name: string, suffix: string): string | null {
     const full = `${name}--${suffix}`;
-    return this.values.has(full) ? `var(${full})` : null;
+    return this.values.has(full) ? this.reference(full) : null;
   }
 }
 
@@ -71,7 +81,7 @@ export function extractTheme(css: string, theme: Theme = new Theme()): { theme: 
     const open = rules.indexOf("{", start);
     if (open === -1) throw new Error("@theme needs a { } block");
     const close = matchBrace(rules, open);
-    readBlock(css.slice(open + 1, close), theme);
+    readBlock(css.slice(open + 1, close), theme, /\binline\b/.test(rules.slice(start, open)));
     index = close + 1;
   }
   return { theme, rest };
@@ -90,14 +100,14 @@ export function matchBrace(css: string, open: number): number {
     if (char === "{") depth++;
     else if (char === "}" && --depth === 0) return index;
   }
-  throw new Error("Unclosed { in @theme block");
+  throw new Error("Unclosed { in the stylesheet");
 }
 
 export function stripComments(css: string): string {
   return css.replace(/\/\*[\s\S]*?\*\//g, "");
 }
 
-export function readBlock(body: string, theme: Theme): void {
+export function readBlock(body: string, theme: Theme, inline = false): void {
   const css = stripComments(body);
   let index = 0;
   while (index < css.length) {
@@ -130,7 +140,7 @@ export function readBlock(body: string, theme: Theme): void {
         const prefix = name.slice(0, -1);
         for (const key of [...theme.values.keys()]) if (key.startsWith(prefix)) theme.values.delete(key);
       } else {
-        theme.set(name, value);
+        theme.set(name, value, inline);
       }
       index = end + 1;
       continue;

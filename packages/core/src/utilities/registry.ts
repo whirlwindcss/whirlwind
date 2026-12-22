@@ -20,6 +20,12 @@ export class Utilities {
     this.statics.set(name, build);
   }
 
+  /** Adds to a class with a fixed name, or makes a new one. */
+  extend(name: string, build: () => Output): void {
+    const before = this.statics.get(name);
+    this.statics.set(name, () => [...(before?.() ?? []), ...build()]);
+  }
+
   functional(root: string, handler: Handler): void {
     const list = this.functionals.get(root) ?? [];
     list.push(handler);

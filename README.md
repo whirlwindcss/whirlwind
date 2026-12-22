@@ -134,10 +134,10 @@ Whirlwind compiles each class with its own engine and with Tailwind CSS 4.3.5, t
 
 Not supported yet
 
-- `@apply`, `@utility`, `@custom-variant`, `@variant` and `@source`
+- `@source`, and `@utility` names that end in `-*`
 - `@plugin` and `@config`, so JavaScript plugins and config files are not loaded
 - The `theme()` and `--spacing()` functions
-- Options on `@theme`, such as `inline`, and on the import, such as `prefix()`
+- Options on `@theme` other than `inline`, and on the import, such as `prefix()`
 - Vite and PostCSS plugins. Use the [command line](https://whirlwindcss.com/docs/cli/) instead.
 
 The [compatibility page](https://whirlwindcss.com/docs/compatibility/) says what happens today with each one.
@@ -172,7 +172,8 @@ apps/demo           a small demo page
 
 ## Roadmap
 
-- The missing Tailwind directives and functions, starting with `@apply` and `@custom-variant`
+- A Vite plugin, and the Tailwind directives and functions still missing
+- Ready-made classes such as `btn` and `card`, with motion and themes built in
 - Scroll-driven animations and view transitions
 - An optional JavaScript package for springs you can interrupt and exits for removed elements
 - Fluid type and spacing, and image utilities

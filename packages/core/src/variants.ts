@@ -130,6 +130,12 @@ export class Variants {
     this.order.set(name, this.order.size);
   }
 
+  /** A variant from the stylesheet. One that replaces a built-in keeps its place in the order. */
+  custom(name: string, variant: VariantResult): void {
+    this.statics.set(name, variant);
+    if (!this.order.has(name)) this.order.set(name, this.order.size);
+  }
+
   functional(name: string, variant: Functional): void {
     this.functionals.set(name, variant);
     this.order.set(name, this.order.size);
@@ -165,31 +171,11 @@ export class Variants {
       const inner = this.resolve(rest, theme);
       if (!inner || inner.content) return null;
       if (kind === "not" && inner.not) return inner.not;
-      if (!inner.selector) {
-        if (kind === "not" && inner.wrap?.length === 1) return { wrap: [negateQuery(inner.wrap[0])] };
-        return null;
+      if (inner.branches && kind !== "not") {
+        const branches = inner.branches.map((branch) => compound(kind, branch, name));
+        return branches.every((branch) => branch !== null) ? { branches } : null;
       }
-      const list = Array.isArray(inner.selector) ? inner.selector : [inner.selector];
-      const marker = `:where(.${escapeClass(name ? `${kind}/${name}` : kind)})`;
-      switch (kind) {
-        case "group":
-        case "peer": {
-          let selector = list.map((s) => s.replaceAll("&", marker)).join(", ");
-          if (list.length > 1) selector = `:is(${selector})`;
-          return { selector: `:is(${selector}${kind === "peer" ? " ~" : ""} &)`, wrap: inner.wrap };
-        }
-        case "not": {
-          if (list.some((s) => s.includes("::")) || (inner.wrap?.length ?? 0) > 1) return null;
-          const negated = { selector: `&:not(${list.map((s) => s.replaceAll("&", "*")).join(", ")})` };
-          // `not-hover` is "not hovered, or hover isn't supported": two rules.
-          return inner.wrap?.length ? { branches: [negated, { wrap: [negateQuery(inner.wrap[0])] }] } : negated;
-        }
-        case "has":
-          if (inner.relative) return { selector: `&:has( ${list[0].slice(2)})`, wrap: inner.wrap };
-          return { selector: `&:has(${list.map((s) => s.replaceAll("&", "*")).join(", ")})`, wrap: inner.wrap };
-        case "in":
-          return { selector: `:where(${list.map((s) => s.replaceAll("&", "*")).join(", ")}) &`, wrap: inner.wrap };
-      }
+      return compound(kind, inner, name);
     }
 
     // data-[state=open], aria-checked, nth-3, supports-[display:grid], min-[600px]
@@ -203,6 +189,35 @@ export class Variants {
       if (result) return result;
     }
     return null;
+  }
+}
+
+/** `group-`, `peer-`, `not-`, `has-` or `in-` in front of a variant with one selector. */
+function compound(kind: (typeof COMPOUNDS)[number], inner: VariantResult, name: string | undefined): VariantResult | null {
+  if (!inner.selector) {
+    if (kind === "not" && inner.wrap?.length === 1) return { wrap: [negateQuery(inner.wrap[0])] };
+    return null;
+  }
+  const list = Array.isArray(inner.selector) ? inner.selector : [inner.selector];
+  const marker = `:where(.${escapeClass(name ? `${kind}/${name}` : kind)})`;
+  switch (kind) {
+    case "group":
+    case "peer": {
+      let selector = list.map((s) => s.replaceAll("&", marker)).join(", ");
+      if (list.length > 1) selector = `:is(${selector})`;
+      return { selector: `:is(${selector}${kind === "peer" ? " ~" : ""} &)`, wrap: inner.wrap };
+    }
+    case "not": {
+      if (list.some((s) => s.includes("::")) || (inner.wrap?.length ?? 0) > 1) return null;
+      const negated = { selector: `&:not(${list.map((s) => s.replaceAll("&", "*")).join(", ")})` };
+      // `not-hover` is "not hovered, or hover isn't supported": two rules.
+      return inner.wrap?.length ? { branches: [negated, { wrap: [negateQuery(inner.wrap[0])] }] } : negated;
+    }
+    case "has":
+      if (inner.relative) return { selector: `&:has( ${list[0].slice(2)})`, wrap: inner.wrap };
+      return { selector: `&:has(${list.map((s) => s.replaceAll("&", "*")).join(", ")})`, wrap: inner.wrap };
+    case "in":
+      return { selector: `:where(${list.map((s) => s.replaceAll("&", "*")).join(", ")}) &`, wrap: inner.wrap };
   }
 }
 
