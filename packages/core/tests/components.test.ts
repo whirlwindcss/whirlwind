@@ -65,6 +65,16 @@ describe("components", () => {
     expect(build(["btn"])).not.toContain("@keyframes ww-progress-pass");
   });
 
+  test("a panel with a layout class still hides, and the open one keeps its layout", () => {
+    const css = build(["tabs"]);
+    expect(css).toMatch(/\.tabs > label:has\([^{]*:not\(:checked\)\) \+ [^{]*\{\s*display: none;/);
+    expect(css.slice(css.indexOf(".tabs {"))).not.toContain("display: block");
+  });
+
+  test("a closed drawer with a layout class cannot be clicked", () => {
+    expect(build(["drawer"])).toMatch(/dialog:not\(\[open\]\)[^{]*\{\s*visibility: hidden;/);
+  });
+
   test("no two animations share a name", () => {
     const names = [...build([...COMPONENTS, "scroll-progress", "marquee", "cycle", "animate-pulse"]).matchAll(/@keyframes ([\w-]+)/g)].map(
       ([, name]) => name,

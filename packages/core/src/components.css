@@ -290,11 +290,15 @@
 @utility tabs {
   @apply relative flex flex-wrap text-ink;
   anchor-scope: --ww-tab;
-  & > :where(label, a, [role="tab"]) {
+  & > :where(label:has(> input[type="radio"]), a, [role="tab"]) {
     @apply relative inline-flex min-h-10 cursor-pointer items-center gap-2 border-b-2 border-transparent px-4 text-sm font-medium text-muted select-none;
     transition: color 150ms ease;
     @media (pointer: coarse) {
       @apply min-h-11;
+    }
+    /* High contrast modes draw every border, seen or not. */
+    @media (forced-colors: active) {
+      border-color: Canvas;
     }
     @media (hover: hover) {
       &:where(:hover) {
@@ -302,18 +306,18 @@
       }
     }
   }
-  & > :where(label:has(:checked), [aria-selected="true"], a[aria-current]:not([aria-current="false"])) {
+  & > :where(label:has(> input[type="radio"]:checked), [aria-selected="true"], a[aria-current]:not([aria-current="false"])) {
     @apply border-primary text-ink;
     anchor-name: --ww-tab;
   }
-  & > :where(label:has(:focus-visible), a:focus-visible, [role="tab"]:focus-visible) {
+  & > :where(label:has(> input:focus-visible), a:focus-visible, [role="tab"]:focus-visible) {
     @apply rounded-sm outline-2 -outline-offset-2 outline-link;
   }
-  & > :where(label:has(:disabled), [role="tab"]:disabled, [aria-disabled="true"]) {
+  & > :where(label:has(> input[type="radio"]:disabled), [role="tab"]:disabled, [aria-disabled="true"]) {
     @apply pointer-events-none opacity-50;
   }
   /* Out of sight, but the arrow keys and screen readers still find it. */
-  & > :where(label) > :where(input) {
+  & > :where(label:has(> input[type="radio"])) > :where(input) {
     @apply absolute inset-0 appearance-none opacity-0;
   }
   /* The line under all of them. */
@@ -321,18 +325,22 @@
     content: "";
     @apply order-1 -mt-px h-px w-full bg-line;
   }
-  & > :where(label + :not(label)) {
-    @apply order-2 hidden w-full pt-4;
+  & > :where(label:has(> input[type="radio"]) + :not(label:has(> input[type="radio"]))) {
+    @apply order-2 w-full pt-4;
   }
-  & > :where(label:has(:checked) + :not(label)) {
-    @apply block;
+  /* Not in :where(), because a panel with flex or grid on it has to hide too. */
+  & > label:has(> input[type="radio"]:not(:checked)) + :not(label:has(> input[type="radio"])) {
+    display: none;
   }
   /* One line that slides to the chosen tab, in place of a line on each. */
   @supports (anchor-scope: --a) and (left: anchor(left)) {
-    & > :where(label, a, [role="tab"]) {
+    & > :where(label:has(> input[type="radio"]), a, [role="tab"]) {
       @apply border-transparent;
+      @media (forced-colors: active) {
+        border-color: Canvas;
+      }
     }
-    &:where(:has(> label :checked, > [aria-selected="true"], > a[aria-current]:not([aria-current="false"])))::before {
+    &:where(:has(> label > input[type="radio"]:checked, > [aria-selected="true"], > a[aria-current]:not([aria-current="false"])))::before {
       content: "";
       @apply pointer-events-none absolute z-1 h-0.5 bg-primary;
       position-anchor: --ww-tab;
@@ -378,7 +386,10 @@
   }
   &:where(:checked) {
     @apply border-transparent bg-primary;
-    @media (forced-colors: active) {
+  }
+  /* Also when another class sets the color, or the knob would not show on it. */
+  @media (forced-colors: active) {
+    &:checked:checked {
       background-color: Highlight;
     }
   }
@@ -402,18 +413,24 @@
 /* <dialog class="drawer">, opened like a dialog. Also works on a popover. */
 @utility drawer {
   --ww-drawer: 100% 0;
-  @apply fixed inset-y-0 start-auto end-0 m-0 h-dvh max-h-none w-[calc(100%-3rem)] max-w-sm overflow-y-auto overscroll-contain border-0 border-s border-line bg-raised p-6 text-ink shadow-xl;
+  @apply fixed inset-y-0 start-auto end-0 z-50 m-0 h-dvh max-h-none w-[calc(100%-3rem)] max-w-sm overflow-y-auto overscroll-contain border-0 border-s border-line bg-raised p-6 text-ink shadow-xl;
   opacity: 0;
   transition:
     opacity 200ms var(--ease-drawer),
+    visibility 200ms,
     display 200ms allow-discrete,
     overlay 200ms allow-discrete;
   &:where(:dir(rtl)) {
     --ww-drawer: -100% 0;
   }
+  /* With flex or grid on it, a closed one would still be there to click. */
+  &:where(dialog:not([open]), [popover]:not(:popover-open)) {
+    visibility: hidden;
+  }
   &:where([open], :popover-open) {
     opacity: 1;
     transition-duration: 280ms;
+    transition-property: opacity, display, overlay;
     @starting-style {
       opacity: 0;
     }
@@ -421,9 +438,10 @@
   @media (prefers-reduced-motion: no-preference) {
     opacity: 1;
     translate: var(--ww-drawer);
-    transition-property: translate, display, overlay;
+    transition-property: translate, visibility, display, overlay;
     &:where([open], :popover-open) {
       translate: 0 0;
+      transition-property: translate, display, overlay;
       @starting-style {
         opacity: 1;
         translate: var(--ww-drawer);
@@ -483,12 +501,15 @@
   }
   @supports (appearance: base-select) {
     &:where(:not([multiple], [size])) {
-      @apply inline-flex items-center justify-between gap-2;
+      @apply relative inline-grid min-h-6 content-center overflow-hidden pe-9;
+      /* Text that is too long wraps to a second line, out of sight. Chrome has no other way to keep it off the arrow. */
+      grid-template: 1lh / minmax(0, 1fr);
+      line-height: 2.75rem;
       appearance: base-select;
     }
     &::picker(select) {
       appearance: base-select;
-      @apply my-1 max-h-80 overflow-y-auto overscroll-contain rounded-xl border border-line bg-raised p-1 text-sm text-ink shadow-lg;
+      @apply my-1 max-h-80 leading-5 overflow-y-auto overscroll-contain rounded-xl border border-line bg-raised p-1 text-sm text-ink shadow-lg;
       min-inline-size: anchor-size(self-inline);
       opacity: 0;
       transition:
@@ -509,7 +530,7 @@
     }
     &::picker-icon {
       content: "";
-      @apply mb-1 size-2 shrink-0 rotate-45 border-r-2 border-b-2 border-muted;
+      @apply absolute end-4 top-1/2 -mt-1.5 size-2 rotate-45 border-r-2 border-b-2 border-muted;
       @media (prefers-reduced-motion: no-preference) {
         transition: rotate 200ms var(--ease-in-out-cubic);
       }

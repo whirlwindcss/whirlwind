@@ -109,7 +109,7 @@ A checkbox that looks like a switch. With `role="switch"`, screen readers say on
 </label>
 ```
 
-Use a switch for a setting that takes effect at once. If people press Save afterwards, use a plain checkbox. To change the color, write `checked:bg-success`.
+Use a switch for a setting that takes effect at once. If people press Save afterwards, use a plain checkbox. To change the color, write `checked:bg-success`. For another size, use `scale-125`, since the knob always moves the same distance.
 
 {{source-switch}}
 
