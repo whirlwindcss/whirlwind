@@ -38,7 +38,7 @@ describe("components", () => {
 
   test("states add no weight, so a background class also wins on hover", () => {
     for (const name of ["btn", "btn-primary", "btn-danger", "btn-ghost"])
-      expect(build([name])).not.toMatch(/&:(hover|active)|\.btn[\w-]*:(hover|active)/);
+      expect(build([name])).not.toMatch(/(?<!:where\()&:(hover|active)|\.btn[\w-]*:(hover|active)/);
   });
 
   test("variations come after the class they change", () => {

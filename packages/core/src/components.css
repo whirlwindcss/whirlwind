@@ -11,6 +11,21 @@
     &:where(:active) {
       scale: var(--ww-press-scale, 0.97);
     }
+    /* The pointer's target stays full size. Otherwise a press on the edge ends up outside, and never clicks. */
+    :where(&:active:not(summary, .truncate, [class*="after:"], [class*="morph-"], [class*="overflow-"]))::after {
+      content: "";
+      position: absolute;
+      /* As far as the border. */
+      inset: -1px;
+      z-index: -1;
+      border-radius: inherit;
+      transform-origin: inherit;
+      transition: inherit;
+      scale: calc(1 / var(--ww-press-scale, 0.97));
+      @starting-style {
+        scale: 1;
+      }
+    }
   }
   @media (pointer: coarse) {
     @apply h-11;

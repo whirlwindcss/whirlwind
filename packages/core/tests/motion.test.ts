@@ -150,6 +150,15 @@ describe("motion: press, stagger, springs", () => {
       expect(out.split("@media (prefers-reduced-motion: no-preference)")[1]).toMatch(/^ \{\s*will-change: scale;/);
     }
   });
+  test("press and btn keep a hit area of the full size, so a press on the edge still clicks", () => {
+    const button = compile('@import "@whirlwindcss/core";\n@import "@whirlwindcss/core/components";\n@themes light;').build(["btn"]);
+    for (const out of [css(["press"]), button]) {
+      const [, rest] = out.split(
+        ':where(&:active:not(summary, .truncate, [class*="after:"], [class*="morph-"], [class*="overflow-"]))::after {',
+      );
+      expect(rest.split("}")[0]).toContain("scale: calc(1 / var(--ww-press-scale, 0.97));");
+    }
+  });
   test("with reduced motion nothing moves, scales or waits", () => {
     for (const [name, property] of [
       ["press", "scale:"],

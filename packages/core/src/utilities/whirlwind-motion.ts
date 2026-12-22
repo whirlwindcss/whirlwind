@@ -102,6 +102,12 @@ export const followsButton = (): Node[] => [
  */
 const MOVING = "opacity, translate, scale, filter, display, overlay";
 
+/**
+ * A pressed element, unless it draws something with its own ::after or would clip
+ * this one. It counts for nothing in :where(), so any other ::after rule wins.
+ */
+const PRESSED = ':where(&:active:not(summary, .truncate, [class*="after:"], [class*="morph-"], [class*="overflow-"]))';
+
 const transition = (duration: string): Node[] => [
   decl("transition-property", MOVING),
   decl("transition-behavior", "allow-discrete"),
@@ -152,7 +158,22 @@ export function whirlwindMotion(kit: Kit): void {
   // moving to one and back redraws the text up to a pixel away.
   u.static("press", () => [
     ...transition("120ms"),
-    atRule("media", SAFE, [decl("will-change", "scale"), rule("&:active", [decl("scale", "var(--ww-press-scale, 0.97)")])]),
+    atRule("media", SAFE, [
+      decl("will-change", "scale"),
+      rule("&:active", [decl("scale", "var(--ww-press-scale, 0.97)")]),
+      // The pointer's target stays full size. Otherwise a press on the edge ends up outside, and never clicks.
+      rule(`${PRESSED}::after`, [
+        decl("content", '""'),
+        decl("position", "absolute"),
+        decl("inset", "0"),
+        decl("z-index", "-1"),
+        decl("border-radius", "inherit"),
+        decl("transform-origin", "inherit"),
+        decl("transition", "inherit"),
+        decl("scale", "calc(1 / var(--ww-press-scale, 0.97))"),
+        atRule("starting-style", "", [decl("scale", "1")]),
+      ]),
+    ]),
   ]);
 
   // Morph: two icons in one spot. --ww-morph runs from 0, the first icon, to 1, the second.

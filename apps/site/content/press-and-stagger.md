@@ -16,6 +16,8 @@ A small response for buttons, and a delay between items in a list.
 
 It also sets `will-change`, so the text does not jump as the press starts and ends. If you shrink text with other classes and see that jump, add `will-change-transform` to the element that shrinks. Leave it off anything that grows, because it makes larger text blurry.
 
+The button looks smaller but its hit area does not shrink, so a press on the very edge still counts. That uses the element’s `::after` while it is held. Elements with `after:`, `overflow-` or `truncate` classes are left as they are, so there the outer pixels do not count.
+
 Change the amount with a variable. Closer to 1 is subtler.
 
 ```html

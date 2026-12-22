@@ -72,10 +72,11 @@ export const EXAMPLES: Example[] = [
 }
 `,
     html: `<div class="flex justify-center gap-4 pt-10
-            *:(size-20,rounded-2xl,bg-primary,transition-transform)">
-  <div class="spring hover:-translate-y-4"></div>
-  <div class="spring-bouncy hover:-translate-y-4"></div>
-  <div class="spring-wobbly hover:-translate-y-4"></div>
+            **:data-box:(size-20,rounded-2xl,bg-primary,transition-transform)">
+  <!-- The wrapper stays put, so the box never leaves the mouse. -->
+  <div class="group"><div data-box class="spring group-hover:-translate-y-4"></div></div>
+  <div class="group"><div data-box class="spring-bouncy group-hover:-translate-y-4"></div></div>
+  <div class="group"><div data-box class="spring-wobbly group-hover:-translate-y-4"></div></div>
 </div>
 `,
   },
