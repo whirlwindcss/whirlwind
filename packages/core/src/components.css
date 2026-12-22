@@ -285,3 +285,310 @@
     @apply flex;
   }
 }
+
+/* <div class="tabs"> around radio buttons in labels, each followed by its panel. Also works on role="tablist" and on links. */
+@utility tabs {
+  @apply relative flex flex-wrap text-ink;
+  anchor-scope: --ww-tab;
+  & > :where(label, a, [role="tab"]) {
+    @apply relative inline-flex min-h-10 cursor-pointer items-center gap-2 border-b-2 border-transparent px-4 text-sm font-medium text-muted select-none;
+    transition: color 150ms ease;
+    @media (pointer: coarse) {
+      @apply min-h-11;
+    }
+    @media (hover: hover) {
+      &:where(:hover) {
+        @apply text-ink;
+      }
+    }
+  }
+  & > :where(label:has(:checked), [aria-selected="true"], a[aria-current]:not([aria-current="false"])) {
+    @apply border-primary text-ink;
+    anchor-name: --ww-tab;
+  }
+  & > :where(label:has(:focus-visible), a:focus-visible, [role="tab"]:focus-visible) {
+    @apply rounded-sm outline-2 -outline-offset-2 outline-link;
+  }
+  & > :where(label:has(:disabled), [role="tab"]:disabled, [aria-disabled="true"]) {
+    @apply pointer-events-none opacity-50;
+  }
+  /* Out of sight, but the arrow keys and screen readers still find it. */
+  & > :where(label) > :where(input) {
+    @apply absolute inset-0 appearance-none opacity-0;
+  }
+  /* The line under all of them. */
+  &::after {
+    content: "";
+    @apply order-1 -mt-px h-px w-full bg-line;
+  }
+  & > :where(label + :not(label)) {
+    @apply order-2 hidden w-full pt-4;
+  }
+  & > :where(label:has(:checked) + :not(label)) {
+    @apply block;
+  }
+  /* One line that slides to the chosen tab, in place of a line on each. */
+  @supports (anchor-scope: --a) and (left: anchor(left)) {
+    & > :where(label, a, [role="tab"]) {
+      @apply border-transparent;
+    }
+    &:where(:has(> label :checked, > [aria-selected="true"], > a[aria-current]:not([aria-current="false"])))::before {
+      content: "";
+      @apply pointer-events-none absolute z-1 h-0.5 bg-primary;
+      position-anchor: --ww-tab;
+      left: anchor(left);
+      right: anchor(right);
+      top: calc(anchor(bottom) - 2px);
+      @media (prefers-reduced-motion: no-preference) {
+        transition:
+          left 200ms var(--ease-in-out-cubic),
+          right 200ms var(--ease-in-out-cubic);
+      }
+      /* Backgrounds disappear in high contrast modes. */
+      @media (forced-colors: active) {
+        background-color: Highlight;
+      }
+    }
+  }
+}
+
+/* <input type="checkbox" role="switch" class="switch"> */
+@utility switch {
+  @apply relative inline-block h-6 w-10 shrink-0 cursor-pointer appearance-none rounded-full border border-muted/85 bg-surface align-middle;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease;
+  &::before {
+    content: "";
+    @apply absolute inset-y-0.75 start-0.75 aspect-square rounded-full bg-muted;
+    transition: background-color 150ms ease;
+    @media (prefers-reduced-motion: no-preference) {
+      transition:
+        translate 150ms var(--ease-in-out-cubic),
+        background-color 150ms ease;
+    }
+    @media (forced-colors: active) {
+      background-color: CanvasText;
+    }
+  }
+  /* A finger needs 44 pixels. */
+  &::after {
+    content: "";
+    @apply absolute -inset-x-1 -inset-y-2.75;
+  }
+  &:where(:checked) {
+    @apply border-transparent bg-primary;
+    @media (forced-colors: active) {
+      background-color: Highlight;
+    }
+  }
+  &:where(:checked)::before {
+    @apply translate-x-4 bg-on-primary;
+    @media (forced-colors: active) {
+      background-color: HighlightText;
+    }
+  }
+  &:where(:checked:dir(rtl))::before {
+    @apply -translate-x-4;
+  }
+  &:where(:focus-visible) {
+    @apply outline-2 outline-offset-2 outline-link;
+  }
+  &:where(:disabled) {
+    @apply cursor-not-allowed opacity-50;
+  }
+}
+
+/* <dialog class="drawer">, opened like a dialog. Also works on a popover. */
+@utility drawer {
+  --ww-drawer: 100% 0;
+  @apply fixed inset-y-0 start-auto end-0 m-0 h-dvh max-h-none w-[calc(100%-3rem)] max-w-sm overflow-y-auto overscroll-contain border-0 border-s border-line bg-raised p-6 text-ink shadow-xl;
+  opacity: 0;
+  transition:
+    opacity 200ms var(--ease-drawer),
+    display 200ms allow-discrete,
+    overlay 200ms allow-discrete;
+  &:where(:dir(rtl)) {
+    --ww-drawer: -100% 0;
+  }
+  &:where([open], :popover-open) {
+    opacity: 1;
+    transition-duration: 280ms;
+    @starting-style {
+      opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    opacity: 1;
+    translate: var(--ww-drawer);
+    transition-property: translate, display, overlay;
+    &:where([open], :popover-open) {
+      translate: 0 0;
+      @starting-style {
+        opacity: 1;
+        translate: var(--ww-drawer);
+      }
+    }
+  }
+  &::backdrop {
+    background-color: rgb(0 0 0 / 0.5);
+    opacity: 0;
+    transition:
+      opacity 200ms var(--ease-drawer),
+      display 200ms allow-discrete,
+      overlay 200ms allow-discrete;
+  }
+  &:where([open], :popover-open)::backdrop {
+    opacity: 1;
+    transition-duration: 280ms;
+    @starting-style {
+      opacity: 0;
+    }
+  }
+}
+@utility drawer-start {
+  --ww-drawer: -100% 0;
+  @apply start-0 end-auto border-s-0 border-e;
+  &:where(:dir(rtl)) {
+    --ww-drawer: 100% 0;
+  }
+}
+@utility drawer-bottom {
+  --ww-drawer: 0 100%;
+  @apply inset-x-0 top-auto bottom-0 mx-auto h-auto max-h-[calc(100dvh-3rem)] w-full max-w-lg rounded-t-2xl border border-b-0;
+  /* Clear of the bar at the bottom of a phone. */
+  padding-bottom: max(calc(var(--spacing) * 6), env(safe-area-inset-bottom));
+  &:where(:dir(rtl)) {
+    --ww-drawer: 0 100%;
+  }
+}
+
+/* <select class="select">. A browser that cannot style the list shows its own. */
+@utility select {
+  @apply block h-10 w-full cursor-pointer rounded-lg border border-muted/85 bg-page px-3 text-base text-ink;
+  @media (pointer: coarse) {
+    @apply h-11;
+  }
+  @media (pointer: fine) {
+    @apply text-sm;
+  }
+  &:where(:focus-visible) {
+    @apply border-link outline-2 -outline-offset-1 outline-link;
+  }
+  &:where([aria-invalid="true"], :user-invalid) {
+    @apply border-danger outline-danger;
+  }
+  &:where(:disabled) {
+    @apply cursor-not-allowed opacity-50;
+  }
+  @supports (appearance: base-select) {
+    &:where(:not([multiple], [size])) {
+      @apply inline-flex items-center justify-between gap-2;
+      appearance: base-select;
+    }
+    &::picker(select) {
+      appearance: base-select;
+      @apply my-1 max-h-80 overflow-y-auto overscroll-contain rounded-xl border border-line bg-raised p-1 text-sm text-ink shadow-lg;
+      min-inline-size: anchor-size(self-inline);
+      opacity: 0;
+      transition:
+        opacity 120ms var(--ease-out-quint),
+        scale 120ms var(--ease-out-quint),
+        display 120ms allow-discrete,
+        overlay 120ms allow-discrete;
+    }
+    &:where(:open)::picker(select) {
+      opacity: 1;
+      transition-duration: 180ms;
+      @starting-style {
+        opacity: 0;
+        @media (prefers-reduced-motion: no-preference) {
+          scale: 0.97;
+        }
+      }
+    }
+    &::picker-icon {
+      content: "";
+      @apply mb-1 size-2 shrink-0 rotate-45 border-r-2 border-b-2 border-muted;
+      @media (prefers-reduced-motion: no-preference) {
+        transition: rotate 200ms var(--ease-in-out-cubic);
+      }
+    }
+    &:where(:open)::picker-icon {
+      rotate: 225deg;
+    }
+    & :where(option) {
+      @apply flex min-h-9 cursor-pointer items-center justify-between gap-2 rounded-lg px-3;
+      @media (pointer: coarse) {
+        @apply min-h-11;
+      }
+    }
+    & :where(option:hover, option:focus-visible) {
+      @apply bg-ink/8;
+    }
+    & :where(option:focus-visible) {
+      @apply outline-2 -outline-offset-2 outline-link;
+    }
+    & :where(option:disabled) {
+      @apply pointer-events-none opacity-50;
+    }
+    & :where(option)::checkmark {
+      @apply order-1 text-link;
+    }
+    & :where(hr) {
+      @apply mx-2 my-1 border-line;
+    }
+  }
+}
+
+/* <progress class="progress">. Takes the text color, so text-success makes it green. */
+@utility progress {
+  @apply block h-2 w-full appearance-none overflow-hidden rounded-full border-0 bg-ink/10 text-primary;
+  @media (forced-colors: active) {
+    border: 1px solid CanvasText;
+  }
+  &::-webkit-progress-bar {
+    @apply bg-transparent;
+  }
+  &::-webkit-progress-value {
+    @apply rounded-full bg-current;
+    @media (prefers-reduced-motion: no-preference) {
+      transition: inline-size 200ms var(--ease-in-out-cubic);
+    }
+    @media (forced-colors: active) {
+      background-color: Highlight;
+    }
+  }
+  &::-moz-progress-bar {
+    @apply rounded-full bg-current;
+    @media (prefers-reduced-motion: no-preference) {
+      transition: inline-size 200ms var(--ease-in-out-cubic);
+    }
+    @media (forced-colors: active) {
+      background-color: Highlight;
+    }
+  }
+  /* Without a value, nobody knows how long it takes. A short bar passes through. */
+  &:where(:not([value])) {
+    background-image: linear-gradient(currentcolor, currentcolor);
+    background-position: 50% 0;
+    background-size: 40% 100%;
+    background-repeat: no-repeat;
+    @media (prefers-reduced-motion: no-preference) {
+      animation: ww-progress-pass 1.4s var(--ease-in-out-cubic) infinite;
+    }
+  }
+  &:where(:not([value]))::-moz-progress-bar {
+    @apply bg-transparent;
+  }
+}
+@theme {
+  @keyframes ww-progress-pass {
+    from {
+      background-position: -80% 0;
+    }
+    to {
+      background-position: 180% 0;
+    }
+  }
+}
