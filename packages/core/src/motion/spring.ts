@@ -17,7 +17,7 @@ export const SPRINGS: Record<string, Spring> = {
 };
 
 /** Bounce past this point oscillates for longer than any UI transition should last. */
-export const MAX_BOUNCE = 0.9;
+const MAX_BOUNCE = 0.9;
 
 /** Position of a unit spring released from 0 towards 1 at time t (natural frequency 1). */
 function position(damping: number, t: number): number {

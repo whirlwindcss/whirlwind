@@ -6,7 +6,7 @@
 export type Decl = { kind: "decl"; property: string; value: string; important?: boolean };
 export type Rule = { kind: "rule"; selector: string; nodes: Node[] };
 export type AtRule = { kind: "at"; name: string; params: string; nodes: Node[] };
-export type Raw = { kind: "raw"; css: string };
+type Raw = { kind: "raw"; css: string };
 export type Node = Decl | Rule | AtRule | Raw;
 
 export const decl = (property: string, value: string): Decl => ({ kind: "decl", property, value });

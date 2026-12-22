@@ -4,7 +4,7 @@ import type { Kit } from "./kit";
 import type { Functional, Output } from "./registry";
 
 /** box-shadow composes five layers so shadows and rings stack. */
-export const BOX_SHADOW =
+const BOX_SHADOW =
   "var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow)";
 const NULL_SHADOW = "0 0 #0000";
 

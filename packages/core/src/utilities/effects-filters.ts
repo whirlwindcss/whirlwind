@@ -1,6 +1,6 @@
 import { segment } from "../candidate";
 import { decl } from "../css";
-import { type ColorTools, functionalUtility, inferType, isPositiveInteger, isValidOpacity, shadowAlpha } from "./effects-color";
+import { type ColorTools, functionalUtility, inferType, isPositiveInteger, isQuarterMultiple, shadowAlpha } from "./effects-color";
 import type { Kit } from "./kit";
 import type { Functional, Output } from "./registry";
 
@@ -108,7 +108,7 @@ export function filters(kit: Kit, tools: ColorTools): void {
   }
   functionalUtility(kit, "backdrop-opacity", {
     themeKeys: ["--backdrop-opacity", "--opacity"],
-    bare: (value) => (isValidOpacity(value) ? `${value}%` : null),
+    bare: (value) => (isQuarterMultiple(value) ? `${value}%` : null),
     handle: (value) => backdropOut("opacity", `opacity(${value})`),
   });
 

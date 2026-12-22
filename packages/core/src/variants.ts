@@ -271,7 +271,7 @@ function tidySelector(selector: string): string {
 }
 
 /** Spaces around combinators, as a selector would be written by hand: `&>svg` reads `& > svg`. */
-export function formatSelector(selector: string): string {
+function formatSelector(selector: string): string {
   let out = "";
   let bracket = 0;
   for (let index = 0; index < selector.length; index++) {
