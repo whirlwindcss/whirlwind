@@ -308,6 +308,38 @@
         overflow 200ms step-end allow-discrete;
     }
   }
+  /* Safari cannot animate to an automatic height, but it can grow a grid row. */
+  @supports not (interpolate-size: allow-keywords) {
+    @supports selector(::details-content) {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto 0fr;
+      @media (prefers-reduced-motion: no-preference) {
+        transition: grid-template-rows 200ms var(--ease-out-quint);
+      }
+      &:where([open]) {
+        grid-template-rows: auto 1fr;
+      }
+      &::details-content {
+        block-size: auto;
+        min-block-size: 0;
+        /* Hidden this way it stays in view until it has closed, and the Tab key still skips it. */
+        content-visibility: visible;
+        visibility: hidden;
+        @media (prefers-reduced-motion: no-preference) {
+          transition: visibility 200ms;
+        }
+      }
+      &:where([open])::details-content {
+        visibility: visible;
+        @media (prefers-reduced-motion: no-preference) {
+          transition:
+            visibility 200ms,
+            overflow 200ms step-end allow-discrete;
+        }
+      }
+    }
+  }
 }
 
 /* <div popover="manual" role="status" class="toast"> */
@@ -368,7 +400,7 @@
     display: none;
   }
   /* One line that slides to the chosen tab, in place of a line on each. */
-  @supports (anchor-scope: --a) and (left: anchor(left)) {
+  @supports (anchor-scope: --a) and (left: anchor(left)) and (interpolate-size: allow-keywords) {
     & > :where(label:has(> input[type="radio"]), a, [role="tab"]) {
       @apply border-transparent;
       @media (forced-colors: active) {
@@ -390,6 +422,39 @@
       /* Backgrounds disappear in high contrast modes. */
       @media (forced-colors: active) {
         background-color: Highlight;
+      }
+    }
+  }
+  /* Safari cannot slide one line from tab to tab. There the old line shrinks toward the new tab while the new one grows out of it. */
+  @supports not (interpolate-size: allow-keywords) {
+    & > :where(label:has(> input[type="radio"]), a, [role="tab"]) {
+      @apply border-transparent;
+      @media (forced-colors: active) {
+        border-color: Canvas;
+      }
+    }
+    & > :where(label:has(> input[type="radio"]), a, [role="tab"])::before {
+      content: "";
+      @apply pointer-events-none absolute inset-x-0 -bottom-0.5 h-0.5 bg-primary;
+      scale: 0 1;
+      transform-origin: left;
+      @media (prefers-reduced-motion: no-preference) {
+        transition: scale 200ms var(--ease-in-out-cubic);
+      }
+      @media (forced-colors: active) {
+        background-color: Highlight;
+      }
+    }
+    & > :where(:has(~ label > input[type="radio"]:checked, ~ [aria-selected="true"], ~ a[aria-current]:not([aria-current="false"])))::before {
+      transform-origin: right;
+    }
+    & > :where(label:has(> input[type="radio"]:checked), [aria-selected="true"], a[aria-current]:not([aria-current="false"]))::before {
+      scale: 1;
+      @media (prefers-reduced-motion: no-preference) {
+        /* It keeps the side it grows from until it is there. */
+        transition:
+          scale 200ms var(--ease-in-out-cubic),
+          transform-origin 0s 200ms;
       }
     }
   }

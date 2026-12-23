@@ -210,7 +210,7 @@ summary {
   transition: opacity 200ms var(--ease-out-quint);
 }
 
-/* The screen stays put while you scroll, and each theme sweeps over the last. On a phone you swipe, which it draws far more smoothly. */
+/* The screen stays put while you scroll, and each theme sweeps over the last. Elsewhere you swipe. */
 [data-layer] {
   min-height: min(80svh, 44rem);
   padding-block: 3rem;
@@ -218,7 +218,7 @@ summary {
 [data-layers]:has([data-layer]:first-child a:focus-visible) > :first-child {
   z-index: 1;
 }
-@media screen and (min-height: 34rem) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+@media screen and (min-height: 30rem) and (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
     [data-theme-scroll] {
       height: 460svh;
@@ -228,7 +228,8 @@ summary {
       position: sticky;
       top: 3.5rem;
       display: grid;
-      height: calc(100svh - 3.5rem);
+      /* The tallest the screen gets, so no gap opens when a phone hides its toolbar. */
+      height: calc(100lvh - 3.5rem);
       overflow: clip;
       padding: 0;
     }
@@ -238,6 +239,8 @@ summary {
       height: 100%;
       border: 0;
       border-radius: 0;
+      /* The text stays in the middle of what the toolbar leaves. */
+      padding-bottom: calc(100lvh - 100svh);
       animation: sweep linear both;
       animation-timeline: --themes;
       animation-range: contain calc(var(--i) * 18% - 14%) contain calc(var(--i) * 18%);
@@ -245,6 +248,18 @@ summary {
     [data-layer]:first-child {
       animation: none;
     }
+    /* Not drawn once the next has covered it, which keeps this light on a phone. The first holds the link the Tab key finds. */
+    [data-layer]:not(:first-child, :last-child) {
+      animation-name: sweep, covered;
+      animation-range:
+        contain calc(var(--i) * 18% - 14%) contain calc(var(--i) * 18%),
+        contain calc(var(--i) * 18% + 18%) contain calc(var(--i) * 18% + 18.1%);
+    }
+  }
+}
+@keyframes covered {
+  to {
+    visibility: hidden;
   }
 }
 @keyframes sweep {
