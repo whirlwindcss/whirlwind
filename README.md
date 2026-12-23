@@ -180,6 +180,8 @@ The [compatibility page](https://whirlwindcss.com/docs/compatibility/) says what
 
 ## Working on Whirlwind
 
+Want to help? Start with [CONTRIBUTING.md](CONTRIBUTING.md). Other ways to support the project are in [SPONSORS.md](SPONSORS.md).
+
 ```sh
 bun install
 bun test                       # all tests
