@@ -5,6 +5,7 @@ import { type Engine, type Phone, visit } from "./browsers.ts";
 const STEPS = 10;
 /** Fewer different pictures than this is a jump. */
 const SMOOTH = 5;
+const DESKTOP = { width: 1280, height: 800 };
 
 interface Move {
   page: string;
@@ -16,6 +17,8 @@ interface Move {
   part?: "::before" | "::after";
   /** How it goes back. Without this, a second tap does. */
   close?: "script" | "never";
+  /** Only there on a wide screen. */
+  isWide?: boolean;
   /** Known not to move, and why nothing can be done about it. */
   jumps?: { engine: Engine; when: "opening" | "closing"; why: string };
 }
@@ -65,6 +68,15 @@ export const MOVES: Move[] = [
   { page: DOCS, name: "toast", tap: "[data-demo] [popovertarget]:has(+ .toast)", watch: "[data-demo] .toast", close: "script" },
   { page: "/", name: "site menu", tap: "[popovertarget=site-menu]", watch: "#site-menu", close: "script", jumps: MENU },
   { page: "/", name: "theme menu", tap: "[popovertarget=themes]", watch: "#themes", close: "script", jumps: MENU },
+  {
+    page: "/",
+    name: "goodies menu",
+    tap: "[popovertarget=goodies]",
+    watch: "#goodies",
+    close: "script",
+    isWide: true,
+    jumps: MENU,
+  },
   {
     page: "/",
     name: "homepage tabs",
@@ -168,7 +180,9 @@ export async function checkMotion(phone: Phone): Promise<string[]> {
       visit(phone, path, async (page) => {
         await page.waitForTimeout(800);
         const list: string[] = [];
+        const phoneSize = page.viewportSize() ?? DESKTOP;
         for (const move of MOVES.filter(({ page: on }) => on === path)) {
+          await page.setViewportSize(move.isWide ? DESKTOP : phoneSize);
           list.push(
             ...(await record(page, phone.engine, move).catch((error: Error) => [
               `${phone.engine}: ${move.name} could not be tested. ${error.message.split("\n")[0]}`,

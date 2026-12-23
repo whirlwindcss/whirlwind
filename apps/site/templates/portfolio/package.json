@@ -1,0 +1,11 @@
+{
+  "name": "portfolio",
+  "private": true,
+  "scripts": {
+    "dev": "whirlwind -i app.css -o dist/app.css --watch",
+    "build": "whirlwind -i app.css -o dist/app.css --minify"
+  },
+  "devDependencies": {
+    "@whirlwindcss/core": "*"
+  }
+}

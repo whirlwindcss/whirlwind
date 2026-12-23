@@ -1,0 +1,18 @@
+@import "@whirlwindcss/core";
+
+/* The first theme is the default. Visitors whose device is dark get the second. */
+@themes light, dark;
+
+@theme {
+  --font-serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+}
+
+/* Change these colors to make it yours. Whirlwind works out the rest. */
+@theme "light" {
+  --color-page: #f9f9f9;
+  --color-primary: #1a1a1a;
+}
+@theme "dark" {
+  --color-page: #161616;
+  --color-primary: #ededed;
+}

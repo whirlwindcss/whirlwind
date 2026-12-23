@@ -10,7 +10,7 @@ const rebuild = () => Bun.spawnSync([process.execPath, join(root, "build.ts")], 
 rebuild();
 
 let timer: Timer | undefined;
-for (const dir of ["src", "content", "public"]) {
+for (const dir of ["src", "content", "public", "templates"]) {
   watch(join(root, dir), { recursive: true }, () => {
     clearTimeout(timer);
     timer = setTimeout(rebuild, 50);

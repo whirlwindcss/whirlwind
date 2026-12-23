@@ -15,7 +15,9 @@ import { themesBody } from "./src/make-theme";
 import { renderDoc } from "./src/markdown";
 import { playBody } from "./src/play";
 import { buildReference } from "./src/reference";
+import { previewPage, templateFiles, templatesBody } from "./src/templates";
 import { widgets } from "./src/widgets";
+import { zip } from "./src/zip";
 
 const root = import.meta.dir;
 const out = join(root, "dist");
@@ -29,6 +31,7 @@ const OWN_CLASSES = new Set([
   "group",
   "group/theme",
   "group/menu",
+  "group/goodies",
   "peer",
   "whirlwind",
 ]);
@@ -95,8 +98,19 @@ async function renderPages(
     }),
   );
   guides.set("examples.md", await galleryMarkdown());
+  search.push({ t: "Templates", u: "/templates/", k: "Page" });
   search.push({ t: "Examples", u: "/examples/", k: "Page" });
   for (const { slug, title } of GALLERY.flatMap((group) => group.pieces)) search.push({ t: title, u: `/examples/#${slug}`, k: "Example" });
+
+  pages.set(
+    "templates/index.html",
+    page({
+      title: "Templates · Whirlwind CSS",
+      description: "Whole pages to start from, made with Whirlwind CSS. Start with a portfolio, free to download.",
+      body: templatesBody,
+      section: "templates",
+    }),
+  );
 
   for (const { slug } of GUIDES.flatMap((group) => group.items)) {
     const source = await readFile(join(root, "content", `${slug}.md`), "utf8");
@@ -168,8 +182,20 @@ async function buildCss(pages: Map<string, string>): Promise<Styles> {
   return { css: minify(compiler.build(classes)), home: home.replace(STYLESHEET, () => inline) };
 }
 
+/** The template as a page to look at and as a zip to download. */
+async function buildTemplate(): Promise<Map<string, string | Buffer>> {
+  const files = await templateFiles();
+  const folder = "portfolio";
+  const packed = zip(new Map([...files].map(([path, text]) => [`${folder}/${path}`, text])));
+  return new Map<string, string | Buffer>([
+    [`templates/${folder}/index.html`, previewPage(files.get("index.html") ?? "")],
+    [`templates/${folder}/dist/app.css`, files.get("dist/app.css") ?? ""],
+    [`templates/${folder}.zip`, packed],
+  ]);
+}
+
 /** Every id is unique, and every internal link and #fragment leads somewhere. */
-function checkLinks(pages: Map<string, string>): void {
+function checkLinks(pages: Map<string, string>, files: ReadonlyMap<string, unknown>): void {
   for (const [path, html] of pages) {
     const seen = [...html.matchAll(/\sid="([^"]*)"/g)].map((match) => match[1]);
     const repeated = seen.filter((id, i) => seen.indexOf(id) !== i);
@@ -184,7 +210,7 @@ function checkLinks(pages: Map<string, string>): void {
       const [path, hash] = href.split("#");
       const target = path ? `${path.slice(1)}${path.endsWith("/") ? "index.html" : ""}` : from;
       // What follows # in a playground link is the work itself.
-      if (/\.(css|svg|woff2)$/.test(target) || path === "/play/") continue;
+      if (/\.(css|svg|woff2)$/.test(target) || path === "/play/" || files.has(target)) continue;
       if (!ids.has(target) || (hash && !ids.get(target)!.has(decodeURIComponent(hash)))) broken.push(`${from} → ${href}`);
     }
   }
@@ -211,12 +237,13 @@ async function build(): Promise<void> {
   const started = performance.now();
   const { people, files } = await loadContributors();
   const { pages, guides, search } = await renderPages(people);
-  checkLinks(pages);
+  const template = await buildTemplate();
+  checkLinks(pages, template);
   const { css, home } = await buildCss(pages);
   const scripts = { "site.js": await bundle("site.ts"), "play.js": await bundle("play.ts"), "themes.js": await bundle("make-theme.ts") };
 
   await rm(out, { recursive: true, force: true });
-  for (const [path, text] of new Map([...pages, ...guides, ...llmsFiles(guides), ["index.html", home]])) {
+  for (const [path, text] of new Map([...pages, ...guides, ...llmsFiles(guides), ["index.html", home], ...template])) {
     await mkdir(dirname(join(out, path)), { recursive: true });
     await writeFile(join(out, path), text);
   }
