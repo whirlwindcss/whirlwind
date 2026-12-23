@@ -3,7 +3,7 @@ import type { Contributor } from "./contributors";
 import { community } from "./home-community";
 import { themeScreens } from "./home-themes";
 import { highlight } from "./markdown";
-import { codePanel, copyIcon, esc, HEADING, movingArrow, PRIMARY, SECONDARY } from "./ui";
+import { codePanel, copyIcon, esc, HEADING, icon, movingArrow, PRIMARY, SECONDARY } from "./ui";
 
 const LEAD = "mx-auto mt-6 max-w-xl text-lg/7 text-balance text-muted";
 const title = (bold: string, light: string) =>
@@ -45,23 +45,46 @@ const compare = `<section data-compare-section class="group/compare mx-auto max-
   <p class="mt-6 text-sm text-muted">Both menus run the code you see, and both move the same way.</p>
 </section>`;
 
-const settings = `<div class="card p-0 text-left"><h3 class="px-5 pt-5 font-semibold">Notifications</h3><div class="mt-2 divide-y divide-line text-sm font-medium"><label class="flex items-center justify-between gap-4 px-5 py-4">Comments<input type="checkbox" role="switch" class="switch" checked autocomplete="off" /></label><label class="flex items-center justify-between gap-4 px-5 py-4">Weekly summary<input type="checkbox" role="switch" class="switch" autocomplete="off" /></label></div></div>`;
-const uploads = `<div class="card p-5 text-left text-sm"><h3 class="font-semibold">Uploading</h3><p class="mt-4 mb-2 flex justify-between"><span>cover.png</span><span class="text-success">Done</span></p><progress class="progress text-success" value="100" max="100" aria-label="cover.png"></progress><p class="mt-4 mb-2 flex justify-between"><span>interview.mp4</span><span class="text-muted">62%</span></p><progress class="progress" value="62" max="100" aria-label="interview.mp4"></progress></div>`;
-const project = `<div class="card p-5 text-left"><h3 class="font-semibold">Website refresh</h3><div class="tabs mt-3 text-sm"><label><input type="radio" name="home-project" checked autocomplete="off" />Tasks</label><p class="text-muted">Pick the photos, then write the front page.</p><label><input type="radio" name="home-project" autocomplete="off" />Files</label><p class="text-muted">Nothing here yet. Drop a file to add it.</p></div></div>`;
-const actions = `<div class="card flex flex-wrap justify-center gap-3 p-6"><button type="button" class="btn" command="show-modal" commandfor="home-drawer">Open a drawer</button><button type="button" class="btn" popovertarget="home-menu">Open a menu</button>
-      <div id="home-menu" popover class="menu text-left"><button type="button" popovertarget="home-menu">Rename</button><button type="button" popovertarget="home-menu">Duplicate</button><hr /><button type="button" popovertarget="home-menu">Delete</button></div>
-      <dialog id="home-drawer" class="drawer text-left" closedby="any" aria-labelledby="home-drawer-title"><h3 id="home-drawer-title" class="text-lg font-semibold">Hello from the side</h3><p class="mt-2 text-muted">It slides in, and leaves a little faster than it came.</p><form method="dialog" class="mt-6"><button class="btn btn-primary">Close</button></form></dialog></div>`;
-const question = `<div class="card px-5 py-2 text-left text-sm"><details class="accordion" name="home-questions" open><summary>Is it free?</summary><p class="pb-4 text-muted">Yes, all of it.</p></details><details class="accordion" name="home-questions"><summary>Do I need JavaScript?</summary><p class="pb-4 text-muted">None of these components do.</p></details></div>`;
+const TASKS = [
+  { id: "photos", name: "Pick the photos", isDone: true },
+  { id: "front", name: "Write the front page", isDone: false },
+  { id: "menu", name: "Add the menu", isDone: false },
+  { id: "phone", name: "Try it on a phone", isDone: false },
+];
+/** Opens toward the middle of the card. Safari drops the border and shadow of a menu that has flipped, so both are written out here. */
+const INWARD = "origin-top-right [border-style:solid] [box-shadow:var(--shadow-lg)] [position-area:block-end_span-inline-start]";
+const taskRow = ({ id, name, isDone }: (typeof TASKS)[number]) =>
+  `<li class="flex items-center justify-between gap-3"><label class="flex min-h-13 min-w-0 flex-1 cursor-pointer items-center gap-3"><input type="checkbox" class="checkbox peer"${isDone ? " checked" : ""} autocomplete="off" /><span class="transition-colors duration-150 peer-checked:(text-muted,line-through)">${name}</span></label><button type="button" popovertarget="home-${id}" aria-label="Options for ${name}" class="-mr-3 grid size-11 shrink-0 place-items-center rounded-full text-muted press hover:(bg-tint,text-ink)">${icon("more", "size-5")}</button><div id="home-${id}" popover class="menu ${INWARD}">${["Rename", "Duplicate"].map((action) => `<button type="button" popovertarget="home-${id}">${action}</button>`).join("")}<hr /><button type="button" popovertarget="home-${id}">Delete</button></div></li>`;
 
-/** The outer columns pass at speeds of their own. The middle one holds the menu, which has to stay beside its button. */
+const upload = (name: string, percent: number) =>
+  `<li><p class="mb-2 flex justify-between gap-4"><span>${name}</span>${percent === 100 ? '<span class="text-success">Done</span>' : `<span class="text-muted">${percent}%</span>`}</p><progress class="progress${percent === 100 ? " text-success" : ""}" value="${percent}" max="100" aria-label="${name}"></progress></li>`;
+
+const setting = (name: string, isOn: boolean) =>
+  `<label class="flex min-h-13 cursor-pointer items-center justify-between gap-4">${name}<input type="checkbox" role="switch" class="switch"${isOn ? " checked" : ""} autocomplete="off" /></label>`;
+
+const newTask = `<dialog id="home-new-task" class="dialog text-left" closedby="any" aria-labelledby="home-new-task-title"><h3 id="home-new-task-title" class="text-lg font-semibold">New task</h3><form method="dialog" class="mt-4 grid gap-4"><div class="field"><label for="home-task-name">What needs doing?</label><input class="input" id="home-task-name" name="task" autocomplete="off" /></div><div class="field"><label for="home-task-who">Who does it?</label><select class="select" id="home-task-who" name="who"><option>Mara</option><option>Jun</option><option>Anyone</option></select></div><div class="mt-2 flex justify-end gap-3"><button type="button" class="btn" command="close" commandfor="home-new-task">Cancel</button><button class="btn btn-primary">Add task</button></div></form></dialog>`;
+const saved = `<div id="home-saved" popover role="status" class="toast">Settings saved<button type="button" popovertarget="home-saved" class="btn btn-ghost btn-sm -my-1 -mr-2">Close</button></div>`;
+
+/** The panels share a least height, so changing tabs does not move the page. */
+const PANEL = "min-h-60 text-sm font-medium";
+const app = `<div class="card mx-auto max-w-2xl p-0 text-left">
+    <div class="flex items-center justify-between gap-4 p-5 sm:px-6"><h3 class="text-lg font-semibold">Website refresh</h3><button type="button" class="btn btn-primary btn-sm max-sm:min-h-11" command="show-modal" commandfor="home-new-task">New task</button></div>
+    <div class="tabs px-2 pb-4 sm:px-3">
+      <label><input type="radio" name="home-app" checked autocomplete="off" />Tasks</label>
+      <ul class="px-3 ${PANEL}">${TASKS.map(taskRow).join("")}</ul>
+      <label><input type="radio" name="home-app" autocomplete="off" />Files</label>
+      <ul class="grid content-start gap-6 px-3 ${PANEL}">${upload("cover.png", 100)}${upload("interview.mp4", 62)}${upload("plan.pdf", 18)}</ul>
+      <label><input type="radio" name="home-app" autocomplete="off" />Settings</label>
+      <div class="px-3 ${PANEL}">${setting("Email me about comments", true)}${setting("Weekly summary", false)}${setting("Show finished tasks", true)}<button type="button" class="btn mt-4" popovertarget="home-saved">Save</button></div>
+    </div>
+  </div>${newTask}${saved}`;
+
+/** One small app, so the components are met the way they are used. */
 const components = `<section class="mx-auto max-w-6xl px-4 py-24 text-center sm:(px-6,py-32)">
   ${title("Components that", "feel right")}
-  <p class="${LEAD}">Go on, press something. They are plain HTML, and each one is a class you can add to.</p>
-  <div class="mt-14 grid grid-cols-1 items-center gap-5 sm:grid-cols-2 lg:(mt-24,grid-cols-3)">
-    <div class="grid gap-5 lg:scroll-drift-16">${settings}${uploads}</div>
-    <div class="grid gap-5">${project}${actions}</div>
-    <div class="grid gap-5 lg:-scroll-drift-10 sm:max-lg:col-span-2">${question}<a href="/docs/components/" class="card group block p-5 text-left text-sm hover:bg-surface"><span class="flex items-center justify-between font-semibold">See them all${movingArrow}</span><span class="mt-1 block text-muted">Dialogs, toasts, tooltips and more.</span></a></div>
-  </div>
+  <p class="${LEAD}">Go on, press something. It is all plain HTML with a class on each part, and no JavaScript.</p>
+  <div class="mt-14 scroll-reveal">${app}</div>
+  <div class="mt-8 flex justify-center gap-3 max-sm:flex-col sm:*:w-52"><a href="/docs/components/" class="group ${SECONDARY}">See all components${movingArrow}</a><a href="/docs/classes/" class="${SECONDARY}">Browse the classes</a></div>
 </section>`;
 
 const MIGRATE = "npx @whirlwindcss/core migrate";

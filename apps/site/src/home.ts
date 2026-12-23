@@ -30,23 +30,30 @@ const words = (line: string, side: "start" | "end") =>
   line
     .split(" ")
     .map((word) => {
-      const text = word === "motion" ? moving(word) : word;
+      const text = word === "move" ? moving(word) : word;
       return `<span data-side="${side}" class="inline-block duration-500 enter-distance-6 enter-fade enter-rise pointer-fine:enter-blur ${side === "start" ? "font-bold" : "font-light"}">${text}</span>`;
     })
     .join(" ");
 /** The words arrive one after another, out of a blur. */
-const headline = `${words("The CSS framework", "start")}<br />${words("with motion built in", "end")}`;
+const headline = `${words("Websites that move", "start")}<br />${words("without leaving your HTML", "end")}`;
+
+/** One line each on a wide screen, and one paragraph on a phone. */
+const INTRO = [
+  "Whirlwind is a CSS framework with every Tailwind class.",
+  "Entrances, exits and springs are classes too,",
+  "so you and your AI agent write less code.",
+];
 
 /** The homepage. */
 export const homeBody = (people: Contributor[]): string => `<main id="main">
 <section class="grid min-h-[calc(100svh-3.5rem)] place-items-center px-4 pt-10 pb-24 text-center scroll-away sm:px-6" data-hero>
   <div class="flex max-w-full min-w-0 flex-col items-center stagger-40 [&>:not(h1)]:(enter-fade,enter-rise)">
     ${install(`Copy ${INSTALL}`)}
-    <h1 class="mt-6 text-4xl max-[24rem]:text-3xl leading-[1.1] tracking-[-0.02em] stagger-60 sm:text-6xl lg:text-7xl">${headline}</h1>
-    <p class="mt-7 max-w-xl text-lg/7 text-balance text-muted">Use the Tailwind classes you know, then add entrances, exits, springs and themes. It all stays in your HTML.</p>
-    <div class="mt-10 flex gap-3 max-sm:(w-full,flex-col) sm:*:w-52">
+    <h1 class="mt-7 text-4xl max-[24rem]:text-3xl leading-[1.15] tracking-[-0.02em] stagger-60 sm:text-5xl">${headline}</h1>
+    <p class="mt-8 max-w-xl text-lg/7 max-sm:text-balance text-muted">${INTRO.map((line) => `<span class="sm:block">${line}</span>`).join(" ")}</p>
+    <div class="mt-12 flex gap-3 max-sm:(w-full,flex-col) sm:*:w-52">
       <a href="/docs/installation/" class="group ${PRIMARY}">Get started${movingArrow}</a>
-      <a href="/docs/classes/" class="${SECONDARY}">Browse the classes</a>
+      <a href="/docs/ai/#mcp-server" class="${SECONDARY}">MCP server</a>
     </div>
     <ul class="mt-7 cycle text-sm text-muted">${facts}</ul>
   </div>

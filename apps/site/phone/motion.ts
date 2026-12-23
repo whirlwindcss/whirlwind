@@ -77,6 +77,8 @@ export const MOVES: Move[] = [
     isWide: true,
     jumps: MENU,
   },
+  { page: "/", name: "homepage task menu", tap: "[popovertarget=home-front]", watch: "#home-front", close: "script", jumps: MENU },
+  { page: "/", name: "homepage new task", tap: "[commandfor=home-new-task]", watch: "#home-new-task", close: "script" },
   {
     page: "/",
     name: "homepage tabs",
@@ -85,7 +87,6 @@ export const MOVES: Move[] = [
     part: "::before",
     close: "never",
   },
-  { page: "/", name: "homepage questions", tap: "details.accordion:nth-of-type(2) summary", watch: "details.accordion:nth-of-type(2)" },
   { page: "/play/", name: "playground tabs", tap: "#tab-css", watch: "[data-tab-pill]", close: "never" },
   { page: "/examples/", name: "show the code", tap: "details:not(.accordion) summary", watch: "details:not(.accordion)" },
   { page: "/docs/fold/", name: "list of all pages", tap: "details:not(.accordion) summary", watch: "details:not(.accordion)" },

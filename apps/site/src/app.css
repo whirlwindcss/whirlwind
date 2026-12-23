@@ -111,7 +111,7 @@ summary {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  /* A soft wave runs through the word "motion" once it has arrived, and it lifts a little under the pointer. */
+  /* A soft wave runs through the word "move" once it has arrived, and it lifts a little under the pointer. */
   [data-wave] > span {
     display: inline-block;
     transition: translate 300ms var(--ease-out-quint) calc(var(--i) * 15ms);
