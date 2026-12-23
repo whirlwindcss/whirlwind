@@ -9,7 +9,7 @@ Whirlwind compiles each class with its own engine and with Tailwind 4.3.5, then 
 | Check                      | Result                     |
 | -------------------------- | -------------------------- |
 | Tailwind's full class list | 23,286 of 23,286 identical |
-| Every variant              | 366 of 366 identical       |
+| Every variant              | 370 of 370 identical       |
 
 Arbitrary values such as `w-[calc(100%-2rem)]`, modifiers such as `bg-sky-500/50`, and stacked variants such as `dark:md:hover:` work too. So do `@apply`, `@utility`, `@custom-variant` and `@variant`, which are covered in [Theme variables and CSS](/docs/theme/), and [`@source`](/docs/sources/). `--spacing()`, `--alpha()`, `--theme()` and `theme()` work in classes and in your CSS.
 

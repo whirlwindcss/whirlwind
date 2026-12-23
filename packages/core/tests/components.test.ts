@@ -37,6 +37,15 @@ describe("components", () => {
   test("the text of a tooltip does not shift when its motion ends", () => {
     expect(build(["tooltip"])).toMatch(/@media \(hover: hover\) \{\s*[^{}]*\{?\s*will-change: scale/);
   });
+  test("a menu and a tooltip that turn around in Safari keep the border, ring, shadow and outline you give them", () => {
+    const yours = ["border-dashed", "ring-2", "ring-offset-2", "inset-ring-2", "shadow-lg", "inset-shadow-sm", "outline-2"];
+    const starts = [...build(yours).matchAll(/@property (--tw-[\w-]+) \{[^}]*initial-value:/g)];
+    expect(starts.length).toBeGreaterThan(5);
+    for (const name of ["menu", "tooltip"]) {
+      const [css] = build([name]).split("@property");
+      for (const [, property] of starts) expect(css).toContain(` ${property}: `);
+    }
+  });
   test("a finger leaves no hover behind, and never opens a tooltip in place of a tap", () => {
     for (const name of ["menu", "tooltip"]) expect(build([name])).toMatch(/@media \(hover: hover\) \{\s*[^{}]*:hover/);
     expect(build(["btn"])).toMatch(/@media \(pointer: fine\) \{\s*will-change: scale;/);

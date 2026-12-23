@@ -399,18 +399,18 @@ export function createVariants(theme: Theme, dark: VariantResult | null = null):
   const breakpoints = [...theme.values]
     .filter(([name]) => name.startsWith("--breakpoint-"))
     .map(([name, value]) => [name.slice("--breakpoint-".length), value] as const);
-  /** `48rem`, or a call that stands for one. */
-  const written = (value: string): string | null => {
-    const size = callFunctions(value, theme, true);
-    return /^\d/.test(size) ? size : null;
+  /** Anything in brackets counts, such as `calc(48rem-1px)`, except a variable, which `@media` cannot read. */
+  const breakpoint = (value: string, isArbitrary: boolean): string | null => {
+    if (isArbitrary) return value.trim() === "" || value.includes("var(") ? null : value;
+    return theme.get(`--breakpoint-${value}`) ?? (/^\d/.test(value) ? value : null);
   };
-  v.functional("max", (value) => {
-    const bp = theme.get(`--breakpoint-${value}`) ?? written(value);
+  v.functional("max", (value, modifier, _theme, isArbitrary) => {
+    const bp = modifier === null ? breakpoint(value, isArbitrary) : null;
     return bp ? { wrap: [`media (width < ${bp})`] } : null;
   });
   for (const [name, value] of breakpoints) v.static(name, { wrap: [`media (width >= ${value})`] });
-  v.functional("min", (value) => {
-    const bp = theme.get(`--breakpoint-${value}`) ?? written(value);
+  v.functional("min", (value, modifier, _theme, isArbitrary) => {
+    const bp = modifier === null ? breakpoint(value, isArbitrary) : null;
     return bp ? { wrap: [`media (width >= ${bp})`] } : null;
   });
 
@@ -420,7 +420,7 @@ export function createVariants(theme: Theme, dark: VariantResult | null = null):
     (p: Parsed): string | null => {
       if (p.kind === "static") return theme.get(`${namespace}-${p.raw}`) ?? null;
       if (!p.value) return null;
-      if (p.value.startsWith("[")) return callFunctions(decodeArbitrary(p.value.slice(1, -1)), theme, true);
+      if (p.value.startsWith("[")) return decodeArbitrary(p.value.slice(1, -1));
       return theme.get(`${namespace}-${p.value}`) ?? null;
     };
   const byWidth = (namespace: string, direction: "asc" | "desc") => (a: Parsed, z: Parsed) => {

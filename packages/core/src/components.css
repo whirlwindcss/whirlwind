@@ -186,6 +186,15 @@
     /* Follows the direction of the section it is in, where that is supported. */
     position-area: self-block-end span-self-inline-end;
     position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+    /* Safari forgets where @property starts once a fallback is used. These keep the border, shadow, ring and outline, yours too. */
+    --tw-border-style: solid;
+    --tw-inset-shadow: 0 0 #0000;
+    --tw-inset-ring-shadow: 0 0 #0000;
+    --tw-ring-offset-shadow: 0 0 #0000;
+    --tw-ring-shadow: 0 0 #0000;
+    --tw-ring-offset-width: 0px;
+    --tw-ring-offset-color: #fff;
+    --tw-outline-style: solid;
     &:where(:dir(rtl)) {
       @apply origin-top-right;
     }
@@ -246,6 +255,16 @@
       position-anchor: --ww-tooltip;
       position-area: top;
       position-try-fallbacks: flip-block;
+      /* For Safari, as in the menu. */
+      --tw-border-style: solid;
+      --tw-shadow: 0 0 #0000;
+      --tw-inset-shadow: 0 0 #0000;
+      --tw-inset-ring-shadow: 0 0 #0000;
+      --tw-ring-offset-shadow: 0 0 #0000;
+      --tw-ring-shadow: 0 0 #0000;
+      --tw-ring-offset-width: 0px;
+      --tw-ring-offset-color: #fff;
+      --tw-outline-style: solid;
     }
     @media (prefers-reduced-motion: no-preference) {
       scale: 0.95;
