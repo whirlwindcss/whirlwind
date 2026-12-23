@@ -297,44 +297,6 @@ summary {
   translate: calc(78cqw - 100%) 0;
 }
 
-input[type="range"] {
-  appearance: none;
-  height: 44px;
-  background: transparent;
-  cursor: pointer;
-}
-input[type="range"]::-webkit-slider-runnable-track {
-  height: 6px;
-  border-radius: 99px;
-  background: var(--color-tint);
-}
-input[type="range"]::-moz-range-track {
-  height: 6px;
-  border-radius: 99px;
-  background: var(--color-tint);
-}
-input[type="range"]::-webkit-slider-thumb {
-  appearance: none;
-  width: 22px;
-  height: 22px;
-  margin-top: -8px;
-  border-radius: 99px;
-  background: white;
-  box-shadow:
-    0 0 0 1px rgb(0 0 0 / 0.12),
-    0 2px 5px rgb(0 0 0 / 0.2);
-}
-input[type="range"]::-moz-range-thumb {
-  width: 22px;
-  height: 22px;
-  border: 0;
-  border-radius: 99px;
-  background: white;
-  box-shadow:
-    0 0 0 1px rgb(0 0 0 / 0.12),
-    0 2px 5px rgb(0 0 0 / 0.2);
-}
-
 /* Class names and CSS should read exactly as typed. */
 :is(code, pre, kbd) {
   font-variant-ligatures: none;

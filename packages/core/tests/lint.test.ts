@@ -96,9 +96,19 @@ describe("lint: classes that do nothing", () => {
       ["hover:bg-destructive/90", "hover:bg-danger/90"],
       ["btn-error", "btn-danger"],
       ["btn-outline", "btn"],
+      ["form-control", "input"],
+      ["form-checkbox", "checkbox"],
+      ["form-radio", "radio"],
+      ["range", "slider"],
+      ["form-range", "slider"],
+      ["file-input-bordered", "file-input"],
+      ["fieldset", "field"],
+      ["form-group", "field"],
     ])
       expect(on(wrong)).toEqual([`${wrong} is not a class. Use ${right}.`]);
     expect(on("animate-in")[0]).toContain("Remove it.");
+    // Bootstrap has one name for both.
+    expect(on("form-check-input")[0]).toContain("Use checkbox or radio.");
     expect(on("bg-opacity-50")[0]).toContain("bg-black/50");
     expect(on("sclae-105")[0]).toContain("Did you mean scale-105?");
   });

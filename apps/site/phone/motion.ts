@@ -43,6 +43,21 @@ export const MOVES: Move[] = [
     close: "never",
   },
   { page: DOCS, name: "switch", tap: "[data-demo] .switch", watch: "[data-demo] .switch", part: "::before" },
+  {
+    page: DOCS,
+    name: "checkbox",
+    tap: "[data-demo] label:nth-of-type(2) > .checkbox",
+    watch: "[data-demo] label:nth-of-type(2) > .checkbox",
+    part: "::before",
+  },
+  {
+    page: DOCS,
+    name: "radio",
+    tap: "[data-demo] label:nth-of-type(2) > .radio",
+    watch: "[data-demo] label:nth-of-type(2) > .radio",
+    part: "::before",
+    close: "never",
+  },
   { page: DOCS, name: "dialog", tap: "[commandfor=confirm]", watch: "#confirm", close: "script" },
   { page: DOCS, name: "drawer", tap: "[commandfor=cart]", watch: "#cart", close: "script" },
   { page: DOCS, name: "drawer from the bottom", tap: "[commandfor=share]", watch: "#share", close: "script" },
@@ -77,9 +92,13 @@ const pictures = (page: Page, move: Move, isClosing: boolean): Promise<number> =
             const { left, top, width, height } = element.getBoundingClientRect();
             // Nothing counts while it cannot be seen, or an invisible exit would pass for a smooth one.
             if (style.display === "none" || style.visibility === "hidden") return "gone";
-            return [style.opacity, style.translate, style.scale, part && style.left, ...[left, top, width, height].map(Math.round)].join(
-              " ",
-            );
+            return [
+              style.opacity,
+              style.translate,
+              style.scale,
+              part && `${style.left} ${style.backgroundSize}`,
+              ...[left, top, width, height].map(Math.round),
+            ].join(" ");
           })
           .join("|");
       const seen = new Set([look()]);

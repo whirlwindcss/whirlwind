@@ -55,6 +55,11 @@ const HABITS: Habit[] = [
   [/^(input-bordered|form-control|textarea)$/, "input"],
   [/^(select-bordered|form-select)$/, "select"],
   [/^(toggle|form-switch)$/, "switch"],
+  [/^form-checkbox$/, "checkbox"],
+  [/^form-radio$/, "radio"],
+  [/^(range|form-range)$/, "slider"],
+  [/^file-input-bordered$/, "file-input"],
+  [/^(fieldset|form-group)$/, "field"],
   [/^(sheet|offcanvas|drawer-(?:end|right|side))$/, "drawer"],
   [/^(offcanvas-start|drawer-left)$/, "drawer drawer-start"],
   [/^(tablist|tab-list|nav-tabs)$/, "tabs"],
@@ -69,6 +74,7 @@ export type Hint = { instead: string } | { advice: string } | null;
 export function hint(base: string, known: (name: string) => boolean): Hint {
   if (base === "animate-in") return { advice: "Remove it. enter-fade and enter-rise work without a base class." };
   if (base === "animate-out") return { advice: "Remove it. exit-fade and exit-fall work without a base class." };
+  if (base === "form-check-input" && known("checkbox")) return { advice: "Use checkbox or radio." };
   const opacity = OPACITY.exec(base);
   if (opacity) return { advice: `Put the opacity on the color, like ${opacity[1]}-black/${opacity[2]}.` };
   // The most exact pattern is the one that leaves the least for the property name in front.

@@ -10,7 +10,7 @@ function tuner(): string {
   const id = nextId("tuner");
   const slider = (name: string, label: string, range: string, shown: string) => `<div>
       <div class="flex justify-between text-sm"><label for="${id}-${name}" class="font-medium">${label}</label><span data-value="${id}-${name}" class="font-mono text-muted tabular-nums">${shown}</span></div>
-      <input type="range" id="${id}-${name}" data-${name} ${range} autocomplete="off" class="w-full" />
+      <input type="range" id="${id}-${name}" data-${name} ${range} autocomplete="off" class="slider mt-2" />
     </div>`;
   return `<div data-tuner class="grid md:grid-cols-[1.35fr_1fr] ${DOTS}">
   <div class="@container flex min-w-0 flex-col justify-center border-line p-6 max-md:border-b md:border-r">

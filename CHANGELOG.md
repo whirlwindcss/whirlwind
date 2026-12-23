@@ -4,6 +4,12 @@ What changed in each version of `@whirlwindcss/core`. Changes to the website are
 
 Whirlwind is below 1.0. A new middle number, such as 0.3.0, may change or remove something, and this page says what to do about it. A new last number, such as 0.2.5, never breaks anything on purpose.
 
+## Not released yet
+
+### New
+
+- Form components, `checkbox`, `radio`, `slider`, `file-input` and `field`. If you have the components import and a class of your own with one of these names, both now apply. Rename yours if that changes how it looks.
+
 ## 0.2.4
 
 ### New

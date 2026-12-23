@@ -42,7 +42,9 @@ describe("the homepage", () => {
   test("counts the components there are", () => {
     expect(homeBody).toContain(`${componentNames().length} components`);
     const css = readFileSync(join(import.meta.dir, "../../../packages/core/src/components.css"), "utf8");
-    const all = [...css.matchAll(/^@utility ([a-z]+) \{/gm)].map(([, name]) => name);
+    const names = [...css.matchAll(/^@utility ([a-z-]+) \{/gm)].map(([, name]) => name);
+    // btn-primary is a variation of btn. file-input stands on its own.
+    const all = names.filter((name) => !names.some((base) => name.startsWith(`${base}-`)));
     expect(componentNames().toSorted()).toEqual(all.toSorted());
   });
   test("shows what migrate really prints", () => {
