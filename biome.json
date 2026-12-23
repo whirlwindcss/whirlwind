@@ -8,5 +8,7 @@
       "suspicious": { "noAssignInExpressions": "off" }
     }
   },
-  "overrides": [{ "includes": ["apps/site/examples/**"], "linter": { "enabled": false }, "formatter": { "enabled": false } }]
+  "overrides": [
+    { "includes": ["apps/site/examples/**", "apps/site/templates/**"], "linter": { "enabled": false }, "formatter": { "enabled": false } }
+  ]
 }

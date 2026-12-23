@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Nora Vale</title>
+    <meta name="description" content="Designer and developer making small, useful things." />
+    <script>
+      // Runs before the page is drawn, so a saved theme never flashes the other one.
+      try {
+        const saved = localStorage.getItem("portfolio-theme");
+        if (saved === "light" || saved === "dark") document.documentElement.dataset.theme = saved;
+      } catch {}
+    </script>
+    <link rel="stylesheet" href="dist/app.css" />
+  </head>
+  <body class="bg-page font-sans text-ink antialiased">
+    <main class="mx-auto max-w-2xl px-6 pt-20 pb-24 stagger-30 sm:pt-32">
+      <header class="flex items-start justify-between gap-6 enter-fade enter-rise">
+        <div>
+          <h1 class="font-serif text-2xl">Nora Vale</h1>
+          <p class="mt-2 max-w-xs text-pretty text-muted">Designer and developer making small, useful things.</p>
+        </div>
+        <button id="theme" type="button" aria-label="Dark theme" aria-pressed="false" class="-mt-1.5 -mr-3 grid size-11 shrink-0 place-items-center rounded-full text-muted press hover:text-ink noscript:hidden">
+          <span class="morph morph-spin">
+            <svg viewBox="0 0 24 24" aria-hidden="true" class="size-5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><circle cx="12" cy="12" r="4" /><path d="M12 3v1.5M12 19.5V21M3 12h1.5M19.5 12H21M5.6 5.6l1.1 1.1M17.3 17.3l1.1 1.1M5.6 18.4l1.1-1.1M17.3 6.7l1.1-1.1" /></svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true" class="size-5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" /></svg>
+          </span>
+        </button>
+      </header>
+
+      <section aria-labelledby="projects" class="mt-16 enter-fade enter-rise">
+        <h2 id="projects" class="text-sm text-muted">Projects</h2>
+        <ul class="mt-6 grid gap-6">
+          <li class="relative">
+            <h3><a href="#" class="underline after:(absolute,inset-0) decoration-transparent underline-offset-4 transition-colors hover:decoration-line focus-visible:decoration-line">Tidewatch</a></h3>
+            <p class="mt-1 text-pretty text-muted">A small clock that shows the tide at your nearest beach.</p>
+          </li>
+          <li class="relative">
+            <h3><a href="#" class="underline after:(absolute,inset-0) decoration-transparent underline-offset-4 transition-colors hover:decoration-line focus-visible:decoration-line">Paperplane</a></h3>
+            <p class="mt-1 text-pretty text-muted">Send a letter by post from the command line.</p>
+          </li>
+          <li class="relative">
+            <h3><a href="#" class="underline after:(absolute,inset-0) decoration-transparent underline-offset-4 transition-colors hover:decoration-line focus-visible:decoration-line">Loom</a></h3>
+            <p class="mt-1 text-pretty text-muted">Weaving patterns, drawn in the browser.</p>
+          </li>
+          <li class="relative">
+            <h3><a href="#" class="underline after:(absolute,inset-0) decoration-transparent underline-offset-4 transition-colors hover:decoration-line focus-visible:decoration-line">Field notes</a></h3>
+            <p class="mt-1 text-pretty text-muted">A notebook app that works without a signal.</p>
+          </li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="posts" class="mt-16 enter-fade enter-rise">
+        <h2 id="posts" class="text-sm text-muted">Recent posts</h2>
+        <ul class="mt-6 grid gap-6">
+          <li class="relative">
+            <div class="flex items-baseline justify-between gap-6">
+              <h3><a href="#" class="underline after:(absolute,inset-0) decoration-transparent underline-offset-4 transition-colors hover:decoration-line focus-visible:decoration-line">Drawing a wave with one line of math</a></h3>
+              <p class="shrink-0 text-sm text-muted">Nov 12, 2026</p>
+            </div>
+            <p class="mt-1 text-pretty text-muted">How the clock turns a table of numbers into a curve that looks like water.</p>
+          </li>
+          <li class="relative">
+            <div class="flex items-baseline justify-between gap-6">
+              <h3><a href="#" class="underline after:(absolute,inset-0) decoration-transparent underline-offset-4 transition-colors hover:decoration-line focus-visible:decoration-line">What a print shop taught me about software</a></h3>
+              <p class="shrink-0 text-sm text-muted">Oct 3, 2026</p>
+            </div>
+            <p class="mt-1 text-pretty text-muted">Two weeks of folding, cutting and fixing the same machine every morning.</p>
+          </li>
+          <li class="relative">
+            <div class="flex items-baseline justify-between gap-6">
+              <h3><a href="#" class="underline after:(absolute,inset-0) decoration-transparent underline-offset-4 transition-colors hover:decoration-line focus-visible:decoration-line">Designing for one bar of signal</a></h3>
+              <p class="shrink-0 text-sm text-muted">Aug 21, 2026</p>
+            </div>
+            <p class="mt-1 text-pretty text-muted">Save first, send later, and never make anyone wait for a spinner.</p>
+          </li>
+        </ul>
+        <a href="#" class="group mt-4 inline-flex min-h-11 items-center gap-1.5">All posts <span aria-hidden="true" class="transition-[translate] duration-150 ease-out-quint motion-safe:group-hover:translate-x-1">→</span></a>
+      </section>
+
+      <section aria-labelledby="education" class="mt-16 enter-fade enter-rise">
+        <h2 id="education" class="text-sm text-muted">Education</h2>
+        <ul class="mt-6 grid gap-6">
+          <li>
+            <div class="flex items-baseline justify-between gap-6">
+              <h3>Harbor School of Design</h3>
+              <p class="shrink-0 text-sm text-muted">2024</p>
+            </div>
+            <p class="mt-1 text-pretty text-muted">M.A. Interaction Design</p>
+          </li>
+          <li>
+            <div class="flex items-baseline justify-between gap-6">
+              <h3>Eastfield University</h3>
+              <p class="shrink-0 text-sm text-muted">2021</p>
+            </div>
+            <p class="mt-1 text-pretty text-muted">B.S. Computer Science</p>
+          </li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="skills" class="mt-16 enter-fade enter-rise">
+        <h2 id="skills" class="text-sm text-muted">Skills</h2>
+        <ul class="mt-6 grid gap-6">
+          <li>
+            <h3>Design</h3>
+            <p class="mt-1 text-pretty text-muted">Interfaces, type, prototypes</p>
+          </li>
+          <li>
+            <h3>Code</h3>
+            <p class="mt-1 text-pretty text-muted">TypeScript, Python, SQL</p>
+          </li>
+          <li>
+            <h3>Hardware</h3>
+            <p class="mt-1 text-pretty text-muted">Small displays, sensors, soldering</p>
+          </li>
+        </ul>
+      </section>
+
+      <footer class="mt-20 enter-fade enter-rise">
+        <ul class="-ml-3 flex flex-wrap">
+          <li><a href="mailto:hello@example.com" class="flex min-h-11 items-center px-3 text-muted transition-colors hover:text-ink">Email</a></li>
+          <li><a href="#" class="flex min-h-11 items-center px-3 text-muted transition-colors hover:text-ink">GitHub</a></li>
+          <li><a href="#" class="flex min-h-11 items-center px-3 text-muted transition-colors hover:text-ink">LinkedIn</a></li>
+          <li><a href="#" class="flex min-h-11 items-center px-3 text-muted transition-colors hover:text-ink">RSS</a></li>
+        </ul>
+      </footer>
+    </main>
+    <script>
+      const root = document.documentElement;
+      const button = document.getElementById("theme");
+      const device = matchMedia("(prefers-color-scheme: dark)");
+      const isDark = () => (root.dataset.theme ? root.dataset.theme === "dark" : device.matches);
+      const show = () => button.setAttribute("aria-pressed", String(isDark()));
+
+      button.addEventListener("click", () => {
+        root.dataset.theme = isDark() ? "light" : "dark";
+        show();
+        try {
+          localStorage.setItem("portfolio-theme", root.dataset.theme);
+        } catch {
+          // Storage can be blocked. The choice then lasts until the page is reloaded.
+        }
+      });
+      device.addEventListener("change", show);
+      show();
+    </script>
+  </body>
+</html>
