@@ -1,4 +1,6 @@
 import { CODE } from "./code-colors";
+import type { Contributor } from "./contributors";
+import { community } from "./home-community";
 import { themeScreens } from "./home-themes";
 import { highlight } from "./markdown";
 import { codePanel, copyIcon, esc, HEADING, movingArrow, PRIMARY, SECONDARY } from "./ui";
@@ -99,4 +101,5 @@ const finish = (install: string) => `<section class="grid min-h-[80svh] place-it
 </section>`;
 
 /** Everything below the first screen, in the order it tells its story. */
-export const homeSections = (install: string): string => [story, compare, themeScreens, components, migrate, finish(install)].join("\n");
+export const homeSections = (install: string, people: Contributor[]): string =>
+  [story, compare, themeScreens, components, migrate, community(people), finish(install)].join("\n");

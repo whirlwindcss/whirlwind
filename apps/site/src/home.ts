@@ -1,5 +1,6 @@
 import { componentNames } from "./component-source";
 import { SITE } from "./config";
+import type { Contributor } from "./contributors";
 import { homeSections } from "./home-sections";
 import { THEMES } from "./theme-menu";
 import { COPY_ICONS, type IconName, icon, movingArrow, PRIMARY, SECONDARY } from "./ui";
@@ -37,7 +38,7 @@ const words = (line: string, side: "start" | "end") =>
 const headline = `${words("The CSS framework", "start")}<br />${words("with motion built in", "end")}`;
 
 /** The homepage. */
-export const homeBody = `<main id="main">
+export const homeBody = (people: Contributor[]): string => `<main id="main">
 <section class="grid min-h-[calc(100svh-3.5rem)] place-items-center px-4 pt-10 pb-24 text-center scroll-away sm:px-6" data-hero>
   <div class="flex max-w-full min-w-0 flex-col items-center stagger-40 [&>:not(h1)]:(enter-fade,enter-rise)">
     ${install(`Copy ${INSTALL}`)}
@@ -50,5 +51,5 @@ export const homeBody = `<main id="main">
     <ul class="mt-7 cycle text-sm text-muted">${facts}</ul>
   </div>
 </section>
-${homeSections(install("Copy the install command"))}
+${homeSections(install("Copy the install command"), people)}
 </main>`;
