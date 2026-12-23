@@ -157,6 +157,22 @@
       opacity: 0;
     }
   }
+  /* Safari takes a closing one off the page at once. Kept there out of sight, it can leave the way it came. */
+  @supports not (overlay: auto) {
+    &:where(dialog:not([open]), [popover]:not(:popover-open)) {
+      @apply fixed inset-0 z-50 block h-fit;
+      visibility: hidden;
+    }
+    /* Not in :where(), because the exit classes above set this too. */
+    &&:is(dialog:not([open]), [popover]:not(:popover-open)) {
+      transition-property: opacity, translate, scale, filter, visibility;
+    }
+    /* Gone once it has closed, so whatever moves inside does so every time it opens. A flex class must not undo it, or Safari finds nothing to focus. */
+    &:where(dialog:not([open]), [popover]:not(:popover-open)) > :where(*) {
+      display: none !important;
+      transition: display 120ms allow-discrete;
+    }
+  }
 }
 
 /* <div popover class="menu">, opened by a button with popovertarget. */
@@ -350,6 +366,22 @@
   /* Set only while open, or a closed one would stay in the way. */
   &:where(:popover-open, :not([popover])) {
     @apply flex;
+  }
+  /* Safari takes a closing one off the page at once. Kept there out of sight, it can leave the way it came. */
+  @supports not (overlay: auto) {
+    &:where([popover]:not(:popover-open)) {
+      @apply fixed z-50 flex;
+      visibility: hidden;
+    }
+    /* Not in :where(), because the exit classes above set this too. */
+    &&:is([popover]:not(:popover-open)) {
+      transition-property: opacity, translate, scale, filter, visibility;
+    }
+    /* Gone once it has closed, so whatever moves inside does so every time it opens. A flex class must not undo it, or Safari finds nothing to focus. */
+    &:where([popover]:not(:popover-open)) > :where(*) {
+      display: none !important;
+      transition: display 120ms allow-discrete;
+    }
   }
 }
 
@@ -563,6 +595,17 @@
       opacity: 0;
     }
   }
+  /* Safari takes a closing one off the page at once. Kept there out of sight, it can leave the way it came. */
+  @supports not (overlay: auto) {
+    &:where(dialog:not([open]), [popover]:not(:popover-open)) {
+      display: block;
+    }
+    /* Gone once it has closed, so whatever moves inside does so every time it opens. A flex class must not undo it, or Safari finds nothing to focus. */
+    &:where(dialog:not([open]), [popover]:not(:popover-open)) > :where(*) {
+      display: none !important;
+      transition: display 200ms allow-discrete;
+    }
+  }
 }
 @utility drawer-start {
   --ww-drawer: -100% 0;
@@ -630,7 +673,8 @@
     }
     &::picker-icon {
       content: "";
-      @apply absolute end-4 top-1/2 -mt-1.5 size-2 rotate-45 border-r-2 border-b-2 border-muted;
+      /* Safari gives this a smallest size of its own, which made one arm of the arrow longer. */
+      @apply absolute end-4 top-1/2 -mt-1.5 box-border block size-2 min-h-0 min-w-0 rotate-45 border-r-2 border-b-2 border-muted;
       @media (prefers-reduced-motion: no-preference) {
         transition: rotate 200ms var(--ease-in-out-cubic);
       }

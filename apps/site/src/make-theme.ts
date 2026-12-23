@@ -12,7 +12,7 @@ import {
 } from "./theme-maker";
 import { codePanel, esc, SECONDARY } from "./ui";
 
-const FIELD = "h-11 w-full min-w-0 rounded-xl bg-raised px-3.5 font-mono text-base text-ink shadow-control sm:text-sm";
+const FIELD = "h-11 w-full min-w-0 rounded-xl bg-raised px-3.5 font-mono text-base text-ink shadow-control pointer-fine:text-sm";
 const made = makeTheme(DEFAULTS);
 
 const color = (name: "color" | "accent", label: string, value: string) => `<div class="flex items-center gap-2">

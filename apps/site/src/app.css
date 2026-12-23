@@ -448,3 +448,77 @@ pre.shiki {
 .prose > [data-code] + [data-source] {
   margin-top: 0.25rem;
 }
+
+/* The plain "show more" rows get the same arrow and motion as an accordion. */
+details:not(.accordion) {
+  interpolate-size: allow-keywords;
+}
+details:not(.accordion) > summary {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  list-style: none;
+}
+details:not(.accordion) > summary::-webkit-details-marker {
+  display: none;
+}
+details:not(.accordion) > summary::before {
+  content: "";
+  flex: none;
+  width: 0.4375rem;
+  height: 0.4375rem;
+  margin-inline: 0.125rem;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  rotate: -45deg;
+}
+details:not(.accordion)[open] > summary::before {
+  rotate: 45deg;
+}
+details:not(.accordion)::details-content {
+  block-size: 0;
+  overflow: clip;
+}
+details:not(.accordion)[open]::details-content {
+  block-size: auto;
+}
+@media (prefers-reduced-motion: no-preference) {
+  details:not(.accordion) > summary::before {
+    transition: rotate 200ms var(--ease-in-out-cubic);
+  }
+  details:not(.accordion)::details-content {
+    transition:
+      block-size 200ms var(--ease-out-quint),
+      content-visibility 200ms allow-discrete;
+  }
+}
+/* Safari cannot animate to an automatic height, but it can grow a grid row. */
+@supports not (interpolate-size: allow-keywords) {
+  @supports selector(::details-content) {
+    details:not(.accordion) {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto 0fr;
+    }
+    details:not(.accordion)[open] {
+      grid-template-rows: auto 1fr;
+    }
+    details:not(.accordion)::details-content {
+      block-size: auto;
+      min-block-size: 0;
+      content-visibility: visible;
+      visibility: hidden;
+    }
+    details:not(.accordion)[open]::details-content {
+      visibility: visible;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      details:not(.accordion) {
+        transition: grid-template-rows 200ms var(--ease-out-quint);
+      }
+      details:not(.accordion)::details-content {
+        transition: visibility 200ms;
+      }
+    }
+  }
+}

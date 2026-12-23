@@ -9,7 +9,7 @@ const TABS = [
 ];
 
 const select = (name: string, label: string, options: [string, string][]) =>
-  `<label class="relative flex items-center"><span class="sr-only">${label}</span><select data-${name} autocomplete="off" class="h-11 appearance-none rounded-full bg-raised pr-9 pl-4 text-sm font-medium text-ink shadow-control hover:bg-tint">${options
+  `<label class="relative flex min-w-0 items-center max-sm:flex-1"><span class="sr-only">${label}</span><select data-${name} autocomplete="off" class="h-11 w-full appearance-none truncate rounded-full bg-raised pr-9 pl-4 text-sm pointer-coarse:text-base font-medium text-ink shadow-control hover:bg-tint">${options
     .map(([value, text]) => `<option value="${value}">${esc(text)}</option>`)
     .join("")}</select><span class="pointer-events-none absolute right-3 text-muted">${icon("chevron")}</span></label>`;
 
@@ -20,7 +20,7 @@ const tabs = TABS.map(
 
 const panels = TABS.map(
   ({ id }, index) =>
-    `<div role="tabpanel" id="panel-${id}" aria-labelledby="tab-${id}" data-${id}${index === 0 ? "" : " hidden"} class="h-full text-base sm:text-[0.8125rem]"></div>`,
+    `<div role="tabpanel" id="panel-${id}" aria-labelledby="tab-${id}" data-${id}${index === 0 ? "" : " hidden"} class="h-full text-base pointer-fine:text-[0.8125rem]"></div>`,
 ).join("");
 
 /** The editor beside a live preview. Everything happens in the browser, and nothing is sent anywhere. */
@@ -28,7 +28,7 @@ export const playBody = `<main id="main" data-play-root class="flex flex-col gap
   <h1 class="sr-only">Playground</h1>
   <noscript><p class="py-6 text-muted">The playground needs JavaScript.</p></noscript>
   <div data-needs-script class="flex flex-wrap items-center justify-between gap-2">
-    <div class="flex flex-wrap gap-2">
+    <div class="flex gap-2 max-sm:w-full">
       ${select(
         "example",
         "Example",

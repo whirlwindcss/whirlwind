@@ -3,14 +3,14 @@ import { themeScreens } from "./home-themes";
 import { highlight } from "./markdown";
 import { codePanel, copyIcon, esc, movingArrow, PRIMARY, SECONDARY } from "./ui";
 
-const BIG = "text-4xl tracking-tight text-balance sm:text-5xl lg:text-6xl";
+const BIG = "text-4xl max-[22rem]:text-3xl tracking-tight text-balance sm:text-5xl lg:text-6xl";
 const LEAD = "mx-auto mt-6 max-w-xl text-lg/7 text-balance text-muted";
 const title = (bold: string, light: string) =>
   `<h2 class="${BIG}"><span class="block font-bold">${bold}</span> <span class="block font-light">${light}</span></h2>`;
 
 /** Each line lights up as it reaches the middle of the screen. */
 const story = `<section class="relative mx-auto grid min-h-[110svh] max-w-4xl content-center px-4 py-32 text-center sm:px-6">
-  <h2 class="grid gap-6 text-4xl font-bold tracking-tight text-balance *:scroll-highlight sm:(gap-10,text-6xl) lg:text-7xl"><span>Your site works.</span> <span>It looks good.</span> <span class="text-link">It just doesn’t move.</span></h2>
+  <h2 class="grid gap-6 text-4xl max-[22rem]:text-3xl font-bold tracking-tight text-balance *:scroll-highlight sm:(gap-10,text-6xl) lg:text-7xl"><span>Your site works.</span> <span>It looks good.</span> <span class="text-link">It just doesn’t move.</span></h2>
   <p class="${LEAD} scroll-highlight">Menus pop in and dialogs vanish. A little motion shows people where things come from and where they go.</p>
 </section>`;
 
