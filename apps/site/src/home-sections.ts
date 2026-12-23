@@ -1,16 +1,15 @@
 import { CODE } from "./code-colors";
 import { themeScreens } from "./home-themes";
 import { highlight } from "./markdown";
-import { codePanel, copyIcon, esc, movingArrow, PRIMARY, SECONDARY } from "./ui";
+import { codePanel, copyIcon, esc, HEADING, movingArrow, PRIMARY, SECONDARY } from "./ui";
 
-const BIG = "text-4xl max-[22rem]:text-3xl tracking-tight text-balance sm:text-5xl lg:text-6xl";
 const LEAD = "mx-auto mt-6 max-w-xl text-lg/7 text-balance text-muted";
 const title = (bold: string, light: string) =>
-  `<h2 class="${BIG}"><span class="block font-bold">${bold}</span> <span class="block font-light">${light}</span></h2>`;
+  `<h2 class="${HEADING}"><span class="block font-bold">${bold}</span> <span class="block font-light">${light}</span></h2>`;
 
 /** Each line lights up as it reaches the middle of the screen. */
 const story = `<section class="relative mx-auto grid min-h-[110svh] max-w-4xl content-center px-4 py-32 text-center sm:px-6">
-  <h2 class="grid gap-6 text-4xl max-[22rem]:text-3xl font-bold tracking-tight text-balance *:scroll-highlight sm:(gap-10,text-6xl) lg:text-7xl"><span>Your site works.</span> <span>It looks good.</span> <span class="text-link">It just doesn’t move.</span></h2>
+  <h2 class="grid gap-2 font-bold *:scroll-highlight ${HEADING}"><span>Your site works.</span> <span>It looks good.</span> <span class="text-link">It just doesn’t move.</span></h2>
   <p class="${LEAD} scroll-highlight">Menus pop in and dialogs vanish. A little motion shows people where things come from and where they go.</p>
 </section>`;
 
@@ -53,7 +52,7 @@ const actions = `<div class="card flex flex-wrap justify-center gap-3 p-6"><butt
 const question = `<div class="card px-5 py-2 text-left text-sm"><details class="accordion" name="home-questions" open><summary>Is it free?</summary><p class="pb-4 text-muted">Yes, all of it.</p></details><details class="accordion" name="home-questions"><summary>Do I need JavaScript?</summary><p class="pb-4 text-muted">None of these components do.</p></details></div>`;
 
 /** The outer columns pass at speeds of their own. The middle one holds the menu, which has to stay beside its button. */
-const components = `<section class="mx-auto max-w-6xl px-4 py-24 text-center sm:(px-6,py-32) lg:py-48">
+const components = `<section class="mx-auto max-w-6xl px-4 py-24 text-center sm:(px-6,py-32)">
   ${title("Components that", "feel right")}
   <p class="${LEAD}">Go on, press something. They are plain HTML, and each one is a class you can add to.</p>
   <div class="mt-14 grid grid-cols-1 items-center gap-5 sm:grid-cols-2 lg:(mt-24,grid-cols-3)">

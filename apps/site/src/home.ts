@@ -41,7 +41,7 @@ export const homeBody = `<main id="main">
 <section class="grid min-h-[calc(100svh-3.5rem)] place-items-center px-4 pt-10 pb-24 text-center scroll-away sm:px-6" data-hero>
   <div class="flex max-w-full min-w-0 flex-col items-center stagger-40 [&>:not(h1)]:(enter-fade,enter-rise)">
     ${install(`Copy ${INSTALL}`)}
-    <h1 class="mt-6 text-4xl max-[22rem]:text-3xl tracking-tight stagger-60 sm:text-6xl lg:text-7xl">${headline}</h1>
+    <h1 class="mt-6 text-4xl max-[24rem]:text-3xl leading-[1.1] tracking-[-0.02em] stagger-60 sm:text-6xl lg:text-7xl">${headline}</h1>
     <p class="mt-7 max-w-xl text-lg/7 text-balance text-muted">Use the Tailwind classes you know, then add entrances, exits, springs and themes. It all stays in your HTML.</p>
     <div class="mt-10 flex gap-3 max-sm:(w-full,flex-col) sm:*:w-52">
       <a href="/docs/installation/" class="group ${PRIMARY}">Get started${movingArrow}</a>
