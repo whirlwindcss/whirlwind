@@ -400,17 +400,21 @@ export function createVariants(theme: Theme, dark: VariantResult | null = null):
     .filter(([name]) => name.startsWith("--breakpoint-"))
     .map(([name, value]) => [name.slice("--breakpoint-".length), value] as const);
   /** Anything in brackets counts, such as `calc(48rem-1px)`, except a variable, which `@media` cannot read. */
-  const breakpoint = (value: string, isArbitrary: boolean): string | null => {
-    if (isArbitrary) return value.trim() === "" || value.includes("var(") ? null : value;
+  const breakpoint = (value: string, modifier: string | null, isArbitrary: boolean): string | null => {
+    if (isArbitrary) {
+      if (value.trim() === "" || value.includes("var(")) return null;
+      // A name after a slash means nothing here. Plain sizes have always let one through.
+      return modifier === null || /^\d/.test(callFunctions(value, theme, true)) ? value : null;
+    }
     return theme.get(`--breakpoint-${value}`) ?? (/^\d/.test(value) ? value : null);
   };
   v.functional("max", (value, modifier, _theme, isArbitrary) => {
-    const bp = modifier === null ? breakpoint(value, isArbitrary) : null;
+    const bp = breakpoint(value, modifier, isArbitrary);
     return bp ? { wrap: [`media (width < ${bp})`] } : null;
   });
   for (const [name, value] of breakpoints) v.static(name, { wrap: [`media (width >= ${value})`] });
   v.functional("min", (value, modifier, _theme, isArbitrary) => {
-    const bp = modifier === null ? breakpoint(value, isArbitrary) : null;
+    const bp = breakpoint(value, modifier, isArbitrary);
     return bp ? { wrap: [`media (width >= ${bp})`] } : null;
   });
 

@@ -38,7 +38,17 @@ describe("components", () => {
     expect(build(["tooltip"])).toMatch(/@media \(hover: hover\) \{\s*[^{}]*\{?\s*will-change: scale/);
   });
   test("a menu and a tooltip that turn around in Safari keep the border, ring, shadow and outline you give them", () => {
-    const yours = ["border-dashed", "ring-2", "ring-offset-2", "inset-ring-2", "shadow-lg", "inset-shadow-sm", "outline-2"];
+    const yours = [
+      "border-dashed",
+      "ring-2",
+      "ring-offset-2",
+      "inset-ring-2",
+      "shadow-lg",
+      "shadow-red-500",
+      "inset-shadow-sm",
+      "inset-shadow-red-500",
+      "outline-2",
+    ];
     const starts = [...build(yours).matchAll(/@property (--tw-[\w-]+) \{[^}]*initial-value:/g)];
     expect(starts.length).toBeGreaterThan(5);
     for (const name of ["menu", "tooltip"]) {

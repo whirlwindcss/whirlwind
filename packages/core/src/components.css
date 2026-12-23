@@ -188,7 +188,9 @@
     position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
     /* Safari forgets where @property starts once a fallback is used. These keep the border, shadow, ring and outline, yours too. */
     --tw-border-style: solid;
+    --tw-shadow-alpha: 100%;
     --tw-inset-shadow: 0 0 #0000;
+    --tw-inset-shadow-alpha: 100%;
     --tw-inset-ring-shadow: 0 0 #0000;
     --tw-ring-offset-shadow: 0 0 #0000;
     --tw-ring-shadow: 0 0 #0000;
@@ -258,7 +260,9 @@
       /* For Safari, as in the menu. */
       --tw-border-style: solid;
       --tw-shadow: 0 0 #0000;
+      --tw-shadow-alpha: 100%;
       --tw-inset-shadow: 0 0 #0000;
+      --tw-inset-shadow-alpha: 100%;
       --tw-inset-ring-shadow: 0 0 #0000;
       --tw-ring-offset-shadow: 0 0 #0000;
       --tw-ring-shadow: 0 0 #0000;
