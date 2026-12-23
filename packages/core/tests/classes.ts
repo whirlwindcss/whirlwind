@@ -31,6 +31,7 @@ w-[calc(100%-2rem)] h-[50vh] p-[3px] bg-[#ff0000] bg-[url(/img.png)] text-[14px]
 [mask-type:alpha] [--my-var:10px] !p-4 p-4! -m-[2px]
 hover:bg-blue-600 focus:outline-none focus-visible:ring-2 active:scale-95 disabled:opacity-50 group-hover:opacity-50 peer-checked:block
 md:flex lg:grid-cols-3 2xl:p-2 max-md:hidden min-[600px]:flex max-[400px]:hidden sm:max-lg:block
+min-[calc(10rem-2px)]:flex max-[calc(10rem-2px)]:flex min-[clamp(1rem,2vw,3rem)]:flex max-[min(40rem,50vw)]:flex min-[.5rem]:flex min-[calc(theme(--breakpoint-md)-1px)]:flex min-[--spacing(100)]:flex not-min-[calc(10rem-2px)]:flex
 dark:bg-gray-900 dark:md:hover:text-white motion-reduce:transition-none motion-safe:animate-spin print:hidden
 first:mt-0 last:mb-0 odd:bg-white even:bg-gray-50 placeholder:text-gray-400 before:block after:absolute file:border-0 selection:bg-blue-200
 data-[state=open]:block data-active:flex aria-checked:flex aria-expanded:rotate-180 [&_p]:mt-2 [&>svg]:size-4 *:p-2 supports-[display:grid]:grid

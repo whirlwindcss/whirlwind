@@ -47,6 +47,10 @@ names.push(
   "nth-last-of-type-[2n+1]",
   "*:hover",
   "max-sm:md",
+  "min-[calc(10rem-2px)]",
+  "max-[calc(10rem-2px)]",
+  "min-[clamp(1rem,2vw,3rem)]",
+  "max-[min(40rem,50vw)]",
   "@sm:hover",
 );
 

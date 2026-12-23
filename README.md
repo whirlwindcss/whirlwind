@@ -180,7 +180,7 @@ Whirlwind compiles each class with its own engine and with Tailwind CSS 4.3.5, t
 | Check                      | Result                     |
 | -------------------------- | -------------------------- |
 | Tailwind's full class list | 23,286 of 23,286 identical |
-| Every variant              | 366 of 366 identical       |
+| Every variant              | 370 of 370 identical       |
 
 Not supported yet
 
