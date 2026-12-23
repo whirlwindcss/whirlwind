@@ -33,6 +33,9 @@ describe("components", () => {
     for (const name of ["btn-primary", "btn-danger", "btn-ghost"]) expect(build([name])).toContain("background-clip: border-box;");
   });
 
+  test("the text of a tooltip does not shift when its motion ends", () => {
+    expect(build(["tooltip"])).toMatch(/@media \(hover: hover\) \{\s*[^{}]*\{?\s*will-change: scale/);
+  });
   test("a finger leaves no hover behind, and never opens a tooltip in place of a tap", () => {
     for (const name of ["menu", "tooltip"]) expect(build([name])).toMatch(/@media \(hover: hover\) \{\s*[^{}]*:hover/);
     expect(build(["btn"])).toMatch(/@media \(pointer: fine\) \{\s*will-change: scale;/);

@@ -233,6 +233,10 @@
       scale 120ms var(--ease-out-quint),
       visibility 120ms,
       display 120ms allow-discrete;
+    /* Keeps its own layer, or the text shifts by part of a pixel when the scaling ends. */
+    @media (hover: hover) {
+      will-change: scale;
+    }
     /* Forgives a pointer that cuts the corner on its way to the text. */
     transition-delay: 100ms;
     /* Stays inside the window, and goes below when there is no room above. */
