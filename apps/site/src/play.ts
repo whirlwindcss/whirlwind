@@ -15,7 +15,7 @@ const select = (name: string, label: string, options: [string, string][]) =>
 
 const tabs = TABS.map(
   ({ id, label }, index) =>
-    `<button type="button" role="tab" id="tab-${id}" aria-controls="panel-${id}" aria-selected="${index === 0}" tabindex="${index === 0 ? 0 : -1}" class="h-11 rounded-lg px-3.5 text-sm font-medium text-muted hover:text-ink aria-selected:(bg-tint,text-ink)">${label}</button>`,
+    `<button type="button" role="tab" id="tab-${id}" aria-controls="panel-${id}" aria-selected="${index === 0}" tabindex="${index === 0 ? 0 : -1}" class="relative h-11 rounded-lg px-3.5 text-sm font-medium text-muted transition-colors duration-200 hover:text-ink aria-selected:text-ink">${label}</button>`,
 ).join("");
 
 const panels = TABS.map(
@@ -47,7 +47,7 @@ export const playBody = `<main id="main" data-play-root class="flex flex-col gap
   </div>
   <div class="grid min-h-0 flex-1 gap-3 lg:grid-cols-2">
     <section aria-label="Code" data-needs-script data-theme="typhoon" class="flex min-h-0 min-w-0 flex-col rounded-xl bg-page p-1 text-ink shadow-hairline max-lg:h-[26rem]">
-      <div class="flex items-center justify-between pr-1.5 pb-1"><div role="tablist" aria-label="Code" class="flex gap-1">${tabs}</div><span class="flex items-center gap-2"><span id="leave-editor" class="hidden text-xs text-muted sm:[section:has(.cm-focused)_&]:inline">Esc, then Tab to leave</span><span data-copy-code>${copyIcon(" ")}</span></span></div>
+      <div class="flex items-center justify-between pr-1.5 pb-1"><div role="tablist" aria-label="Code" class="relative flex gap-1"><span data-tab-pill aria-hidden="true" class="absolute inset-y-0 left-0 rounded-lg bg-tint ease-in-out-cubic motion-safe:(transition-[translate,width],duration-200) forced-colors:border"></span>${tabs}</div><span class="flex items-center gap-2"><span id="leave-editor" class="hidden text-xs text-muted sm:[section:has(.cm-focused)_&]:inline">Esc, then Tab to leave</span><span data-copy-code>${copyIcon(" ")}</span></span></div>
       <div class="min-h-0 flex-1 overflow-hidden rounded-lg bg-raised shadow-hairline has-[.cm-focused]:(outline-2,outline-link)">${panels}</div>
       <div data-notes role="status" class="max-h-40 overflow-y-auto px-3 py-2.5 text-sm/6 text-muted empty:hidden"></div>
     </section>

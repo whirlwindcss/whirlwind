@@ -47,6 +47,17 @@ describe("components", () => {
     expect(fallback).toContain("visibility: hidden");
   });
 
+  test("the line under tabs moves in Safari too, which cannot slide it from tab to tab", () => {
+    const css = build(["tabs"]);
+    expect(css).toContain("@supports (anchor-scope: --a) and (left: anchor(left)) and (interpolate-size: allow-keywords)");
+    const fallback = css.split("@supports not (interpolate-size: allow-keywords)")[1] ?? "";
+    // The old line leaves toward the new one, and the new one arrives from the old one.
+    expect(fallback).toMatch(/scale: 0 1;[^}]*transform-origin: left;/);
+    expect(fallback).toMatch(/:has\(~ label > input[^{]*\{\s*transform-origin: right;/);
+    // One :has() inside another matches nothing, and says so nowhere.
+    expect(fallback).not.toMatch(/:has\(~[^{]*:has\(/);
+  });
+
   test("any other class comes after them, so it wins", () => {
     const others = ["sr-only", "size-20", "container", "rounded-full", "p-1", "bg-red-500", "m-2", "inset-0", "scale-100", "my-own"];
     const css = build([...others, ...COMPONENTS, ...Object.values(VARIATIONS).flat()], `${START}\n@utility my-own { position: static; }`);

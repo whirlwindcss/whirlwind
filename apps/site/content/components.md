@@ -115,7 +115,7 @@ Use a switch for a setting that takes effect at once. If people press Save after
 
 ## Tabs
 
-Each tab is a radio button in a label, followed by its panel. The arrow keys move between tabs. In Chrome and Edge the line slides to the one you pick, and in other browsers it moves there at once.
+Each tab is a radio button in a label, followed by its panel. The arrow keys move between tabs. In Chrome and Edge the line slides to the one you pick. In other browsers it shrinks on one tab as it grows on the other.
 
 ```html demo
 <div class="tabs w-full">

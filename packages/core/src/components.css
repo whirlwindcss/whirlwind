@@ -400,7 +400,7 @@
     display: none;
   }
   /* One line that slides to the chosen tab, in place of a line on each. */
-  @supports (anchor-scope: --a) and (left: anchor(left)) {
+  @supports (anchor-scope: --a) and (left: anchor(left)) and (interpolate-size: allow-keywords) {
     & > :where(label:has(> input[type="radio"]), a, [role="tab"]) {
       @apply border-transparent;
       @media (forced-colors: active) {
@@ -422,6 +422,39 @@
       /* Backgrounds disappear in high contrast modes. */
       @media (forced-colors: active) {
         background-color: Highlight;
+      }
+    }
+  }
+  /* Safari cannot slide one line from tab to tab. There the old line shrinks toward the new tab while the new one grows out of it. */
+  @supports not (interpolate-size: allow-keywords) {
+    & > :where(label:has(> input[type="radio"]), a, [role="tab"]) {
+      @apply border-transparent;
+      @media (forced-colors: active) {
+        border-color: Canvas;
+      }
+    }
+    & > :where(label:has(> input[type="radio"]), a, [role="tab"])::before {
+      content: "";
+      @apply pointer-events-none absolute inset-x-0 -bottom-0.5 h-0.5 bg-primary;
+      scale: 0 1;
+      transform-origin: left;
+      @media (prefers-reduced-motion: no-preference) {
+        transition: scale 200ms var(--ease-in-out-cubic);
+      }
+      @media (forced-colors: active) {
+        background-color: Highlight;
+      }
+    }
+    & > :where(:has(~ label > input[type="radio"]:checked, ~ [aria-selected="true"], ~ a[aria-current]:not([aria-current="false"])))::before {
+      transform-origin: right;
+    }
+    & > :where(label:has(> input[type="radio"]:checked), [aria-selected="true"], a[aria-current]:not([aria-current="false"]))::before {
+      scale: 1;
+      @media (prefers-reduced-motion: no-preference) {
+        /* It keeps the side it grows from until it is there. */
+        transition:
+          scale 200ms var(--ease-in-out-cubic),
+          transform-origin 0s 200ms;
       }
     }
   }

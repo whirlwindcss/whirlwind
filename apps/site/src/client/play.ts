@@ -139,7 +139,13 @@ function load(work: Work): void {
 
 function startTabs(): void {
   const tabs = [...document.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+  const pill = need<HTMLElement>("[data-tab-pill]");
+  const follow = (tab: HTMLButtonElement) => {
+    pill.style.width = `${tab.offsetWidth}px`;
+    pill.style.translate = `${tab.offsetLeft}px`;
+  };
   const pick = (tab: HTMLButtonElement) => {
+    follow(tab);
     for (const other of tabs) {
       const isPicked = other === tab;
       other.setAttribute("aria-selected", String(isPicked));
@@ -148,6 +154,12 @@ function startTabs(): void {
     }
     prepareCopy();
   };
+  // Also when the font arrives and the labels change width.
+  const resized = new ResizeObserver(() => {
+    const current = tabs.find((tab) => tab.getAttribute("aria-selected") === "true");
+    if (current) follow(current);
+  });
+  for (const tab of tabs) resized.observe(tab);
   for (const [index, tab] of tabs.entries()) {
     tab.addEventListener("click", () => pick(tab));
     tab.addEventListener("keydown", (event) => {
