@@ -25,4 +25,4 @@ body:
     id: version
     attributes:
       label: Version of @whirlwindcss/core
-      placeholder: 0.4.0
+      placeholder: 0.4.1
