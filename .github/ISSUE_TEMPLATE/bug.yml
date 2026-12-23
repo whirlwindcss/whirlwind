@@ -1,0 +1,28 @@
+name: Something is wrong
+description: A class, a component or a page that does not do what it should
+labels: [bug]
+body:
+  - type: textarea
+    id: example
+    attributes:
+      label: HTML and CSS that show it
+      description: As short as you can make it. A link from https://whirlwindcss.com/play/ is ideal.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What happened, and what did you expect?
+      description: For anything about looks or motion, a screenshot or a recording helps most.
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: Browser and device
+      placeholder: Safari on an iPhone 15
+  - type: input
+    id: version
+    attributes:
+      label: Version of @whirlwindcss/core
+      placeholder: 0.2.4

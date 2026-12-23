@@ -18,7 +18,7 @@
 </p>
 
 > [!NOTE]
-> Whirlwind is early. This is version 0.2.3, so expect gaps and changes. See [what is not supported yet](#compatibility).
+> Whirlwind is early. This is version 0.2.4, so expect gaps and changes. See [what is not supported yet](#compatibility).
 
 ## Install
 
@@ -44,6 +44,17 @@ npx @whirlwindcss/core -i app.css -o dist/app.css --watch
 For production, swap `--watch` for `--minify`. The [installation guide](https://whirlwindcss.com/docs/installation/) has a full page to start from.
 
 Or try it first in the [playground](https://whirlwindcss.com/play/), with nothing to install.
+
+## Keep Tailwind, add the motion
+
+Already on Tailwind CSS v4 and happy with it? Add only the motion classes. Nothing else in your project changes.
+
+```css
+@import "tailwindcss";
+@import "@whirlwindcss/core/motion.css";
+```
+
+Read [Motion for Tailwind](https://whirlwindcss.com/docs/motion-for-tailwind/).
 
 ## What you get
 
@@ -101,7 +112,7 @@ Buttons, dialogs, menus and more as single classes. They are off until you impor
 <button class="btn btn-primary rounded-full px-8">Save</button>
 ```
 
-See all [ten components](https://whirlwindcss.com/docs/components/).
+See all the [components](https://whirlwindcss.com/docs/components/).
 
 ### Help for AI tools
 
@@ -180,7 +191,7 @@ The [compatibility page](https://whirlwindcss.com/docs/compatibility/) says what
 
 ## Working on Whirlwind
 
-Want to help? Start with [CONTRIBUTING.md](CONTRIBUTING.md). Other ways to support the project are in [SPONSORS.md](SPONSORS.md).
+Want to help? Start with [CONTRIBUTING.md](CONTRIBUTING.md). Other ways to support the project are in [SPONSORS.md](SPONSORS.md), and what changed in each version is in [CHANGELOG.md](CHANGELOG.md).
 
 ```sh
 bun install
@@ -216,7 +227,7 @@ apps/demo           a small demo page
 - An optional JavaScript package for springs you can interrupt and exits for removed elements
 - Fluid type and spacing, and image utilities
 - A Bun bundler plugin and faster rebuilds
-- A migration command and an editor extension
+- An editor extension that suggests the new class names
 
 ## License
 

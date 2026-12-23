@@ -1,0 +1,15 @@
+name: An idea
+description: A class, a component or a change you would like
+labels: [enhancement]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What are you trying to build?
+      description: The need behind the idea helps more than the exact class name.
+    validations:
+      required: true
+  - type: textarea
+    id: today
+    attributes:
+      label: How do you do it today?

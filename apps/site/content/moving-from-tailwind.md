@@ -1,6 +1,6 @@
 # Moving from Tailwind
 
-If your project uses Tailwind v4, one command does the move. Your class names stay as they are.
+If your project uses Tailwind v4, one command does the move. Your class names stay as they are. To keep Tailwind and add only the motion classes, see [Motion for Tailwind](/docs/motion-for-tailwind/).
 
 ## See what would change
 
@@ -37,7 +37,7 @@ It changes four things.
 - The [PostCSS plugin or Turbopack loader](/docs/nextjs/), which Next.js uses
 - Tailwind’s command in your `package.json` scripts
 
-Tailwind’s packages stay installed until you remove them, so nothing is lost if you change your mind.
+Tailwind’s packages stay installed until you remove them, so nothing is lost if you change your mind. To go back, undo that commit. Classes that only Whirlwind has then do nothing, unless you add [the motion classes](/docs/motion-for-tailwind/) to Tailwind.
 
 ## shadcn/ui
 
