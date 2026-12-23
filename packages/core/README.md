@@ -66,7 +66,7 @@ npx @whirlwindcss/core mcp      # an MCP server with both, and the docs
 
 ## Compatibility
 
-All 23,286 classes in Tailwind CSS 4.3.5's class list, and all 359 variants, compile to the same rules as Tailwind.
+All 23,286 classes in Tailwind CSS 4.3.5's class list, and all 366 variants, compile to the same rules as Tailwind.
 
 `@plugin` and `@config` are not supported yet. See [compatibility](https://whirlwindcss.com/docs/compatibility/) for the full list.
 

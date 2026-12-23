@@ -17,3 +17,21 @@ test("words that every object has are not classes, and never break a build", () 
   expect(css).not.toContain("native code");
   expect(css).not.toContain("[object");
 });
+
+test("counting variants take whole numbers, or anything in brackets", () => {
+  const { build } = compile('@import "@whirlwindcss/core";');
+  const nothing = build([]);
+  for (const name of [
+    "nth-foo",
+    "nth-1.5",
+    "nth-last",
+    "nth-last-foo",
+    "nth-of-type-2n",
+    "nth-3/x",
+    "nth-3/",
+    "nth-03",
+    "nth-[]",
+    "nth-[_]",
+  ])
+    expect([name, build([`${name}:flex`])]).toEqual([name, nothing]);
+});

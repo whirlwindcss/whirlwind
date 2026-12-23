@@ -34,6 +34,7 @@ md:flex lg:grid-cols-3 2xl:p-2 max-md:hidden min-[600px]:flex max-[400px]:hidden
 dark:bg-gray-900 dark:md:hover:text-white motion-reduce:transition-none motion-safe:animate-spin print:hidden
 first:mt-0 last:mb-0 odd:bg-white even:bg-gray-50 placeholder:text-gray-400 before:block after:absolute file:border-0 selection:bg-blue-200
 data-[state=open]:block data-active:flex aria-checked:flex aria-expanded:rotate-180 [&_p]:mt-2 [&>svg]:size-4 *:p-2 supports-[display:grid]:grid
+nth-3:flex nth-[2n+1]:flex nth-last-3:flex nth-last-[n+3]:flex nth-of-type-2:flex nth-of-type-[2n]:flex nth-last-of-type-2:flex nth-last-of-type-[2n+1]:flex group-nth-last-3:flex not-nth-of-type-2:flex
 has-[:checked]:bg-blue-50 not-first:mt-2 open:block starting:opacity-0 rtl:mr-2 @md:flex hover:space-y-2
 `
   .trim()

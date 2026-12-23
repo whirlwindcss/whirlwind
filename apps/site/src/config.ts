@@ -6,7 +6,7 @@ export const SITE = {
   url: (process.env.SITE_URL ?? "").replace(/\/$/, ""),
   repo: "https://github.com/whirlwindcss/whirlwind",
   /** Results of packages/core/tests/coverage.ts and variant-coverage.ts, which CI runs on pull requests and on main. */
-  parity: { tailwind: "4.3.5", classes: "23,286", variants: "359" },
+  parity: { tailwind: "4.3.5", classes: "23,286", variants: "366" },
 };
 
 type NavItem = { slug: string; title: string };
