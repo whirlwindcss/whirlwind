@@ -18,7 +18,7 @@
 </p>
 
 > [!NOTE]
-> Whirlwind is early. This is version 0.4.0, so expect gaps and changes. See [what is not supported yet](#compatibility).
+> Whirlwind is early. This is version 0.4.1, so expect gaps and changes. See [what is not supported yet](#compatibility).
 
 ## Install
 
