@@ -69,6 +69,10 @@ describe("motion classes inside Tailwind", () => {
     for (const piece of [".md\\:enter-fade", "--tw-duration: 500ms", "cubic-bezier(0.23, 1, 0.32, 1)", ".hover\\:press"])
       expect(css).toContain(piece);
   });
+  test("a curve the project already has wins", async () => {
+    const compiler = await tailwind(`${theme}\n@theme { --ease-drawer: linear; }\n${motion}\n@tailwind utilities;`);
+    expect(compiler.build(["ease-drawer"])).toContain("--ease-drawer: linear;");
+  });
   test("a class that makes no sense gives nothing", async () => {
     expect(plain(await inTailwind(["stagger-soon", "enter-distance-red", "cycle-1.5", "spring-wild"]))).toEqual([]);
   });

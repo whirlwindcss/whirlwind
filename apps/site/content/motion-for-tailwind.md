@@ -30,7 +30,7 @@ It is a plain stylesheet, so it works with Tailwind’s Vite plugin, PostCSS plu
 </ul>
 ```
 
-Tailwind’s variants, `duration-*` and `ease-*` work with them, as in `md:enter-rise` or `enter-fade duration-200`.
+Tailwind’s variants work with all of them, as in `md:enter-rise`. Its `duration-*` and `ease-*` set the timing of entrances, exits, `press` and `fold`, as in `enter-fade duration-200`.
 
 ## What you get
 
@@ -43,7 +43,7 @@ Tailwind’s variants, `duration-*` and `ease-*` work with them, as in `md:enter
 - [Springs](/docs/springs/), `spring`, `spring-soft`, `spring-snappy` and `spring-bouncy`
 - [Easing curves](/docs/easing/), such as `ease-out-quint`
 
-Tailwind writes the CSS for the classes you use. A test compiles every one of them with Tailwind and with Whirlwind, and compares the CSS.
+Tailwind writes the CSS for the classes you use, plus a few small keyframes that are always there. A test compiles every one of them with Tailwind and with Whirlwind, and compares the CSS.
 
 ## What needs all of Whirlwind
 

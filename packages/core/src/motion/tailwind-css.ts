@@ -67,7 +67,7 @@ export function tailwindMotionCss(themeCss: string): string {
   const curves = themeCss.match(/^\s*--ease-(?:in-out-\w+|out-\w+|drawer): .+;$/gm) ?? [];
   return [
     "/* Whirlwind's motion classes for Tailwind CSS v4. Import it after tailwindcss. */",
-    `@theme {\n${curves.map((curve) => `  ${curve.trim()}`).join("\n")}\n}`,
+    `@theme default {\n${curves.map((curve) => `  ${curve.trim()}`).join("\n")}\n}`,
     print(propertyRules(REGISTERED, utilities)).trim(),
     ...[...theme.keyframes.values()],
     print([...fixed, ...NAMED].map((name) => utility(name, rulesFor(name, utilities)))).trim(),
