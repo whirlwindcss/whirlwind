@@ -4,7 +4,7 @@ What changed in each version of `@whirlwindcss/core`. Changes to the website are
 
 Whirlwind is below 1.0. A new middle number, such as 0.3.0, may change or remove something, and this page says what to do about it. A new last number, such as 0.2.5, never breaks anything on purpose.
 
-## Not released yet
+## 0.3.0
 
 ### New
 
