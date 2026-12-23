@@ -16,9 +16,13 @@ async function checkErrors(page: Page): Promise<string[]> {
   await error.evaluate((element) => element.classList.add("flex"));
   await expectError(false, "before anyone types, when it has a layout class");
   await email.fill("nope");
-  await email.blur();
+  // Asked for in the same breath, so a slow computer cannot find the motion over already.
+  const isMoving = await error.evaluate((element) => {
+    (document.activeElement as HTMLElement).blur();
+    return element.getAnimations().length > 0;
+  });
+  if (!isMoving) problems.push("the error of a field jumps in");
   await expectError(true, "after a wrong value");
-  if (!(await error.evaluate((element) => element.getAnimations().length > 0))) problems.push("the error of a field jumps in");
   if ((await error.evaluate((element) => getComputedStyle(element).display)) !== "flex")
     problems.push("the error of a field loses its layout class");
   await email.fill("you@example.com");

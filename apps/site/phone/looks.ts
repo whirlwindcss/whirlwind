@@ -11,7 +11,7 @@ const ALLOWED_OPEN = 0.12;
 const DENSITY = 4;
 /** Text is drawn a little differently everywhere, so only the shapes are compared. */
 const SHAPES_ONLY = `[data-demo] *:not(svg, svg *) { color: transparent !important; caret-color: transparent !important; }
-[data-demo] ::placeholder { color: transparent !important; }
+[data-demo] ::placeholder, [data-demo] ::file-selector-button { color: transparent !important; }
 [data-demo] *, [data-demo] *::before, [data-demo] *::after { animation: none !important; }`;
 
 async function pictures(phone: Phone): Promise<{ shapes: Buffer[]; real: Buffer[]; closed: number }> {
