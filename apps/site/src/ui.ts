@@ -19,6 +19,7 @@ const ICONS = {
     '<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
   code: '<path d="m8 7-5 5 5 5M16 7l5 5-5 5"/>',
+  more: '<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="2.75"/>',
   close: '<path d="M6 6l12 12M18 6 6 18"/>',
 } as const;
 

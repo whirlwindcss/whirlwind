@@ -39,6 +39,26 @@ describe("the homepage", () => {
     expect(homeBody.match(/<h1/g)).toHaveLength(1);
     for (const href of ["/docs/installation/", "/docs/classes/", "/themes/", "/play/"]) expect(homeBody).toContain(`href="${href}"`);
   });
+  test("leads to the MCP server from the first screen", () => {
+    const [first] = homeBody.split("</section>");
+    expect(first).toMatch(/<a href="\/docs\/ai\/#[^"]+"[^>]*>MCP server<\/a>/);
+  });
+  test("has an app with three tabs, where every button opens or closes something that is there", () => {
+    const section = homeBody.split("<section").find((part) => part.includes("feel right</span>")) ?? "";
+    expect([...section.matchAll(/type="radio" name="home-app"/g)]).toHaveLength(3);
+    const targets = [...section.matchAll(/ (?:popovertarget|commandfor)="([^"]+)"/g)].map((match) => match[1]);
+    expect(new Set(targets).size).toBeGreaterThan(2);
+    for (const id of targets) expect(section).toContain(` id="${id}"`);
+    // A button that does nothing would make the app feel broken. In a dialog, every button closes it.
+    const outside = section.replace(/<form method="dialog"[\s\S]*?<\/form>/g, "");
+    for (const [button] of outside.matchAll(/<button\b[^>]*>/g)) expect(button).toMatch(/ (popovertarget|commandfor)="/);
+  });
+  test("adds the task when Enter is pressed in the new task dialog", () => {
+    const form = homeBody.match(/<dialog id="home-new-task"[\s\S]*?<\/dialog>/)?.[0] ?? "";
+    // Enter presses the first button that submits, which is every button without a type.
+    const submit = [...form.matchAll(/<button\b([^>]*)>([^<]*)/g)].find(([, attributes]) => !attributes?.includes('type="button"'));
+    expect(submit?.[2]).toBe("Add task");
+  });
   test("counts the components there are", () => {
     expect(homeBody).toContain(`${componentNames().length} components`);
     const css = readFileSync(join(import.meta.dir, "../../../packages/core/src/components.css"), "utf8");
