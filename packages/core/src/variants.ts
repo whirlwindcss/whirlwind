@@ -2,6 +2,7 @@ import { decodeArbitrary, segment } from "./candidate";
 import { escapeClass } from "./css";
 import { callFunctions } from "./functions";
 import type { Theme } from "./theme";
+import { isPositiveInteger } from "./utilities/infer-type";
 import { compareBreakpoints } from "./vendor/compare-breakpoints";
 
 /**
@@ -24,7 +25,7 @@ export type VariantResult = {
   not?: VariantResult;
 };
 type Static = VariantResult;
-type Functional = (value: string, modifier: string | null, theme: Theme) => VariantResult | null;
+type Functional = (value: string, modifier: string | null, theme: Theme, isArbitrary: boolean) => VariantResult | null;
 
 /** A variant broken into the parts Tailwind sorts by. */
 export type Parsed = {
@@ -180,18 +181,25 @@ export class Variants {
     }
 
     // data-[state=open], aria-checked, nth-3, supports-[display:grid], min-[600px]
-    const dash = raw.indexOf("-");
-    for (let index = dash; index > 0; index = raw.indexOf("-", index + 1)) {
+    // The longest name first, so `nth-last-3` is not `nth` with the value `last-3`.
+    for (let index = raw.lastIndexOf("-"); index > 0; index = raw.lastIndexOf("-", index - 1)) {
       const functional = this.functionals.get(raw.slice(0, index));
       if (!functional) continue;
       const [valueRaw, modifier] = segment(raw.slice(index + 1), "/");
-      const value = valueRaw.startsWith("[") ? decodeArbitrary(valueRaw.slice(1, -1)) : valueRaw;
-      const result = functional(value, modifier ?? null, theme);
+      const isArbitrary = valueRaw.startsWith("[");
+      const value = isArbitrary ? decodeArbitrary(valueRaw.slice(1, -1)) : valueRaw;
+      const result = functional(value, modifier ?? null, theme, isArbitrary);
       if (result) return result;
     }
     return null;
   }
 }
+
+/** `nth-3` or `nth-[2n+1]`. Without brackets only a whole number counts, as in Tailwind. */
+const counting =
+  (pseudo: string): Functional =>
+  (value, modifier, _theme, isArbitrary) =>
+    modifier === null && (isArbitrary ? value.trim() !== "" : isPositiveInteger(value)) ? { selector: `&:${pseudo}(${value})` } : null;
 
 /** `group-`, `peer-`, `not-`, `has-` or `in-` in front of a variant with one selector. */
 function compound(kind: (typeof COMPOUNDS)[number], inner: VariantResult, name: string | undefined): VariantResult | null {
@@ -374,10 +382,10 @@ export function createVariants(theme: Theme, dark: VariantResult | null = null):
     value.includes("=") ? sel(`&[aria-${quoteAttribute(value)}]`) : value ? sel(`&[aria-${value}="true"]`) : null,
   );
   v.functional("data", (value) => (value ? sel(`&[data-${quoteAttribute(value)}]`) : null));
-  v.functional("nth", (value) => sel(`&:nth-child(${value})`));
-  v.functional("nth-last", (value) => sel(`&:nth-last-child(${value})`));
-  v.functional("nth-of-type", (value) => sel(`&:nth-of-type(${value})`));
-  v.functional("nth-last-of-type", (value) => sel(`&:nth-last-of-type(${value})`));
+  v.functional("nth", counting("nth-child"));
+  v.functional("nth-last", counting("nth-last-child"));
+  v.functional("nth-of-type", counting("nth-of-type"));
+  v.functional("nth-last-of-type", counting("nth-last-of-type"));
   v.functional("supports", (value) =>
     value.includes(":") || value.includes("(") ? { wrap: [`supports (${value})`] } : { wrap: [`supports (${value}: var(--tw))`] },
   );

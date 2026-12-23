@@ -4,6 +4,13 @@ What changed in each version of `@whirlwindcss/core`. Changes to the website are
 
 Whirlwind is below 1.0. A new middle number, such as 0.3.0, may change or remove something, and this page says what to do about it. A new last number, such as 0.2.5, never breaks anything on purpose.
 
+## Unreleased
+
+### Fixed
+
+- `nth-last-*`, `nth-of-type-*` and `nth-last-of-type-*` now give the same CSS as in Tailwind. Before, they did nothing.
+- `nth-odd:`, `nth-even:` and values such as `nth-2n:` no longer make CSS, because they do not exist in Tailwind. Use `odd:`, `even:` or `nth-[2n]:`.
+
 ## 0.3.0
 
 ### New
