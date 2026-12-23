@@ -3,3 +3,5 @@ node_modules
 .coverage*.txt
 dist
 packages/core/docs
+CLAUDE.md
+.claude/agents/
