@@ -710,6 +710,235 @@
   }
 }
 
+/* <input type="checkbox" class="checkbox">. The tick is cut out of a color that grows from left to right, so it looks drawn. */
+@utility checkbox {
+  @apply relative inline-block size-5 shrink-0 cursor-pointer appearance-none rounded-md border border-muted/85 bg-page align-middle text-on-primary;
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease;
+  &::before {
+    content: "";
+    @apply absolute -inset-px;
+    background: linear-gradient(currentcolor, currentcolor) no-repeat left / 0 100%;
+    clip-path: polygon(28.6% 48%, 41.9% 61.3%, 71.4% 29.6%, 78.7% 36.4%, 42.1% 75.7%, 21.5% 55%);
+    @media (prefers-reduced-motion: no-preference) {
+      transition:
+        background-size 180ms var(--ease-out-quint),
+        clip-path 180ms var(--ease-in-out-cubic);
+    }
+  }
+  /* A finger needs 44 pixels. */
+  &::after {
+    content: "";
+    @apply absolute -inset-px;
+    @media (pointer: coarse) {
+      @apply -inset-3.25;
+    }
+  }
+  &:where(:checked, :indeterminate) {
+    @apply border-transparent bg-primary;
+  }
+  /* Also when another class sets the color, or the tick would not show on it. */
+  @media (forced-colors: active) {
+    &:is(:checked, :indeterminate):not(#ww) {
+      background-color: Highlight;
+    }
+    &:is(:checked, :indeterminate)::before {
+      background-color: HighlightText;
+    }
+  }
+  &:where(:checked, :indeterminate)::before {
+    background-size: 100% 100%;
+  }
+  /* A dash, for when some of a list is picked. It has as many points as the tick, so one turns into the other. */
+  &:where(:indeterminate)::before {
+    clip-path: polygon(27% 45%, 50% 45%, 73% 45%, 73% 55%, 50% 55%, 27% 55%);
+  }
+  &:where(:focus-visible) {
+    @apply outline-2 outline-offset-2 outline-link;
+  }
+  &:where([aria-invalid="true"], :user-invalid) {
+    @apply border-danger outline-danger;
+  }
+  &:where(:disabled) {
+    @apply cursor-not-allowed opacity-50;
+  }
+}
+
+/* <input type="radio" class="radio"> */
+@utility radio {
+  @apply relative inline-block size-5 shrink-0 cursor-pointer appearance-none rounded-full border border-muted/85 bg-page align-middle text-on-primary;
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease;
+  &::before {
+    content: "";
+    @apply absolute inset-1.25 rounded-full bg-current opacity-0;
+    transition: opacity 120ms ease;
+    @media (forced-colors: active) {
+      background-color: HighlightText;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      scale: 0.5;
+      transition:
+        opacity 120ms ease,
+        scale 180ms var(--ease-out-quint);
+    }
+  }
+  /* A finger needs 44 pixels. */
+  &::after {
+    content: "";
+    @apply absolute -inset-px;
+    @media (pointer: coarse) {
+      @apply -inset-3.25;
+    }
+  }
+  &:where(:checked) {
+    @apply border-transparent bg-primary;
+  }
+  @media (forced-colors: active) {
+    &:checked:checked {
+      background-color: Highlight;
+    }
+  }
+  &:where(:checked)::before {
+    @apply opacity-100;
+    scale: 1;
+  }
+  &:where(:focus-visible) {
+    @apply outline-2 outline-offset-2 outline-link;
+  }
+  &:where([aria-invalid="true"], :user-invalid) {
+    @apply border-danger outline-danger;
+  }
+  &:where(:disabled) {
+    @apply cursor-not-allowed opacity-50;
+  }
+}
+
+/* <input type="range" class="slider">. Takes the text color, so text-success makes it green. */
+@utility slider {
+  --ww-knob: 1.5rem;
+  /* The filled part is a shadow of the knob, far wider than any slider, cut off by the pill. */
+  --ww-fill: calc(-100rem - var(--ww-knob) / 2) 0 0 100rem currentcolor;
+  @apply block w-full cursor-pointer appearance-none overflow-hidden rounded-full bg-ink/12 text-primary;
+  height: var(--ww-knob);
+  /* A finger that moves up or down scrolls the page. */
+  touch-action: pan-y;
+  @media (pointer: coarse) {
+    --ww-knob: 2.75rem;
+  }
+  @media (forced-colors: active) {
+    border: 1px solid CanvasText;
+  }
+  &:where(:dir(rtl)) {
+    --ww-fill: calc(100rem + var(--ww-knob) / 2) 0 0 100rem currentcolor;
+  }
+  &::-webkit-slider-runnable-track {
+    height: var(--ww-knob);
+  }
+  &::-webkit-slider-thumb {
+    @apply box-border appearance-none rounded-full border-3 border-current bg-page;
+    width: var(--ww-knob);
+    height: var(--ww-knob);
+    box-shadow: var(--ww-fill);
+    @media (forced-colors: active) {
+      background-color: Highlight;
+    }
+  }
+  &::-moz-range-track {
+    background: none;
+  }
+  &::-moz-range-thumb {
+    @apply box-border rounded-full border-3 border-current bg-page;
+    width: var(--ww-knob);
+    height: var(--ww-knob);
+    box-shadow: var(--ww-fill);
+    @media (forced-colors: active) {
+      background-color: Highlight;
+    }
+  }
+  &:where(:focus-visible) {
+    @apply outline-2 outline-offset-2 outline-link;
+  }
+  &:where(:disabled) {
+    @apply cursor-not-allowed opacity-50;
+  }
+}
+
+/* <input type="file" class="file-input"> */
+@utility file-input {
+  @apply block h-10 w-full cursor-pointer overflow-hidden rounded-lg border border-muted/85 bg-page pe-3 text-sm leading-9.5 text-ellipsis text-muted;
+  @media (pointer: coarse) {
+    @apply h-11 text-base leading-10.5;
+  }
+  &::file-selector-button {
+    /* Safari ignores a margin here, so the space before the file name is a border that cannot be seen. */
+    @apply me-1 h-9.5 cursor-pointer rounded-none border-0 border-e-8 border-transparent bg-ink/6 bg-clip-padding px-3.5 align-top font-medium text-ink;
+    box-shadow: inset -1px 0 var(--color-line);
+    transition: background-color 200ms ease;
+    @media (forced-colors: active) {
+      border-color: Canvas;
+    }
+    @media (pointer: coarse) {
+      @apply h-10.5;
+    }
+  }
+  @media (hover: hover) {
+    &:where(:hover:not(:disabled))::file-selector-button {
+      @apply bg-ink/12;
+    }
+  }
+  &:where(:focus-visible) {
+    @apply border-link outline-2 -outline-offset-1 outline-link;
+  }
+  &:where([aria-invalid="true"], :user-invalid) {
+    @apply border-danger outline-danger;
+  }
+  &:where(:disabled) {
+    @apply cursor-not-allowed opacity-50;
+  }
+  &:where(:dir(rtl))::file-selector-button {
+    box-shadow: inset 1px 0 var(--color-line);
+  }
+  &:where(:disabled)::file-selector-button {
+    @apply cursor-not-allowed;
+  }
+}
+
+/* A label, a control, a <p> with a hint and a <p data-error>. A <fieldset class="field"> does the same for a group of choices. */
+@utility field {
+  @apply m-0 grid min-w-0 grid-cols-1 gap-1.5 border-0 p-0 text-sm text-ink;
+  & > :where(label, legend) {
+    @apply font-medium;
+  }
+  /* A legend stands outside the grid, so it brings its own space. */
+  & > :where(legend) {
+    @apply mb-1.5 p-0;
+  }
+  /* A choice, with its label beside it. */
+  & > :where(label:has(> input:is([type="checkbox"], [type="radio"]))) {
+    @apply flex min-h-8 w-fit cursor-pointer items-center gap-3 font-normal;
+    @media (pointer: coarse) {
+      @apply min-h-11;
+    }
+  }
+  & > :where(label:has(> input:disabled)) {
+    @apply cursor-not-allowed;
+  }
+  & > :where(p) {
+    @apply m-0 text-pretty text-muted;
+  }
+  & > :where([data-error]) {
+    @apply text-danger enter-fade enter-fall enter-distance-1;
+  }
+  /* Not in :where(), or a layout class on the error would show it all the time. */
+  &:not([aria-invalid="true"], :has(:user-invalid, [aria-invalid="true"])) > [data-error] {
+    @apply hidden;
+    transition: none;
+  }
+}
+
 /* <progress class="progress">. Takes the text color, so text-success makes it green. */
 @utility progress {
   @apply block h-2 w-full appearance-none overflow-hidden rounded-full border-0 bg-ink/10 text-primary;

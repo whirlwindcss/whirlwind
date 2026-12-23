@@ -98,6 +98,86 @@ For a list that stays open, with `multiple` or `size`, use `input`.
 
 {{source-select}}
 
+## Checkbox
+
+The tick draws itself.
+
+```html demo
+<div class="grid">
+  <label class="flex min-h-11 items-center gap-3"><input type="checkbox" class="checkbox" checked />Weekly report</label>
+  <label class="flex min-h-11 items-center gap-3"><input type="checkbox" class="checkbox" />Product news</label>
+  <label class="flex min-h-11 items-center gap-3"><input type="checkbox" class="checkbox" checked disabled />Billing, always on</label>
+</div>
+```
+
+When only part of a list is picked, set `indeterminate` on the element with JavaScript, and the tick turns into a dash. HTML has no attribute for it. To change the color, write `checked:bg-success indeterminate:bg-success`.
+
+On a phone, a finger can land 12 pixels outside the box. `min-h-11` keeps the rows far enough apart for that.
+
+{{source-checkbox}}
+
+## Radio
+
+Give the radios of one group the same `name`. The arrow keys then move between them.
+
+```html demo
+<div class="grid">
+  <label class="flex min-h-11 items-center gap-3"><input type="radio" name="billing" class="radio" checked />Pay monthly</label>
+  <label class="flex min-h-11 items-center gap-3"><input type="radio" name="billing" class="radio" />Pay yearly</label>
+</div>
+```
+
+{{source-radio}}
+
+## Slider
+
+A real `<input type="range">`, so the arrow keys work. It takes the text color, so `text-success` makes it green. To change its size, set the knob, as in `[--ww-knob:1rem]`. A height class would cut the knob off.
+
+```html demo
+<div class="grid w-full max-w-sm gap-6">
+  <input type="range" class="slider" value="60" aria-label="Volume" />
+  <input type="range" class="slider text-success" value="30" aria-label="Brightness" />
+</div>
+```
+
+{{source-slider}}
+
+## File input
+
+```html demo
+<input type="file" class="file-input max-w-sm" aria-label="Photo" />
+```
+
+{{source-file-input}}
+
+## Field
+
+Puts a label, a control, a hint and an error together. The `data-error` text stays hidden until the browser finds the value wrong, after someone fills it in or tries to send the form, or until you set `aria-invalid="true"` on the control or on the field itself.
+
+```html demo
+<div class="field w-full max-w-sm">
+  <label for="work-email">Work email</label>
+  <input class="input" type="email" id="work-email" required aria-describedby="work-email-hint" />
+  <p id="work-email-hint">We only use it for receipts.</p>
+  <p role="alert" data-error>Enter an email address, such as you@example.com.</p>
+</div>
+```
+
+With `role="alert"`, screen readers can read the error out when it appears. Leave it out of `aria-describedby` until something is wrong, because they read hidden text from there too.
+
+For a group of choices, use a `<fieldset>` with a `<legend>`.
+
+```html demo
+<fieldset class="field">
+  <legend>Send me updates</legend>
+  <label><input type="radio" name="updates" class="radio" checked />Every day</label>
+  <label><input type="radio" name="updates" class="radio" />Once a week</label>
+  <p>You can change this later.</p>
+</fieldset>
+```
+
+{{source-field}}
+
 ## Switch
 
 A checkbox that looks like a switch. With `role="switch"`, screen readers say on and off.
@@ -109,7 +189,7 @@ A checkbox that looks like a switch. With `role="switch"`, screen readers say on
 </label>
 ```
 
-Use a switch for a setting that takes effect at once. If people press Save afterwards, use a plain checkbox. To change the color, write `checked:bg-success`. For another size, use `scale-125`, since the knob always moves the same distance.
+Use a switch for a setting that takes effect at once. If people press Save afterwards, use a [checkbox](#checkbox). To change the color, write `checked:bg-success`. For another size, use `scale-125`, since the knob always moves the same distance.
 
 {{source-switch}}
 

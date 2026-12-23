@@ -103,7 +103,7 @@ function unknown(
 
 const THEME_COLOR = /-(?:page|surface|raised|ink|muted|line|link|primary|accent|success|warning|danger|on-[a-z]+)(?:\/.+)?$/;
 const COMPONENT =
-  /^(?:btn|card|input|badge|skeleton|dialog|menu|tooltip|accordion|toast|tabs|switch|drawer|select|progress)(?:-(?:primary|danger|ghost|sm|lg|success|warning|start|bottom))?$/;
+  /^(?:btn|card|input|badge|skeleton|dialog|menu|tooltip|accordion|toast|tabs|switch|drawer|select|progress|checkbox|radio|slider|file-input|field)(?:-(?:primary|danger|ghost|sm|lg|success|warning|start|bottom))?$/;
 
 function advice(name: string, compiler: Compiler): string {
   const parts = segment(name, ":");

@@ -5,6 +5,7 @@ const START = '@import "@whirlwindcss/core";\n@import "@whirlwindcss/core/compon
 const COMPONENTS = [
   ...["btn", "card", "input", "badge", "skeleton", "dialog", "menu", "tooltip", "accordion", "toast"],
   ...["tabs", "switch", "drawer", "select", "progress"],
+  ...["checkbox", "radio", "slider", "file-input", "field"],
 ];
 const VARIATIONS = {
   btn: ["btn-primary", "btn-danger", "btn-ghost", "btn-sm", "btn-lg"],
@@ -107,6 +108,44 @@ describe("components", () => {
     expect(calm("switch")).not.toMatch(/transition:[^;]*translate/);
     expect(calm("tabs")).not.toMatch(/transition:[^;]*left/);
     expect(calm("progress")).not.toMatch(/transition:|animation:/);
+  });
+
+  test("form parts that are switched on show it in high contrast modes, which drop backgrounds and shadows", () => {
+    for (const name of ["checkbox", "radio", "slider"]) expect(build([name])).toMatch(/forced-colors: active[\s\S]*Highlight;/);
+    // Those modes drop gradients too, and the tick is one.
+    expect(build(["checkbox"])).toMatch(/:is\(:checked, :indeterminate\)::before \{\s*background-color: HighlightText;/);
+  });
+
+  test("a tick draws itself, a dash is made of the same points, and neither moves with reduced motion", () => {
+    const css = build(["checkbox"]);
+    const shapes = [...css.matchAll(/clip-path: polygon\(([^)]*)\)/g)].map(([, points]) => points.split(",").length);
+    expect(shapes).toEqual([6, 6]);
+    expect(css).toMatch(/prefers-reduced-motion: no-preference\) \{[^}]*transition:[^;]*background-size/);
+    for (const name of ["checkbox", "radio"]) {
+      const calm = build([name]).split("@media (prefers-reduced-motion: no-preference)")[0];
+      expect(calm).not.toMatch(/transition:[^;]*(?:background-size|clip-path|scale)/);
+    }
+  });
+
+  test("fingers get 44 pixels around a checkbox and a radio, and can still scroll past a slider", () => {
+    for (const name of ["checkbox", "radio"])
+      expect(build([name])).toMatch(/::after \{[^{}]*@media \(pointer: coarse\) \{\s*inset: calc\(var\(--spacing\) \* -3\.25\);/);
+    expect(build(["slider"])).toContain("touch-action: pan-y");
+    expect(build(["slider"])).toMatch(/pointer: coarse\) \{\s*--ww-knob: 2\.75rem;/);
+  });
+
+  test("an error in a field waits until something is wrong", () => {
+    const css = build(["field"]);
+    // Not in :where(), or a layout class on the error would show it all the time.
+    expect(css).toMatch(
+      /\.field:not\(\[aria-invalid="true"\], :has\(:user-invalid, \[aria-invalid="true"\]\)\) > \[data-error\] \{\s*display: none;/,
+    );
+  });
+
+  test("the dot of a radio is there when it is picked, and only then", () => {
+    const css = build(["radio"]);
+    expect(css).toMatch(/\.radio::before \{[^{}]*opacity: 0%;/);
+    expect(css).toMatch(/\.radio:where\(:checked\)::before \{\s*opacity: 100%;\s*scale: 1;/);
   });
 
   test("a browser without the new select keeps its own list", () => {

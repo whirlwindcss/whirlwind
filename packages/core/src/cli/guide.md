@@ -60,7 +60,8 @@ These need the components import. They need no JavaScript, and any other class o
 
 - `btn` with `btn-primary`, `btn-danger`, `btn-ghost`, `btn-sm`, `btn-lg`
 - `badge` with `badge-primary`, `badge-success`, `badge-warning`, `badge-danger`
-- `card`, `input` (text fields and text areas), `select` on `<select>`, `switch` on `<input type="checkbox" role="switch">`, `progress` on `<progress>`, `skeleton`
+- `card`, `input` (text fields and text areas), `select` on `<select>`, `switch` on `<input type="checkbox" role="switch">`, `checkbox`, `radio`, `slider` on `<input type="range">`, `file-input`, `progress` on `<progress>`, `skeleton`
+- `field` around a `<label>`, a control, a `<p>` hint and a `<p data-error>`, which shows by itself when the value is wrong. On a `<fieldset>` with a `<legend>` for a group of choices
 - `tabs` around pairs of `<label><input type="radio" name="x" />Name</label>` and the panel for it, or on a `role="tablist"`
 - `drawer` on `<dialog>`, with `drawer-start` or `drawer-bottom` for another side
 - `dialog` on `<dialog>`, `menu` on `<div popover>`, `toast` on `<div popover="manual">`, `accordion` on `<details>`, `tooltip` around a control and its `role="tooltip"` text

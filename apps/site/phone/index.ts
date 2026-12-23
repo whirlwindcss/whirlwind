@@ -1,5 +1,6 @@
 import { join } from "node:path";
 import { withPhones } from "./browsers.ts";
+import { checkForms } from "./forms.ts";
 import { checkLooks, PICTURES } from "./looks.ts";
 import { checkMotion, MOVES } from "./motion.ts";
 import { checkUse } from "./use.ts";
@@ -7,7 +8,7 @@ import { checkUse } from "./use.ts";
 /** Tries the built site on two simulated phones. Build it first. */
 const problems = await withPhones(async (phones) => {
   const motion = await Promise.all(phones.map(checkMotion));
-  const [looks, ...use] = await Promise.all([checkLooks(phones), ...phones.map(checkUse)]);
+  const [looks, ...use] = await Promise.all([checkLooks(phones), ...phones.map(checkUse), ...phones.map(checkForms)]);
   return [...motion.flat(), ...looks, ...use.flat()];
 });
 
