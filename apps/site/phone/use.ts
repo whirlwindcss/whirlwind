@@ -76,11 +76,48 @@ const checkFocus = (phone: Phone): Promise<string[]> =>
     return lost.map((id) => `${phone.engine}: opening #${id} leaves the keyboard outside it`);
   });
 
+/** A menu or tooltip that turns around at the edge of the window has to look the same as before. */
+const checkFlips = (phone: Phone): Promise<string[]> =>
+  visit(phone, "/docs/components/", async (page) => {
+    const found = await page.evaluate(async () => {
+      const frame = () => new Promise(requestAnimationFrame);
+      const menu = document.querySelector<HTMLElement>("[data-demo] .menu[popover]");
+      const button = document.querySelector<HTMLElement>(`[popovertarget="${menu?.id}"]`);
+      const tooltip = document.querySelector<HTMLElement>("[data-demo] .tooltip");
+      const text = tooltip?.querySelector<HTMLElement>("[role=tooltip]");
+      if (!menu || !button || !tooltip || !text) return ["has no menu or tooltip to turn around"];
+      document.body.append(button, menu, tooltip);
+      const look = async (host: HTMLElement, layer: HTMLElement, place: string) => {
+        host.style.cssText = `position: fixed; ${place}`;
+        if (layer === menu) button.click();
+        await frame();
+        await frame();
+        const { borderTopWidth, borderTopStyle, boxShadow, positionArea } = getComputedStyle(layer) as CSSStyleDeclaration & {
+          positionArea: string;
+        };
+        if (layer === menu) menu.hidePopover();
+        return { drawn: `border ${borderTopWidth} ${borderTopStyle}, shadow ${boxShadow}`, positionArea };
+      };
+      const list: string[] = [];
+      for (const [name, host, layer, room, edge] of [
+        ["menu", button, menu, "top: 60px; left: 10px", "bottom: 0; right: 0"],
+        ["tooltip", tooltip, text, "top: 300px; left: 150px", "top: 0; left: 150px"],
+      ] as const) {
+        const before = await look(host, layer, room);
+        const after = await look(host, layer, edge);
+        if (before.positionArea === after.positionArea) list.push(`a ${name} does not turn around at the edge`);
+        if (before.drawn !== after.drawn) list.push(`a ${name} that turns around changes from ${before.drawn} to ${after.drawn}`);
+      }
+      return list;
+    });
+    return found.map((problem) => `${phone.engine}: ${problem}`);
+  });
+
 export async function checkUse(phone: Phone): Promise<string[]> {
   const all = await paths();
   const queue = SHAPES.filter(({ engines }) => engines.includes(phone.engine)).flatMap((shape) => all.map((path) => ({ path, shape })));
   if (queue.length === 0) return ["There are no pages. Build the site first."];
-  const problems = await checkFocus(phone);
+  const problems = (await Promise.all([checkFocus(phone), checkFlips(phone)])).flat();
   const work = async () => {
     for (let next = queue.shift(); next; next = queue.shift()) problems.push(...(await checkPage(phone, next.path, next.shape)));
   };
