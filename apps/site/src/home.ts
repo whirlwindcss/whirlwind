@@ -1,5 +1,6 @@
 import { componentNames } from "./component-source";
 import { SITE } from "./config";
+import type { Contributor } from "./contributors";
 import { homeSections } from "./home-sections";
 import { THEMES } from "./theme-menu";
 import { COPY_ICONS, type IconName, icon, movingArrow, PRIMARY, SECONDARY } from "./ui";
@@ -37,11 +38,11 @@ const words = (line: string, side: "start" | "end") =>
 const headline = `${words("The CSS framework", "start")}<br />${words("with motion built in", "end")}`;
 
 /** The homepage. */
-export const homeBody = `<main id="main">
+export const homeBody = (people: Contributor[]): string => `<main id="main">
 <section class="grid min-h-[calc(100svh-3.5rem)] place-items-center px-4 pt-10 pb-24 text-center scroll-away sm:px-6" data-hero>
   <div class="flex max-w-full min-w-0 flex-col items-center stagger-40 [&>:not(h1)]:(enter-fade,enter-rise)">
     ${install(`Copy ${INSTALL}`)}
-    <h1 class="mt-6 text-4xl tracking-tight stagger-60 sm:text-6xl lg:text-7xl">${headline}</h1>
+    <h1 class="mt-6 text-4xl max-[24rem]:text-3xl leading-[1.1] tracking-[-0.02em] stagger-60 sm:text-6xl lg:text-7xl">${headline}</h1>
     <p class="mt-7 max-w-xl text-lg/7 text-balance text-muted">Use the Tailwind classes you know, then add entrances, exits, springs and themes. It all stays in your HTML.</p>
     <div class="mt-10 flex gap-3 max-sm:(w-full,flex-col) sm:*:w-52">
       <a href="/docs/installation/" class="group ${PRIMARY}">Get started${movingArrow}</a>
@@ -50,5 +51,5 @@ export const homeBody = `<main id="main">
     <ul class="mt-7 cycle text-sm text-muted">${facts}</ul>
   </div>
 </section>
-${homeSections(install("Copy the install command"))}
+${homeSections(install("Copy the install command"), people)}
 </main>`;

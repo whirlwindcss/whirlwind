@@ -6,7 +6,7 @@
 
 Use the Tailwind CSS v4 classes you know, then add entrances, exits, springs, themes and variant grouping. It all stays in your HTML. Read the docs at [whirlwindcss.com](https://whirlwindcss.com).
 
-Whirlwind is early. This is version 0.2.3, so expect gaps and changes.
+Whirlwind is early. This is version 0.2.4, so expect gaps and changes.
 
 ## Install
 
@@ -25,6 +25,17 @@ npm install -D @whirlwindcss/core
 ```sh
 npx @whirlwindcss/core -i app.css -o dist/app.css --watch
 ```
+
+## Keep Tailwind, add the motion
+
+Already on Tailwind CSS v4 and happy with it? Add only the motion classes. Nothing else in your project changes.
+
+```css
+@import "tailwindcss";
+@import "@whirlwindcss/core/motion.css";
+```
+
+Read [Motion for Tailwind](https://whirlwindcss.com/docs/motion-for-tailwind/).
 
 ## Use it
 

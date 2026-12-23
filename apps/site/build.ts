@@ -3,6 +3,7 @@ import { dirname, join } from "node:path";
 import { compile } from "../../packages/core/src/compile";
 import { minify } from "../../packages/core/src/minify";
 import { GUIDES } from "./src/config";
+import { type Contributor, loadContributors } from "./src/contributors";
 import { classesOverview, docLayout, referenceContent } from "./src/docs";
 import { GALLERY, galleryBody, galleryMarkdown } from "./src/gallery";
 import { guideMarkdown } from "./src/guide-markdown";
@@ -43,7 +44,9 @@ function classesIn(html: string): string[] {
 }
 
 /** Every page as path → HTML, each guide as Markdown, and the search index. */
-async function renderPages(): Promise<{ pages: Map<string, string>; guides: Map<string, string>; search: SearchEntry[] }> {
+async function renderPages(
+  people: Contributor[],
+): Promise<{ pages: Map<string, string>; guides: Map<string, string>; search: SearchEntry[] }> {
   const pages = new Map<string, string>();
   const guides = new Map<string, string>();
   const search: SearchEntry[] = [];
@@ -53,7 +56,7 @@ async function renderPages(): Promise<{ pages: Map<string, string>; guides: Map<
     page({
       title: "Whirlwind CSS · The CSS framework with motion built in",
       description: "Entrances, exits, springs and themes as classes, beside every Tailwind v4 class you already know.",
-      body: homeBody,
+      body: homeBody(people),
     }),
   );
 
@@ -206,7 +209,8 @@ async function bundle(file: string): Promise<string> {
 
 async function build(): Promise<void> {
   const started = performance.now();
-  const { pages, guides, search } = await renderPages();
+  const { people, files } = await loadContributors();
+  const { pages, guides, search } = await renderPages(people);
   checkLinks(pages);
   const { css, home } = await buildCss(pages);
   const scripts = { "site.js": await bundle("site.ts"), "play.js": await bundle("play.ts"), "themes.js": await bundle("make-theme.ts") };
@@ -219,6 +223,9 @@ async function build(): Promise<void> {
   await writeFile(join(out, "site.css"), css);
   for (const [name, text] of Object.entries(scripts)) await writeFile(join(out, name), text);
   await writeFile(join(out, "search.json"), JSON.stringify(search));
+  await writeFile(join(out, "contributors.json"), JSON.stringify(people));
+  await mkdir(join(out, "contributors"), { recursive: true });
+  for (const [path, bytes] of files) await writeFile(join(out, path), bytes);
   for (const file of await readdir(join(root, "public"))) await cp(join(root, "public", file), join(out, file));
   await copyFonts();
   console.log(

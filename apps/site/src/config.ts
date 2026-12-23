@@ -20,6 +20,7 @@ export const GUIDES: NavGroup[] = [
       { slug: "installation", title: "Installation" },
       { slug: "vite", title: "Vite" },
       { slug: "nextjs", title: "Next.js and PostCSS" },
+      { slug: "motion-for-tailwind", title: "Motion for Tailwind" },
       { slug: "moving-from-tailwind", title: "Moving from Tailwind" },
       { slug: "compatibility", title: "Compatibility" },
     ],

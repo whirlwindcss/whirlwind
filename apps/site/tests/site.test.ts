@@ -8,13 +8,15 @@ import { planMigration } from "../../../packages/core/src/migrate/plan";
 import { rank } from "../src/client/search";
 import { componentNames } from "../src/component-source";
 import { curvePath } from "../src/curve";
-import { homeBody } from "../src/home";
+import { homeBody as renderHome } from "../src/home";
 import { MIGRATE_OUTPUT, TAILWIND_ONLY, WITH_WHIRLWIND } from "../src/home-sections";
 import { page } from "../src/html";
 import { renderDoc } from "../src/markdown";
 import { MOTION_NOTES } from "../src/motion-notes";
 import { buildReference } from "../src/reference";
 import { THEMES, themeMenu } from "../src/theme-menu";
+
+const homeBody = renderHome([{ login: "ada", picture: "/contributors/ada.png" }]);
 
 describe("search ranking", () => {
   const entries = [

@@ -12,6 +12,13 @@ After changing classes, run `npx @whirlwindcss/core check` and fix what it repor
 
 There is no `tailwind.config.js`. Settings go in `@theme { }` in the stylesheet.
 
+A project with this setup keeps Tailwind and has only the motion classes and the easing below. Themes, components, grouping and springs with numbers of your own are not there.
+
+```css
+@import "tailwindcss";
+@import "@whirlwindcss/core/motion.css";
+```
+
 ### Colors
 
 With `@themes`, use the theme's color names instead of `dark:` and fixed colors. They work in every color class, as in `bg-surface` or `text-muted`.

@@ -72,3 +72,6 @@ export const logo = `<svg data-logo viewBox="0 0 24 24" aria-hidden="true" class
 const githubIcon = `<svg viewBox="0 0 24 24" aria-hidden="true" class="size-5" fill="currentColor"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.090.68-.220.68-.48v-1.7c-2.780.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.620.07-.610.07-.61 1 .07 1.53 1.03 1.53 1.030.89 1.53 2.34 1.09 2.910.830.09-.650.35-1.090.63-1.34-2.22-.25-4.56-1.11-4.56-4.94 0-1.090.39-1.98 1.03-2.68-.1-.25-.45-1.270.1-2.65 0 0 .84-.27 2.75 1.02a9.56 9.56 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.020.55 1.380.2 2.400.1 2.650.640.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.69-4.57 4.940.360.310.680.920.68 1.85V21c0 .270.180.580.690.48A10 10 0 0 0 12 2z"/></svg>`;
 
 export const repoLink = (classes: string) => `<a href="${SITE.repo}" aria-label="GitHub" class="${classes}">${githubIcon}</a>`;
+
+/** Every big homepage heading below the hero, so they all share one size and one line height. */
+export const HEADING = "text-4xl max-[24rem]:text-3xl leading-[1.1] tracking-[-0.02em] text-balance sm:text-5xl lg:text-6xl";

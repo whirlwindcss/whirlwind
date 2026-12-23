@@ -1,6 +1,6 @@
 # Installation
 
-Three steps from an empty folder to a page that moves. Works with Node 20.19 or Bun 1.3, and later. Using Vite or Next.js? Follow the guide for [Vite](/docs/vite/) or [Next.js](/docs/nextjs/) instead. If you already use Tailwind, see [Moving from Tailwind](/docs/moving-from-tailwind/). To look around first, open the [playground](/play/).
+Three steps from an empty folder to a page that moves. Works with Node 20.19 or Bun 1.3, and later. Using Vite or Next.js? Follow the guide for [Vite](/docs/vite/) or [Next.js](/docs/nextjs/) instead. If you already use Tailwind, you can [keep it and add the motion](/docs/motion-for-tailwind/), or [move over](/docs/moving-from-tailwind/). To look around first, open the [playground](/play/).
 
 ## 1. Install the package
 

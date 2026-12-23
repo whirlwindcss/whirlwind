@@ -33,6 +33,9 @@ describe("components", () => {
     for (const name of ["btn-primary", "btn-danger", "btn-ghost"]) expect(build([name])).toContain("background-clip: border-box;");
   });
 
+  test("the text of a tooltip does not shift when its motion ends", () => {
+    expect(build(["tooltip"])).toMatch(/@media \(hover: hover\) \{\s*[^{}]*\{?\s*will-change: scale/);
+  });
   test("a finger leaves no hover behind, and never opens a tooltip in place of a tap", () => {
     for (const name of ["menu", "tooltip"]) expect(build([name])).toMatch(/@media \(hover: hover\) \{\s*[^{}]*:hover/);
     expect(build(["btn"])).toMatch(/@media \(pointer: fine\) \{\s*will-change: scale;/);
@@ -58,6 +61,23 @@ describe("components", () => {
     expect(fallback).not.toMatch(/:has\(~[^{]*:has\(/);
   });
 
+  test("dialogs, drawers and toasts leave smoothly in Safari, which drops them at once", () => {
+    for (const name of ["dialog", "drawer", "toast"]) {
+      const fallback = build([name]).split("@supports not (overlay: auto)")[1] ?? "";
+      expect(fallback).toMatch(/display: (block|flex);/);
+      // Out of the way when closed, and what is inside goes, so its own entrance plays every time.
+      expect(build([name])).toContain("visibility: hidden");
+      expect(fallback).toMatch(/> :where\(\*\) \{\s*display: none !important;/);
+    }
+    // Without its button to hold on to, a closing menu would jump across the page.
+    expect(build(["menu"])).not.toContain("@supports not (overlay: auto)");
+  });
+
+  test("the arrow of a select keeps its shape in Safari", () => {
+    const icon = build(["select"]).split("::picker-icon {")[1]?.split("}")[0] ?? "";
+    for (const rule of ["box-sizing: border-box", "min-width: 0", "min-height: 0"]) expect(icon).toContain(rule);
+  });
+
   test("any other class comes after them, so it wins", () => {
     const others = ["sr-only", "size-20", "container", "rounded-full", "p-1", "bg-red-500", "m-2", "inset-0", "scale-100", "my-own"];
     const css = build([...others, ...COMPONENTS, ...Object.values(VARIATIONS).flat()], `${START}\n@utility my-own { position: static; }`);
@@ -71,8 +91,9 @@ describe("components", () => {
   });
 
   test("a closed popover or dialog is not kept on the page", () => {
+    // Safari keeps an invisible one, which has its own test and the phone check.
     for (const name of ["dialog", "drawer", "menu", "toast"])
-      expect(build([name])).not.toMatch(new RegExp(`  \\.${name} \\{[^}]*\\bdisplay:`));
+      expect(build([name]).split("@supports not (overlay: auto)")[0]).not.toMatch(new RegExp(`  \\.${name} \\{[^}]*\\bdisplay:`));
   });
 
   test("states add no weight, so a background class also wins on hover", () => {

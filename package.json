@@ -7,12 +7,14 @@
   ],
   "scripts": {
     "test": "bun test",
+    "phone": "bun run --cwd packages/core build && bun run --cwd apps/site build && node apps/site/phone/index.ts",
     "parity": "bun run --cwd packages/core parity",
     "check": "bunx tsc --noEmit -p . && bunx biome check ."
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.11",
     "@types/bun": "^1.5.0",
+    "playwright": "1.64.1",
     "typescript": "^7.1.2"
   }
 }

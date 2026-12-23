@@ -1,0 +1,29 @@
+# Changelog
+
+What changed in each version of `@whirlwindcss/core`. Changes to the website are not listed.
+
+Whirlwind is below 1.0. A new middle number, such as 0.3.0, may change or remove something, and this page says what to do about it. A new last number, such as 0.2.5, never breaks anything on purpose.
+
+## 0.2.4
+
+### New
+
+- `@whirlwindcss/core/motion.css` adds the motion classes to a project that keeps Tailwind CSS v4. Read [Motion for Tailwind](https://whirlwindcss.com/docs/motion-for-tailwind/).
+
+### Fixed
+
+- `dialog`, `drawer` and `toast` animate out in Safari. They used to vanish.
+- The arrow of a `select` keeps its shape in Safari.
+- The text of a `tooltip` no longer shifts by part of a pixel when it has opened.
+
+## 0.2.3
+
+### Fixed
+
+- `tabs` and `accordion` move smoothly in Safari.
+
+## 0.2.2
+
+### Fixed
+
+- Motion, menus and tooltips behave better on phones.

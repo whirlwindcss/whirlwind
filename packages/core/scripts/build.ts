@@ -3,6 +3,7 @@ import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { basename, dirname, join } from "node:path";
 import { guideMarkdown } from "../../../apps/site/src/guide-markdown";
 import core from "../package.json" with { type: "json" };
+import { tailwindMotionCss } from "../src/motion/tailwind-css";
 
 /** Compiles the engine and the Vite plugin to JavaScript, because Node cannot run TypeScript from node_modules. */
 const root = join(import.meta.dir, "..");
@@ -34,6 +35,9 @@ await Promise.all(
     );
   }),
 );
+
+// The motion classes on their own, for projects that keep Tailwind.
+await writeFile(join(dist, "motion.css"), tailwindMotionCss(await readFile(join(root, "src/theme.css"), "utf8")));
 
 // The guides travel with the package, so AI tools and the MCP server read the ones for this version.
 const docs = join(root, "docs");

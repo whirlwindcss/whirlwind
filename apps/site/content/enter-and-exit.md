@@ -68,6 +68,8 @@ Leave `delay-*` off anything Radix closes, because Radix does not wait for the d
 
 If your own code removes an element, as `{open && <div />}` does in React, there is nothing left to animate. Hide it first and remove it when the transition ends.
 
+In Safari a popover or a `<dialog>` with `exit-*` closes at once. Safari does not keep it on top of the page while it leaves. The `dialog`, `drawer` and `toast` [components](/docs/components/) work around that.
+
 ## Grow from the trigger
 
 A menu should scale from the button that opened it, not from its own middle. Add an `origin-*` class on the side the button is on.

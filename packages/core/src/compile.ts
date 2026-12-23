@@ -31,6 +31,8 @@ const IMPORT = /@import\s+(?:url\((?:"[^"]*"|'[^']*'|[^)]*)\)|"[^"]*"|'[^']*')[^
 const LAYER_STATEMENT = /@layer\s+[^{};]+;/g;
 export const FRAMEWORK_IMPORT = /@import\s+["']@whirlwindcss\/core["'](?:\s+source\((?:"[^"]*"|'[^']*'|[^"')])*\))?\s*;/;
 const COMPONENTS_IMPORT = /@import\s+["']@whirlwindcss\/core\/components(?:\.css)?["']\s*;/g;
+/** The motion classes on their own, meant for Tailwind. Here they are built in. */
+const MOTION_IMPORT = /@import\s+["']@whirlwindcss\/core\/motion\.css["'][^;]*;/g;
 export const THEME_IMPORT = /@import\s+["']@whirlwindcss\/core\/theme(\.css)?["']\s*;/;
 
 /** Whether a stylesheet is the one that brings Whirlwind in. */
@@ -81,6 +83,7 @@ export function compile(input: string): Compiler {
     preflight = PREFLIGHT_CSS;
   }
   css = replaceRule(css, THEME_IMPORT, THEME_CSS);
+  if (usesFramework) css = pullOut(css, MOTION_IMPORT).rest;
   const components = pullOut(css, COMPONENTS_IMPORT);
   const usesComponents = components.pulled !== "";
   if (usesComponents) css = `${components.rest}\n${COMPONENTS_CSS}`;
