@@ -1,11 +1,10 @@
 import type { Page } from "playwright";
 import { type Engine, type Phone, visit } from "./browsers.ts";
 
-/** Fewer different frames than this is a jump. */
-const SMOOTH = 4;
-/** Played slowly, so a slow computer sees enough frames too. What jumps has nothing to slow down. */
-const SPEED = 0.25;
-const RECORD_MS = 1400;
+/** Each animation is stopped at this many points, so the speed of the computer makes no difference. */
+const STEPS = 10;
+/** Fewer different pictures than this is a jump. */
+const SMOOTH = 5;
 
 interface Move {
   page: string;
@@ -66,39 +65,47 @@ export const MOVES: Move[] = [
   { page: "/docs/fold/", name: "fold", tap: "[data-fold]", watch: ".fold" },
 ];
 
-/** Counts how many different pictures an element goes through after something happens. */
-async function frames(page: Page, move: Move, act: () => Promise<void>): Promise<number> {
-  await page.evaluate(
-    ([watch, part, ms, speed]) => {
-      const seen = new Set<string>();
-      Object.assign(window, { seenFrames: seen });
+/** Counts how many different pictures an element goes through on its way from one state to the other. */
+const pictures = (page: Page, move: Move, isClosing: boolean): Promise<number> =>
+  page.evaluate(
+    async ([tap, watch, part, how, steps]) => {
       const elements = [...document.querySelectorAll(watch as string)];
-      const start = performance.now();
-      const look = () => {
-        for (const animation of document.getAnimations()) if (animation.playbackRate === 1) animation.playbackRate = speed as number;
-        seen.add(
-          elements
-            .map((element) => {
-              const style = getComputedStyle(element, part as string | undefined);
-              const { left, top, width, height } = element.getBoundingClientRect();
-              // Nothing counts while it cannot be seen, or an invisible exit would pass for a smooth one.
-              if (style.display === "none" || style.visibility === "hidden") return "gone";
-              return [style.opacity, style.translate, style.scale, part && style.left, ...[left, top, width, height].map(Math.round)].join(
-                " ",
-              );
-            })
-            .join("|"),
-        );
-        if (performance.now() - start < (ms as number)) requestAnimationFrame(look);
-      };
-      look();
+      const look = () =>
+        elements
+          .map((element) => {
+            const style = getComputedStyle(element, part as string | undefined);
+            const { left, top, width, height } = element.getBoundingClientRect();
+            // Nothing counts while it cannot be seen, or an invisible exit would pass for a smooth one.
+            if (style.display === "none" || style.visibility === "hidden") return "gone";
+            return [style.opacity, style.translate, style.scale, part && style.left, ...[left, top, width, height].map(Math.round)].join(
+              " ",
+            );
+          })
+          .join("|");
+      const seen = new Set([look()]);
+      const running = new Set(document.getAnimations());
+      const [first] = elements;
+      if (how !== "script") document.querySelector<HTMLElement>(tap as string)?.click();
+      else if (first instanceof HTMLDialogElement) first.close();
+      else (first as HTMLElement).hidePopover();
+      // Asked for in the same breath, so none of them can be over already.
+      const started = document.getAnimations().filter((animation) => !running.has(animation) && animation.timeline === document.timeline);
+      for (const animation of started) animation.pause();
+      const end = Math.max(0, ...started.map((animation) => Number(animation.effect?.getComputedTiming().endTime)).filter(Number.isFinite));
+      for (let step = 0; step <= (steps as number); step++) {
+        for (const animation of started) animation.currentTime = (end * step) / (steps as number);
+        seen.add(look());
+      }
+      for (const animation of started) if (Number.isFinite(Number(animation.effect?.getComputedTiming().endTime))) animation.finish();
+      seen.add(look());
+      // Chrome keeps the animation of a <details> to itself, so that one is watched as it plays.
+      if (seen.size === 1) {
+        for (const start = performance.now(); performance.now() - start < 600; await new Promise(requestAnimationFrame)) seen.add(look());
+      }
+      return seen.size;
     },
-    [move.watch, move.part, RECORD_MS, SPEED],
+    [move.tap, move.watch, move.part, isClosing ? move.close : "tap", STEPS],
   );
-  await act();
-  await page.waitForTimeout(RECORD_MS + 50);
-  return page.evaluate(() => (window as unknown as { seenFrames: Set<string> }).seenFrames.size);
-}
 
 /** Scrolling and entrances move things too, and would pass for the motion being tested. */
 const untilStill = (page: Page, watch: string) =>
@@ -114,27 +121,23 @@ const untilStill = (page: Page, watch: string) =>
     }
   }, watch);
 
-const closeAll = (page: Page, watch: string) =>
-  page.evaluate((selector) => {
-    const element = document.querySelector<HTMLElement>(selector);
-    if (element instanceof HTMLDialogElement) element.close();
-    else element?.hidePopover();
-  }, watch);
-
 async function record(page: Page, engine: Engine, move: Move): Promise<string[]> {
   const problems: string[] = [];
   const button = page.locator(move.tap).first();
   await button.scrollIntoViewIfNeeded();
   await untilStill(page, move.watch);
+  // Fails when something covers it or it cannot be tapped.
+  await button.tap({ trial: true });
   const judge = (when: "opening" | "closing", count: number) => {
     const isKnown = move.jumps?.engine === engine && move.jumps.when === when;
-    if (count < SMOOTH && !isKnown) problems.push(`${engine}: ${move.name} jumps when ${when} (${count} frames)`);
+    if (count < SMOOTH && !isKnown) problems.push(`${engine}: ${move.name} jumps when ${when} (${count} pictures)`);
     if (count >= SMOOTH && isKnown)
       problems.push(`${engine}: ${move.name} is smooth when ${when} now, so take it off the list of known jumps`);
   };
-  judge("opening", await frames(page, move, () => button.tap()));
+  judge("opening", await pictures(page, move, false));
   if (move.close === "never") return problems;
-  judge("closing", await frames(page, move, () => (move.close === "script" ? closeAll(page, move.watch) : button.tap())));
+  await untilStill(page, move.watch);
+  judge("closing", await pictures(page, move, true));
   return problems;
 }
 

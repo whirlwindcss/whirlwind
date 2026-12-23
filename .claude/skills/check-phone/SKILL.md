@@ -13,11 +13,11 @@ Tests that read the CSS cannot see that an arrow is lopsided. Three bugs reached
 bun run phone
 ```
 
-It takes about two minutes. It builds the site, then opens it in Safari's engine and in Chrome's, both as phones. If the browsers are missing, run `bunx playwright install webkit chromium` first. Run nothing heavy beside it, because a busy computer drops frames.
+It takes about two minutes. It builds the site, then opens it in Safari's engine and in Chrome's, both as phones. If the browsers are missing, run `bunx playwright install webkit chromium` first.
 
 It reports
 
-- anything that jumps instead of moving, counted in frames, both opening and closing
+- anything that jumps instead of moving, both opening and closing, by stopping each animation at ten points
 - any shape Safari draws differently from Chrome
 - script errors, pages wider than the phone, small targets, fields that zoom in, and closed things that can still be tapped, also on the smallest iPhone and held sideways in the dark
 
