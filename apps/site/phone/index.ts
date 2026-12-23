@@ -6,7 +6,7 @@ import { checkUse } from "./use.ts";
 
 /** Tries the built site on two simulated phones. Build it first. */
 const problems = await withPhones(async (phones) => {
-  // Motion goes first and alone, because a busy computer drops frames and that looks like a jump.
+  // Motion goes first and alone, because a busy computer drops frames.
   const motion = await Promise.all(phones.map(checkMotion));
   const [looks, ...use] = await Promise.all([checkLooks(phones), ...phones.map(checkUse)]);
   return [...motion.flat(), ...looks, ...use.flat()];

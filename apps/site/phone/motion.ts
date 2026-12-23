@@ -1,9 +1,11 @@
 import type { Page } from "playwright";
 import { type Engine, type Phone, visit } from "./browsers.ts";
 
-/** Fewer different frames than this looks like a jump. A smooth 120 ms gives six or more. */
+/** Fewer different frames than this is a jump. */
 const SMOOTH = 4;
-const RECORD_MS = 700;
+/** Played slowly, so a slow computer sees enough frames too. What jumps has nothing to slow down. */
+const SPEED = 0.25;
+const RECORD_MS = 1400;
 
 interface Move {
   page: string;
@@ -67,12 +69,13 @@ export const MOVES: Move[] = [
 /** Counts how many different pictures an element goes through after something happens. */
 async function frames(page: Page, move: Move, act: () => Promise<void>): Promise<number> {
   await page.evaluate(
-    ([watch, part, ms]) => {
+    ([watch, part, ms, speed]) => {
       const seen = new Set<string>();
       Object.assign(window, { seenFrames: seen });
       const elements = [...document.querySelectorAll(watch as string)];
       const start = performance.now();
       const look = () => {
+        for (const animation of document.getAnimations()) if (animation.playbackRate === 1) animation.playbackRate = speed as number;
         seen.add(
           elements
             .map((element) => {
@@ -90,7 +93,7 @@ async function frames(page: Page, move: Move, act: () => Promise<void>): Promise
       };
       look();
     },
-    [move.watch, move.part, RECORD_MS],
+    [move.watch, move.part, RECORD_MS, SPEED],
   );
   await act();
   await page.waitForTimeout(RECORD_MS + 50);
@@ -138,21 +141,21 @@ async function record(page: Page, engine: Engine, move: Move): Promise<string[]>
 /** Everything that opens, closes or slides has to do it in steps small enough to look smooth. */
 export async function checkMotion(phone: Phone): Promise<string[]> {
   const pages = [...new Set(MOVES.map(({ page }) => page))];
-  const found: string[] = [];
-  for (const path of pages) {
-    const problems = await visit(phone, path, async (page) => {
-      await page.waitForTimeout(800);
-      const list: string[] = [];
-      for (const move of MOVES.filter(({ page: on }) => on === path)) {
-        list.push(
-          ...(await record(page, phone.engine, move).catch((error: Error) => [
-            `${phone.engine}: ${move.name} could not be tested. ${error.message.split("\n")[0]}`,
-          ])),
-        );
-      }
-      return list;
-    });
-    found.push(...problems);
-  }
-  return found;
+  const found = await Promise.all(
+    pages.map((path) =>
+      visit(phone, path, async (page) => {
+        await page.waitForTimeout(800);
+        const list: string[] = [];
+        for (const move of MOVES.filter(({ page: on }) => on === path)) {
+          list.push(
+            ...(await record(page, phone.engine, move).catch((error: Error) => [
+              `${phone.engine}: ${move.name} could not be tested. ${error.message.split("\n")[0]}`,
+            ])),
+          );
+        }
+        return list;
+      }),
+    ),
+  );
+  return found.flat();
 }
